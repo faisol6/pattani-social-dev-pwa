@@ -32,15 +32,16 @@ import type { FontScale, MockExamRecord, ReadingTheme, StudyProgressState } from
 type MainTab = "overview" | "curriculum" | "practice" | "interview";
 
 const DEFAULT_SNAPSHOT = createDefaultProgress();
-let cachedRaw: string | null | undefined = undefined;
-let cachedProgress: StudyProgressState = DEFAULT_SNAPSHOT;
+let initialized = false;
+let currentProgress: StudyProgressState = DEFAULT_SNAPSHOT;
 const storeListeners = new Set<() => void>();
 
 function subscribeProgress(listener: () => void): () => void {
   storeListeners.add(listener);
   const onStorage = (e: StorageEvent) => {
     if (e.key === STORAGE_KEY) {
-      cachedRaw = undefined;
+      currentProgress = loadProgress();
+      initialized = true;
       listener();
     }
   };
@@ -53,15 +54,11 @@ function subscribeProgress(listener: () => void): () => void {
 
 function getProgressSnapshot(): StudyProgressState {
   if (typeof window === "undefined") return DEFAULT_SNAPSHOT;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === cachedRaw) return cachedProgress;
-    cachedRaw = raw;
-    cachedProgress = raw ? loadProgress() : DEFAULT_SNAPSHOT;
-    return cachedProgress;
-  } catch {
-    return DEFAULT_SNAPSHOT;
+  if (!initialized) {
+    initialized = true;
+    currentProgress = loadProgress();
   }
+  return currentProgress;
 }
 
 function getServerProgressSnapshot(): StudyProgressState {
@@ -70,10 +67,22 @@ function getServerProgressSnapshot(): StudyProgressState {
 
 function commitProgress(updater: (prev: StudyProgressState) => StudyProgressState): void {
   const next = updater(getProgressSnapshot());
+  currentProgress = next;
+  initialized = true;
   saveProgress(next);
-  cachedRaw = JSON.stringify(next);
-  cachedProgress = next;
   for (const listener of storeListeners) listener();
+}
+
+function safeScrollTop(): void {
+  try {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch {
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export function ExamStudyApp() {
@@ -101,14 +110,14 @@ export function ExamStudyApp() {
     setSelectedModuleId(moduleId);
     setActiveTab("curriculum");
     commitProgress((prev) => ({ ...prev, lastReadModuleId: moduleId }));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    safeScrollTop();
   };
 
   const openPractice = (mode: PracticeSubMode, moduleId?: number) => {
     setPracticeMode(mode);
     if (moduleId) setPracticeModuleId(moduleId);
     setActiveTab("practice");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    safeScrollTop();
   };
 
   const toggleModuleComplete = (moduleId: number) => {
@@ -324,7 +333,7 @@ export function ExamStudyApp() {
               setSelectedModuleId(id);
               if (id !== null) {
                 commitProgress((prev) => ({ ...prev, lastReadModuleId: id }));
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                safeScrollTop();
               }
             }}
             onToggleComplete={toggleModuleComplete}
@@ -375,7 +384,7 @@ export function ExamStudyApp() {
                 onClick={() => {
                   setActiveTab(id);
                   if (id === "curriculum" && activeTab === "curriculum") setSelectedModuleId(null);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  safeScrollTop();
                 }}
               >
                 <Icon size={20} />

@@ -102,10 +102,12 @@ button,
 input,
 textarea,
 select,
-a {
+a,
+summary {
   font-family: inherit;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {

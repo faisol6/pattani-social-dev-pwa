@@ -1,7 +1,6 @@
-const CACHE_NAME = "pattani-social-dev-pwa-v1";
+const CACHE_NAME = "pattani-social-dev-pwa-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
-  "/",
   OFFLINE_URL,
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -31,12 +30,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first, update cache, fallback to cached page or /offline.
+  // Navigation requests: always try live network first so fresh Next.js chunks match HTML; fallback to cache offline.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && response.type === "basic") {
             const copy = response.clone();
             void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
@@ -46,7 +45,7 @@ self.addEventListener("fetch", (event) => {
           const cached = (await caches.match(request)) || (await caches.match("/")) || (await caches.match(OFFLINE_URL));
           return (
             cached ||
-            new Response("ออฟไลน์ — กรุณาเปิดแอปขณะเชื่อมต่ออินเทอร์เน็ตอย่างน้อย 1 ครั้งเพื่อให้ระบบบันทึกเนื้อหาลงเครื่อง", {
+            new Response("ออฟไลน์ — กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง", {
               status: 503,
               headers: { "Content-Type": "text/plain; charset=utf-8" },
             })
@@ -56,25 +55,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static Next.js hashed assets, icons, fonts, and manifest: cache-first with background refresh.
-  if (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest"
-  ) {
+  // Hashed immutable Next.js assets and icons: cache-first with safe network fallback.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetched = fetch(request)
-          .then((response) => {
-            if (response.ok) {
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok && response.type === "basic") {
               const copy = response.clone();
               void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
             }
             return response;
-          })
-          .catch(() => cached);
-        return cached || fetched;
-      }),
+          }),
+      ),
     );
   }
 });
