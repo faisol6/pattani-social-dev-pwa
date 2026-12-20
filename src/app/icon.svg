@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f5257"/>
+      <stop offset="100%" stop-color="#0a363a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0c15a"/>
+      <stop offset="100%" stop-color="#c98e29"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#e5b858" stroke-opacity="0.22" stroke-width="6"/>
+  <!-- Blooming lotus / human care emblem -->
+  <path d="M256 112 C282 152 292 192 256 238 C220 192 230 152 256 112 Z" fill="url(#gold)"/>
+  <path d="M256 236 C214 214 176 184 168 144 C202 154 236 182 256 236 Z" fill="#faf6ee" fill-opacity="0.92"/>
+  <path d="M256 236 C298 214 336 184 344 144 C310 154 276 182 256 236 Z" fill="#faf6ee" fill-opacity="0.92"/>
+  <!-- Open study book / protective cradle -->
+  <path d="M118 266 C168 256 218 268 256 296 C294 268 344 256 394 266 L394 358 C344 348 294 360 256 388 C218 360 168 348 118 358 Z" fill="#faf6ee"/>
+  <path d="M256 296 L256 388" stroke="#0f5257" stroke-width="10" stroke-linecap="round"/>
+  <path d="M152 300 C184 296 214 302 234 316" stroke="#0f5257" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.55"/>
+  <path d="M152 328 C184 324 214 330 234 344" stroke="#0f5257" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <path d="M360 300 C328 296 298 302 278 316" stroke="#0f5257" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.55"/>
+  <path d="M360 328 C328 324 298 330 278 344" stroke="#0f5257" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <!-- Accent dot -->
+  <circle cx="256" cy="422" r="9" fill="url(#gold)"/>
+</svg>
