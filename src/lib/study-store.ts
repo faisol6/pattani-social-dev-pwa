@@ -2,19 +2,22 @@ import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
 import { FLASHCARDS } from "../data/flashcards.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
 import { QUIZ_QUESTIONS } from "../data/questions.ts";
-import type { FontScale, ReadingTheme, StudyProgressState } from "../types/study.ts";
+import type { FlashcardRating, FontScale, ReadingTheme, StudyProgressState } from "../types/study.ts";
 
-export const STORAGE_KEY = "pattani-social-dev-pwa:progress:v1";
+export const STORAGE_KEY = "pattani-social-dev-pwa:progress:v2";
 
 export function createDefaultProgress(): StudyProgressState {
   return {
-    version: 1,
+    version: 2,
     completedModuleIds: [],
     bookmarkedModuleIds: [],
     moduleNotes: {},
     answeredQuestions: {},
     mistakeQuestionIds: [],
-    masteredFlashcardIds: [],
+    flashcardRatings: {},
+    essaySelfChecks: {},
+    essayDrafts: {},
+    customLiveFacts: {},
     completedSprintDays: [],
     checkedDocItems: [],
     mockHistory: [],
@@ -26,10 +29,13 @@ export function createDefaultProgress(): StudyProgressState {
 
 const VALID_THEMES = new Set<ReadingTheme>(["paper", "sepia", "night"]);
 const VALID_SCALES = new Set<FontScale>(["sm", "md", "lg", "xl"]);
+const VALID_RATINGS = new Set<FlashcardRating>(["mastered", "unsure", "forgot"]);
 
 export function parseProgressJson(raw: string): StudyProgressState | null {
   try {
-    const parsed = JSON.parse(raw) as Partial<StudyProgressState> | null;
+    const parsed = JSON.parse(raw) as Partial<StudyProgressState> & {
+      masteredFlashcardIds?: unknown;
+    };
     if (!parsed || typeof parsed !== "object") return null;
     const base = createDefaultProgress();
 
@@ -42,9 +48,6 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
     const mistakeQuestionIds = Array.isArray(parsed.mistakeQuestionIds)
       ? parsed.mistakeQuestionIds.filter((s): s is string => typeof s === "string")
       : [];
-    const masteredFlashcardIds = Array.isArray(parsed.masteredFlashcardIds)
-      ? parsed.masteredFlashcardIds.filter((s): s is string => typeof s === "string")
-      : [];
     const completedSprintDays = Array.isArray(parsed.completedSprintDays)
       ? parsed.completedSprintDays.filter((n): n is number => typeof n === "number")
       : [];
@@ -56,9 +59,7 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
     if (parsed.moduleNotes && typeof parsed.moduleNotes === "object") {
       for (const [k, v] of Object.entries(parsed.moduleNotes)) {
         const num = Number(k);
-        if (!Number.isNaN(num) && typeof v === "string") {
-          moduleNotes[num] = v;
-        }
+        if (!Number.isNaN(num) && typeof v === "string") moduleNotes[num] = v;
       }
     }
 
@@ -81,6 +82,42 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
       }
     }
 
+    const flashcardRatings: Record<string, FlashcardRating> = {};
+    if (parsed.flashcardRatings && typeof parsed.flashcardRatings === "object") {
+      for (const [k, v] of Object.entries(parsed.flashcardRatings)) {
+        if (typeof v === "string" && VALID_RATINGS.has(v as FlashcardRating)) {
+          flashcardRatings[k] = v as FlashcardRating;
+        }
+      }
+    } else if (Array.isArray(parsed.masteredFlashcardIds)) {
+      for (const id of parsed.masteredFlashcardIds) {
+        if (typeof id === "string") flashcardRatings[id] = "mastered";
+      }
+    }
+
+    const essaySelfChecks: Record<string, number[]> = {};
+    if (parsed.essaySelfChecks && typeof parsed.essaySelfChecks === "object") {
+      for (const [k, v] of Object.entries(parsed.essaySelfChecks)) {
+        if (Array.isArray(v)) {
+          essaySelfChecks[k] = v.filter((n): n is number => typeof n === "number");
+        }
+      }
+    }
+
+    const essayDrafts: Record<string, string> = {};
+    if (parsed.essayDrafts && typeof parsed.essayDrafts === "object") {
+      for (const [k, v] of Object.entries(parsed.essayDrafts)) {
+        if (typeof v === "string") essayDrafts[k] = v;
+      }
+    }
+
+    const customLiveFacts: Record<string, string> = {};
+    if (parsed.customLiveFacts && typeof parsed.customLiveFacts === "object") {
+      for (const [k, v] of Object.entries(parsed.customLiveFacts)) {
+        if (typeof v === "string") customLiveFacts[k] = v;
+      }
+    }
+
     const mockHistory = Array.isArray(parsed.mockHistory)
       ? parsed.mockHistory.filter(
           (item) =>
@@ -98,7 +135,10 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
       moduleNotes,
       answeredQuestions,
       mistakeQuestionIds: Array.from(new Set(mistakeQuestionIds)),
-      masteredFlashcardIds: Array.from(new Set(masteredFlashcardIds)),
+      flashcardRatings,
+      essaySelfChecks,
+      essayDrafts,
+      customLiveFacts,
       completedSprintDays: Array.from(new Set(completedSprintDays)),
       checkedDocItems: Array.from(new Set(checkedDocItems)),
       mockHistory: mockHistory.slice(0, 30),
@@ -114,7 +154,9 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
 export function loadProgress(): StudyProgressState {
   if (typeof window === "undefined") return createDefaultProgress();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem("pattani-social-dev-pwa:progress:v1");
     if (!raw) return createDefaultProgress();
     return parseProgressJson(raw) ?? createDefaultProgress();
   } catch {
@@ -127,12 +169,18 @@ export function saveProgress(state: StudyProgressState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors safely
+    // Ignore storage quota / private mode errors safely
   }
+}
+
+/** Strips ==highlight== markers for clean TTS speech or plain-text search. */
+export function stripHighlightMarkers(text: string): string {
+  return text.replace(/==(.+?)==/g, "$1");
 }
 
 export interface ModuleReadiness {
   moduleId: number;
+  tier: "S" | "A" | "B";
   shortTitle: string;
   isCompleted: boolean;
   answeredCount: number;
@@ -149,10 +197,11 @@ export interface ReadinessMetrics {
   totalQuestions: number;
   overallAccuracy: number;
   flashcardsMastered: number;
+  flashcardsUnsure: number;
+  flashcardsForgot: number;
   totalFlashcards: number;
   readinessScore: number;
   moduleBreakdown: ModuleReadiness[];
-  weakModules: ModuleReadiness[];
 }
 
 export function computeReadinessMetrics(state: StudyProgressState): ReadinessMetrics {
@@ -184,6 +233,7 @@ export function computeReadinessMetrics(state: StudyProgressState): ReadinessMet
     }
     return {
       moduleId: mod.id,
+      tier: mod.tier,
       shortTitle: mod.shortTitle,
       isCompleted: state.completedModuleIds.includes(mod.id),
       answeredCount: answered,
@@ -196,24 +246,20 @@ export function computeReadinessMetrics(state: StudyProgressState): ReadinessMet
   const overallAccuracy =
     questionsAnswered > 0 ? Math.round((questionsCorrect / questionsAnswered) * 100) : 0;
 
-  const flashcardsMastered = state.masteredFlashcardIds.filter((id) =>
-    FLASHCARDS.some((f) => f.id === id),
-  ).length;
+  let flashcardsMastered = 0;
+  let flashcardsUnsure = 0;
+  let flashcardsForgot = 0;
+  for (const card of FLASHCARDS) {
+    const r = state.flashcardRatings[card.id];
+    if (r === "mastered") flashcardsMastered += 1;
+    else if (r === "unsure") flashcardsUnsure += 1;
+    else if (r === "forgot") flashcardsForgot += 1;
+  }
 
-  // Weighted readiness: 40% curriculum completion + 45% quiz mastery + 15% flashcards
   const modRatio = totalModules > 0 ? modulesCompleted / totalModules : 0;
   const quizMasteryRatio = totalQuestions > 0 ? questionsCorrect / totalQuestions : 0;
   const cardRatio = totalFlashcards > 0 ? flashcardsMastered / totalFlashcards : 0;
   const readinessScore = Math.round((modRatio * 0.4 + quizMasteryRatio * 0.45 + cardRatio * 0.15) * 100);
-
-  const weakModules = moduleBreakdown
-    .filter((m) => (m.accuracyPercent !== null && m.accuracyPercent < 70) || !m.isCompleted)
-    .sort((a, b) => {
-      const aScore = a.accuracyPercent ?? (a.isCompleted ? 65 : 30);
-      const bScore = b.accuracyPercent ?? (b.isCompleted ? 65 : 30);
-      return aScore - bScore;
-    })
-    .slice(0, 3);
 
   return {
     modulesCompleted,
@@ -223,10 +269,11 @@ export function computeReadinessMetrics(state: StudyProgressState): ReadinessMet
     totalQuestions,
     overallAccuracy,
     flashcardsMastered,
+    flashcardsUnsure,
+    flashcardsForgot,
     totalFlashcards,
     readinessScore,
     moduleBreakdown,
-    weakModules,
   };
 }
 
@@ -245,27 +292,30 @@ export function searchAllContent(query: string): SearchHit[] {
   const hits: SearchHit[] = [];
 
   for (const mod of STUDY_MODULES) {
-    const haystack = [
-      mod.shortTitle,
-      mod.officialTitle,
-      ...mod.executiveSummary,
-      ...mod.memoryTricks,
-      ...mod.examTraps,
-      mod.pattaniContext,
-      ...mod.sections.flatMap((s) => [s.heading, ...s.points]),
-    ]
-      .join(" ")
-      .toLowerCase();
+    const haystack = stripHighlightMarkers(
+      [
+        mod.shortTitle,
+        mod.officialTitle,
+        ...mod.quick30s,
+        ...mod.memoryTricks,
+        ...mod.examTraps,
+        mod.pattaniContext,
+        ...mod.sections.flatMap((s) => [s.heading, ...s.points]),
+      ].join(" "),
+    ).toLowerCase();
+
     if (haystack.includes(q)) {
       const matchSection = mod.sections.find(
-        (s) => s.heading.toLowerCase().includes(q) || s.points.some((p) => p.toLowerCase().includes(q)),
+        (s) =>
+          s.heading.toLowerCase().includes(q) ||
+          s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)),
       );
       hits.push({
         type: "module",
         id: `mod-${mod.id}`,
         moduleId: mod.id,
-        title: `บทที่ ${mod.id}: ${mod.shortTitle}`,
-        snippet: matchSection ? matchSection.heading : mod.executiveSummary[0],
+        title: `บทที่ ${mod.id} (Tier ${mod.tier}): ${mod.shortTitle}`,
+        snippet: matchSection ? matchSection.heading : stripHighlightMarkers(mod.quick30s[0]),
       });
     }
   }
@@ -287,7 +337,8 @@ export function searchAllContent(query: string): SearchHit[] {
   }
 
   for (const card of FLASHCARDS) {
-    if (card.front.toLowerCase().includes(q) || card.back.toLowerCase().includes(q)) {
+    const backPlain = stripHighlightMarkers(card.back);
+    if (card.front.toLowerCase().includes(q) || backPlain.toLowerCase().includes(q)) {
       hits.push({
         type: "flashcard",
         id: card.id,
@@ -308,7 +359,7 @@ export function searchAllContent(query: string): SearchHit[] {
         type: "essay",
         id: essay.id,
         moduleId: essay.moduleId,
-        title: `แนวอัตนัย: ${essay.title}`,
+        title: `อัตนัย: ${essay.title}`,
         snippet: essay.prompt,
       });
     }
@@ -319,7 +370,7 @@ export function searchAllContent(query: string): SearchHit[] {
       hits.push({
         type: "interview",
         id: qa.id,
-        title: "แนวสัมภาษณ์",
+        title: "สัมภาษณ์ 100 คะแนน",
         snippet: qa.question,
       });
     }

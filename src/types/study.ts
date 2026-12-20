@@ -1,4 +1,4 @@
-export type ModuleCategory = "law" | "policy" | "social" | "ops";
+export type ModuleTier = "S" | "A" | "B";
 
 export interface ComparisonTable {
   title: string;
@@ -9,7 +9,6 @@ export interface ComparisonTable {
 export interface StudySection {
   id: string;
   heading: string;
-  summary?: string;
   points: string[];
   lawRef?: string;
   table?: ComparisonTable;
@@ -18,13 +17,12 @@ export interface StudySection {
 export interface StudyModule {
   id: number;
   slug: string;
+  tier: ModuleTier;
+  tierLabel: string;
   shortTitle: string;
   officialTitle: string;
-  category: ModuleCategory;
-  categoryLabel: string;
-  examWeight: "สูงมาก" | "สูง" | "ปานกลาง";
   estimatedMinutes: number;
-  executiveSummary: string[];
+  quick30s: string[];
   keyNumbers: { label: string; value: string; note?: string }[];
   sections: StudySection[];
   memoryTricks: string[];
@@ -43,6 +41,8 @@ export interface QuizQuestion {
   reference: string;
 }
 
+export type FlashcardRating = "mastered" | "unsure" | "forgot";
+
 export interface Flashcard {
   id: string;
   moduleId: number;
@@ -57,6 +57,7 @@ export interface EssayPrompt {
   title: string;
   scenario: string;
   prompt: string;
+  suggestedMinutes: number;
   keyPointsToHit: string[];
   sampleOutline: string[];
   modelAnswer: string;
@@ -80,6 +81,13 @@ export interface InterviewQA {
   avoidNote: string;
 }
 
+export interface LiveFactItem {
+  id: string;
+  label: string;
+  value: string;
+  note: string;
+}
+
 export type ReadingTheme = "paper" | "sepia" | "night";
 export type FontScale = "sm" | "md" | "lg" | "xl";
 
@@ -95,13 +103,16 @@ export interface MockExamRecord {
 }
 
 export interface StudyProgressState {
-  version: 1;
+  version: 2;
   completedModuleIds: number[];
   bookmarkedModuleIds: number[];
   moduleNotes: Record<number, string>;
   answeredQuestions: Record<string, { selectedIndex: number; isCorrect: boolean; updatedAt: string }>;
   mistakeQuestionIds: string[];
-  masteredFlashcardIds: string[];
+  flashcardRatings: Record<string, FlashcardRating>;
+  essaySelfChecks: Record<string, number[]>;
+  essayDrafts: Record<string, string>;
+  customLiveFacts: Record<string, string>;
   completedSprintDays: number[];
   checkedDocItems: string[];
   mockHistory: MockExamRecord[];

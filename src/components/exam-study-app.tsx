@@ -3,7 +3,8 @@
 import {
   BookOpen,
   ClipboardCheck,
-  Home,
+  FileEdit,
+  Layers,
   Moon,
   Search,
   Sun,
@@ -13,10 +14,11 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { CurriculumTab } from "@/components/curriculum-tab";
-import { InterviewToolsTab } from "@/components/interview-tools-tab";
-import { OverviewTab } from "@/components/overview-tab";
-import { PracticeTab, type PracticeSubMode } from "@/components/practice-tab";
+import { EssayTab } from "@/components/essay-tab";
+import { FlashcardsTab } from "@/components/flashcards-tab";
+import { InterviewTab } from "@/components/interview-tab";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
+import { QuizTab, type QuizSubMode } from "@/components/quiz-tab";
 import {
   STORAGE_KEY,
   computeReadinessMetrics,
@@ -27,9 +29,9 @@ import {
   searchAllContent,
   type SearchHit,
 } from "@/lib/study-store";
-import type { FontScale, MockExamRecord, ReadingTheme, StudyProgressState } from "@/types/study";
+import type { FlashcardRating, FontScale, MockExamRecord, ReadingTheme, StudyProgressState } from "@/types/study";
 
-type MainTab = "overview" | "curriculum" | "practice" | "interview";
+type MainTab = "curriculum" | "quiz" | "flashcards" | "essay" | "interview";
 
 const DEFAULT_SNAPSHOT = createDefaultProgress();
 let initialized = false;
@@ -91,10 +93,10 @@ export function ExamStudyApp() {
     getProgressSnapshot,
     getServerProgressSnapshot,
   );
-  const [activeTab, setActiveTab] = useState<MainTab>("overview");
+  const [activeTab, setActiveTab] = useState<MainTab>("curriculum");
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
-  const [practiceMode, setPracticeMode] = useState<PracticeSubMode>("drill");
-  const [practiceModuleId, setPracticeModuleId] = useState<number>(1);
+  const [quizMode, setQuizMode] = useState<QuizSubMode>("drill");
+  const [quizModuleId, setQuizModuleId] = useState<number>(1);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -113,10 +115,10 @@ export function ExamStudyApp() {
     safeScrollTop();
   };
 
-  const openPractice = (mode: PracticeSubMode, moduleId?: number) => {
-    setPracticeMode(mode);
-    if (moduleId) setPracticeModuleId(moduleId);
-    setActiveTab("practice");
+  const openQuiz = (mode: QuizSubMode, moduleId?: number) => {
+    setQuizMode(mode);
+    if (moduleId) setQuizModuleId(moduleId);
+    setActiveTab("quiz");
     safeScrollTop();
   };
 
@@ -174,28 +176,43 @@ export function ExamStudyApp() {
     }));
   };
 
-  const toggleFlashcardMastered = (cardId: string) => {
+  const rateFlashcard = (cardId: string, rating: FlashcardRating) => {
+    commitProgress((prev) => ({
+      ...prev,
+      flashcardRatings: { ...prev.flashcardRatings, [cardId]: rating },
+    }));
+  };
+
+  const updateEssayDraft = (essayId: string, text: string) => {
+    commitProgress((prev) => ({
+      ...prev,
+      essayDrafts: { ...prev.essayDrafts, [essayId]: text },
+    }));
+  };
+
+  const toggleRubricPoint = (essayId: string, pointIndex: number) => {
     commitProgress((prev) => {
-      const exists = prev.masteredFlashcardIds.includes(cardId);
+      const curr = prev.essaySelfChecks[essayId] ?? [];
+      const exists = curr.includes(pointIndex);
       return {
         ...prev,
-        masteredFlashcardIds: exists
-          ? prev.masteredFlashcardIds.filter((id) => id !== cardId)
-          : [...prev.masteredFlashcardIds, cardId],
+        essaySelfChecks: {
+          ...prev.essaySelfChecks,
+          [essayId]: exists ? curr.filter((i) => i !== pointIndex) : [...curr, pointIndex],
+        },
       };
     });
   };
 
-  const toggleSprintDay = (day: number) => {
-    commitProgress((prev) => {
-      const exists = prev.completedSprintDays.includes(day);
-      return {
-        ...prev,
-        completedSprintDays: exists
-          ? prev.completedSprintDays.filter((d) => d !== day)
-          : [...prev.completedSprintDays, day],
-      };
-    });
+  const saveLiveFact = (id: string, value: string) => {
+    commitProgress((prev) => ({
+      ...prev,
+      customLiveFacts: { ...prev.customLiveFacts, [id]: value },
+    }));
+  };
+
+  const resetLiveFacts = () => {
+    commitProgress((prev) => ({ ...prev, customLiveFacts: {} }));
   };
 
   const toggleChecklistItem = (id: string) => {
@@ -221,7 +238,7 @@ export function ExamStudyApp() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `pattani-social-dev-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `pattani-social-dev-v2-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -239,26 +256,29 @@ export function ExamStudyApp() {
     if (hit.type === "module" && hit.moduleId) {
       openModule(hit.moduleId);
     } else if (hit.type === "question" && hit.moduleId) {
-      openPractice("drill", hit.moduleId);
+      openQuiz("drill", hit.moduleId);
     } else if (hit.type === "flashcard") {
-      openPractice("flashcards");
+      setActiveTab("flashcards");
+      safeScrollTop();
     } else if (hit.type === "essay") {
-      openPractice("essay");
+      setActiveTab("essay");
+      safeScrollTop();
     } else if (hit.type === "interview") {
       setActiveTab("interview");
+      safeScrollTop();
     }
   };
 
-  const navItems: { id: MainTab; label: string; Icon: typeof Home }[] = [
-    { id: "overview", label: "ภาพรวม", Icon: Home },
-    { id: "curriculum", label: "เนื้อหา 11 บท", Icon: BookOpen },
-    { id: "practice", label: "ฝึกสอบ", Icon: ClipboardCheck },
-    { id: "interview", label: "สัมภาษณ์ & เครื่องมือ", Icon: UserCheck },
+  const navItems: { id: MainTab; label: string; shortLabel: string; Icon: typeof BookOpen }[] = [
+    { id: "curriculum", label: "เนื้อหา 12 บท", shortLabel: "เนื้อหา", Icon: BookOpen },
+    { id: "quiz", label: "ข้อสอบ (120)", shortLabel: "ข้อสอบ", Icon: ClipboardCheck },
+    { id: "flashcards", label: "แฟลชการ์ด (72)", shortLabel: "การ์ด", Icon: Layers },
+    { id: "essay", label: "อัตนัย & โครงการ", shortLabel: "อัตนัย", Icon: FileEdit },
+    { id: "interview", label: "สัมภาษณ์ 100", shortLabel: "สัมภาษณ์", Icon: UserCheck },
   ];
 
   return (
     <div className="app-shell" data-theme={progress.theme} data-scale={progress.fontScale}>
-      {/* Sticky Top Header */}
       <header className="top-bar">
         <div className="top-bar-inner">
           <div className="brand-lockup">
@@ -267,7 +287,7 @@ export function ExamStudyApp() {
             </div>
             <div className="brand-text">
               <p className="brand-title">นักพัฒนาสังคม · พมจ.ปัตตานี</p>
-              <p className="brand-sub">คู่มือเตรียมสอบ PWA ครบ 11 หัวข้อ + 110 ข้อสอบ</p>
+              <p className="brand-sub">ฉบับอันดับ 1 · 12 บท · 120 ข้อสอบ · 72 การ์ด</p>
             </div>
           </div>
 
@@ -280,6 +300,7 @@ export function ExamStudyApp() {
                 onClick={() => {
                   setActiveTab(id);
                   if (id === "curriculum" && activeTab === "curriculum") setSelectedModuleId(null);
+                  safeScrollTop();
                 }}
               >
                 <Icon size={16} />
@@ -294,7 +315,7 @@ export function ExamStudyApp() {
               className="icon-btn"
               onClick={() => setSearchOpen(true)}
               aria-label="ค้นหาเนื้อหา กฎหมาย หรือข้อสอบ"
-              title="ค้นหาด่วน"
+              title="ค้นหาด่วนทั้งแอป"
             >
               <Search size={17} />
             </button>
@@ -303,7 +324,7 @@ export function ExamStudyApp() {
               className="icon-btn"
               onClick={cycleTheme}
               aria-label="สลับโหมดสีหน้าจอ"
-              title={`โหมดปัจจุบัน: ${progress.theme}`}
+              title={`โหมดสีปัจจุบัน: ${progress.theme}`}
             >
               {progress.theme === "night" ? <Sun size={17} /> : <Moon size={17} />}
             </button>
@@ -311,24 +332,14 @@ export function ExamStudyApp() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="main-content">
         <PwaInstallBanner />
-
-        {activeTab === "overview" ? (
-          <OverviewTab
-            progress={progress}
-            metrics={metrics}
-            onOpenModule={openModule}
-            onOpenPractice={openPractice}
-            onToggleSprintDay={toggleSprintDay}
-          />
-        ) : null}
 
         {activeTab === "curriculum" ? (
           <CurriculumTab
             selectedModuleId={selectedModuleId}
             progress={progress}
+            metrics={metrics}
             onSelectModule={(id) => {
               setSelectedModuleId(id);
               if (id !== null) {
@@ -339,26 +350,40 @@ export function ExamStudyApp() {
             onToggleComplete={toggleModuleComplete}
             onToggleBookmark={toggleModuleBookmark}
             onUpdateNote={updateModuleNote}
-            onStartModuleQuiz={(id) => openPractice("drill", id)}
+            onStartModuleQuiz={(id) => openQuiz("drill", id)}
+            onSaveLiveFact={saveLiveFact}
+            onResetLiveFacts={resetLiveFacts}
+            onQuickJumpMock={() => openQuiz("mock")}
           />
         ) : null}
 
-        {activeTab === "practice" ? (
-          <PracticeTab
-            mode={practiceMode}
-            drillModuleId={practiceModuleId}
+        {activeTab === "quiz" ? (
+          <QuizTab
+            mode={quizMode}
+            drillModuleId={quizModuleId}
             progress={progress}
-            onModeChange={setPracticeMode}
-            onDrillModuleChange={setPracticeModuleId}
+            onModeChange={setQuizMode}
+            onDrillModuleChange={setQuizModuleId}
             onRecordAnswer={recordAnswer}
             onSaveMockRecord={saveMockRecord}
-            onToggleFlashcardMastered={toggleFlashcardMastered}
             onOpenModule={openModule}
           />
         ) : null}
 
+        {activeTab === "flashcards" ? (
+          <FlashcardsTab progress={progress} onRateFlashcard={rateFlashcard} />
+        ) : null}
+
+        {activeTab === "essay" ? (
+          <EssayTab
+            progress={progress}
+            onUpdateDraft={updateEssayDraft}
+            onToggleRubricPoint={toggleRubricPoint}
+          />
+        ) : null}
+
         {activeTab === "interview" ? (
-          <InterviewToolsTab
+          <InterviewTab
             progress={progress}
             onToggleChecklistItem={toggleChecklistItem}
             onChangeTheme={(theme: ReadingTheme) => commitProgress((prev) => ({ ...prev, theme }))}
@@ -370,12 +395,11 @@ export function ExamStudyApp() {
         ) : null}
       </main>
 
-      {/* Mobile Bottom 4-Tab Navigation */}
+      {/* Mobile 5-Tab Bottom Bar */}
       <nav className="bottom-nav" aria-label="แถบนำทางมือถือ">
         <div className="bottom-nav-grid">
-          {navItems.map(({ id, label, Icon }) => {
+          {navItems.map(({ id, shortLabel, Icon }) => {
             const active = activeTab === id;
-            const shortLabel = id === "interview" ? "สัมภาษณ์" : id === "curriculum" ? "เนื้อหา 11 บท" : label;
             return (
               <button
                 key={id}
@@ -387,7 +411,7 @@ export function ExamStudyApp() {
                   safeScrollTop();
                 }}
               >
-                <Icon size={20} />
+                <Icon size={19} />
                 <span>{shortLabel}</span>
               </button>
             );
@@ -395,7 +419,7 @@ export function ExamStudyApp() {
         </div>
       </nav>
 
-      {/* Instant Full-Text Search Modal */}
+      {/* Global Search Modal */}
       {searchOpen ? (
         <div
           className="modal-backdrop"
@@ -412,7 +436,7 @@ export function ExamStudyApp() {
                 type="search"
                 autoFocus
                 className="text-input"
-                placeholder="ค้นหาคำสำคัญ เช่น ตราครุฑ, 15 วัน, 21,780, MSO-LogBook, ค้ามนุษย์, SMART..."
+                placeholder="ค้นหาคำสำคัญ เช่น เศวต, 345, PDPA, ตราครุฑ, NRM, Transect Walk, Kirkpatrick..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -422,15 +446,15 @@ export function ExamStudyApp() {
             </div>
 
             {searchQuery.trim().length < 2 ? (
-              <p style={{ margin: "0.35rem 0", fontSize: "0.82rem", color: "var(--ink-muted)" }}>
-                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้งเนื้อหา 11 บท, ข้อสอบ 110 ข้อ, แฟลชการ์ด, อัตนัย และสัมภาษณ์
+              <p style={{ margin: "0.35rem 0", fontSize: "0.84rem", color: "var(--ink-muted)" }}>
+                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท, 120 ข้อสอบ, 72 แฟลชการ์ด, อัตนัย และสัมภาษณ์ 15 ข้อ
               </p>
             ) : searchHits.length === 0 ? (
               <p style={{ margin: "0.5rem 0", fontSize: "0.86rem", color: "var(--ink-muted)" }}>
-                ไม่พบคำว่า &ldquo;{searchQuery}&rdquo; ลองใช้คำสั้นลง เช่น สารบรรณ, ผู้สูงอายุ, อพม., พม.
+                ไม่พบคำว่า &ldquo;{searchQuery}&rdquo; ลองใช้คำสั้นลง เช่น สารบรรณ, ม.33, อพม., พม.
               </p>
             ) : (
-              <div className="stack-sm" style={{ maxHeight: "55vh", overflowY: "auto" }}>
+              <div className="stack-sm" style={{ maxHeight: "56vh", overflowY: "auto" }}>
                 {searchHits.map((hit) => (
                   <button
                     key={`${hit.type}-${hit.id}`}
@@ -440,9 +464,7 @@ export function ExamStudyApp() {
                     onClick={() => handleSearchHitClick(hit)}
                   >
                     <strong style={{ fontSize: "0.88rem", color: "var(--primary)" }}>{hit.title}</strong>
-                    <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.45 }}>
-                      {hit.snippet}
-                    </span>
+                    <span style={{ fontSize: "0.83rem", color: "var(--ink-secondary)", lineHeight: 1.5 }}>{hit.snippet}</span>
                   </button>
                 ))}
               </div>

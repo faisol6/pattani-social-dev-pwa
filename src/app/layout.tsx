@@ -1,20 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { Prompt, Sarabun } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 
-const thaiFont = IBM_Plex_Sans_Thai({
+const sarabunFont = Sarabun({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-thai",
+  variable: "--font-body",
+});
+
+const promptFont = Prompt({
+  subsets: ["thai", "latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  variable: "--font-heading",
 });
 
 export const metadata: Metadata = {
-  title: "เตรียมสอบ นักพัฒนาสังคม · พมจ.ปัตตานี (PWA)",
+  title: "เตรียมสอบ นักพัฒนาสังคม · พมจ.ปัตตานี (PWA ฉบับอันดับ 1)",
   description:
-    "คู่มือเตรียมสอบพนักงานราชการ ตำแหน่งนักพัฒนาสังคม สนง.พมจ.ปัตตานี ครบทั้ง 11 หัวข้อสอบข้อเขียน คลังข้อสอบ 110 ข้อ อัตนัย แฟลชการ์ด และเตรียมสัมภาษณ์ ใช้งานได้แม้ออฟไลน์",
+    "คู่มือเตรียมสอบพนักงานราชการ ตำแหน่งนักพัฒนาสังคม สนง.พมจ.ปัตตานี ครบ 12 บท (Tier S/A/B) ไฮไลต์คำสำคัญ + Active Recall + อ่านออกเสียงไทย + 120 ข้อสอบ + 72 แฟลชการ์ด + อัตนัย + สัมภาษณ์ 100 คะแนน",
   applicationName: "สอบ พมจ.ปัตตานี",
   appleWebApp: {
     capable: true,
@@ -28,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0f5257" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1418" },
+    { media: "(prefers-color-scheme: light)", color: "#0f5c5e" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f171e" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -41,7 +48,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="th" className={thaiFont.variable} suppressHydrationWarning>
+    <html lang="th" className={`${sarabunFont.variable} ${promptFont.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
