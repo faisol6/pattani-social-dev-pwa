@@ -3,18 +3,30 @@
 import {
   AlertCircle,
   BarChart3,
+  Check,
   CheckCircle2,
   Clock,
+  Filter,
   RotateCcw,
+  Shuffle,
+  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { STUDY_MODULES } from "@/data/modules";
-import { QUIZ_QUESTIONS, buildBalancedMockQuestions, getQuestionsByModule } from "@/data/questions";
+import {
+  QUIZ_QUESTIONS,
+  buildBalancedMockQuestions,
+  buildCustomMockQuestions,
+  getQuestionsByModule,
+  shuffleQuestionChoices,
+} from "@/data/questions";
 import type { MockExamRecord, QuizQuestion, StudyProgressState } from "@/types/study";
 
 export type QuizSubMode = "drill" | "mock" | "mistakes";
+
+type DifficultyFilter = "all" | "hard" | "วิเคราะห์" | "กลาง" | "พื้นฐาน";
 
 interface QuizTabProps {
   mode: QuizSubMode;
@@ -36,6 +48,26 @@ function formatTimer(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function getAllowedDifficulties(filter: DifficultyFilter): QuizQuestion["difficulty"][] | undefined {
+  if (filter === "all") return undefined;
+  if (filter === "hard") return ["กลาง", "วิเคราะห์"];
+  return [filter];
+}
+
+function shuffleDeterministic<T>(items: T[], seed: number): T[] {
+  let s = seed >>> 0;
+  const rand = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function QuizTab({
   mode,
   drillModuleId,
@@ -46,15 +78,30 @@ export function QuizTab({
   onSaveMockRecord,
   onOpenModule,
 }: QuizTabProps) {
-  const [drillState, setDrillState] = useState<{ modId: number; idx: number; selected: number | null }>({
-    modId: drillModuleId,
+  // Topic drill state
+  const [drillFilter, setDrillFilter] = useState<DifficultyFilter>("all");
+  const [drillShuffle, setDrillShuffle] = useState<boolean>(false);
+  const [drillSeed, setDrillSeed] = useState<number>(2569);
+  const [drillState, setDrillState] = useState<{
+    key: string;
+    idx: number;
+    selected: number | null;
+  }>({
+    key: `${drillModuleId}-all-false-2569`,
     idx: 0,
     selected: null,
   });
-  const drillIdx = drillState.modId === drillModuleId ? drillState.idx : 0;
-  const drillSelected = drillState.modId === drillModuleId ? drillState.selected : null;
 
-  // Mock Exam state
+  // Custom Mock Exam builder state
+  const [customSelectedModules, setCustomSelectedModules] = useState<number[]>(() =>
+    progress.completedModuleIds.length > 0 ? [...progress.completedModuleIds].sort((a, b) => a - b) : [1, 2],
+  );
+  const [customCount, setCustomCount] = useState<number>(20);
+  const [customDifficulty, setCustomDifficulty] = useState<DifficultyFilter>("all");
+  const [customShuffleChoices, setCustomShuffleChoices] = useState<boolean>(true);
+  const [mockRunCounter, setMockRunCounter] = useState<number>(1);
+
+  // Active Mock Exam state
   const [mockQuestions, setMockQuestions] = useState<QuizQuestion[]>([]);
   const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});
   const [mockIdx, setMockIdx] = useState<number>(0);
@@ -62,14 +109,50 @@ export function QuizTab({
   const [mockTotalSec, setMockTotalSec] = useState<number>(0);
   const [mockLabel, setMockLabel] = useState<string>("");
   const [mockSubmitted, setMockSubmitted] = useState<boolean>(false);
+  const [mockReviewOnlyWrong, setMockReviewOnlyWrong] = useState<boolean>(false);
   const [lastMockResult, setLastMockResult] = useState<MockExamRecord | null>(null);
 
   // Mistake revenge state
   const [mistakeIdx, setMistakeIdx] = useState<number>(0);
   const [mistakeSelected, setMistakeSelected] = useState<number | null>(null);
 
-  const drillList = useMemo(() => getQuestionsByModule(drillModuleId), [drillModuleId]);
+  const drillKey = `${drillModuleId}-${drillFilter}-${drillShuffle}-${drillSeed}`;
+  const drillIdx = drillState.key === drillKey ? drillState.idx : 0;
+  const drillSelected = drillState.key === drillKey ? drillState.selected : null;
+
+  const rawModuleQuestions = useMemo(() => getQuestionsByModule(drillModuleId), [drillModuleId]);
+
+  const drillList = useMemo(() => {
+    const allowed = getAllowedDifficulties(drillFilter);
+    const filtered = allowed
+      ? rawModuleQuestions.filter((q) => allowed.includes(q.difficulty))
+      : rawModuleQuestions;
+
+    if (!drillShuffle) return filtered;
+
+    const ordered = shuffleDeterministic(filtered, drillSeed + drillModuleId * 97);
+    let s = (drillSeed + drillModuleId * 313) >>> 0;
+    const rand = () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    return ordered.map((q) => shuffleQuestionChoices(q, rand));
+  }, [rawModuleQuestions, drillFilter, drillShuffle, drillSeed, drillModuleId]);
+
   const currentDrill = drillList[drillIdx] ?? drillList[0];
+
+  const customAvailableCount = useMemo(() => {
+    if (customSelectedModules.length === 0) return 0;
+    const modSet = new Set(customSelectedModules);
+    const allowed = getAllowedDifficulties(customDifficulty);
+    return QUIZ_QUESTIONS.filter(
+      (q) => modSet.has(q.moduleId) && (!allowed || allowed.includes(q.difficulty)),
+    ).length;
+  }, [customSelectedModules, customDifficulty]);
+
+  const effectiveCustomCount =
+    customCount === 0 ? customAvailableCount : Math.min(customCount, customAvailableCount);
+  const suggestedCustomMinutes = Math.max(5, Math.ceil(effectiveCustomCount * 1.2));
 
   const mistakeQuestions = useMemo(
     () => QUIZ_QUESTIONS.filter((q) => progress.mistakeQuestionIds.includes(q.id)),
@@ -78,8 +161,8 @@ export function QuizTab({
   const safeMistakeIdx = mistakeQuestions.length > 0 ? Math.min(mistakeIdx, mistakeQuestions.length - 1) : 0;
   const currentMistake = mistakeQuestions[safeMistakeIdx];
 
-  const startMock = (count: number, minutes: number, label: string) => {
-    const qs = buildBalancedMockQuestions(count);
+  const launchMockSession = (qs: QuizQuestion[], minutes: number, label: string) => {
+    if (qs.length === 0) return;
     setMockQuestions(qs);
     setMockAnswers({});
     setMockIdx(0);
@@ -87,7 +170,46 @@ export function QuizTab({
     setMockTotalSec(minutes * 60);
     setMockLabel(label);
     setMockSubmitted(false);
+    setMockReviewOnlyWrong(false);
     setLastMockResult(null);
+    setMockRunCounter((n) => n + 1);
+  };
+
+  const startPresetMock = (count: number, minutes: number, label: string) => {
+    const qs = buildBalancedMockQuestions(count, Date.now() + mockRunCounter * 131, true);
+    launchMockSession(qs, minutes, label);
+  };
+
+  const startCustomMock = () => {
+    if (customSelectedModules.length === 0 || effectiveCustomCount === 0) return;
+    const sortedMods = [...customSelectedModules].sort((a, b) => a - b);
+    const allowed = getAllowedDifficulties(customDifficulty);
+    const qs = buildCustomMockQuestions({
+      moduleIds: sortedMods,
+      difficulties: allowed,
+      count: effectiveCustomCount,
+      shuffleChoices: customShuffleChoices,
+      seed: Date.now() + mockRunCounter * 197,
+    });
+    const modSummary =
+      sortedMods.length === STUDY_MODULES.length
+        ? "ครบ 12 บท"
+        : sortedMods.length <= 4
+          ? `บท ${sortedMods.join(", ")}`
+          : `เลือกเอง ${sortedMods.length} บท`;
+    const diffTag =
+      customDifficulty === "hard"
+        ? " · ระดับกลาง+วิเคราะห์"
+        : customDifficulty === "วิเคราะห์"
+          ? " · วิเคราะห์ล้วน"
+          : "";
+    launchMockSession(qs, suggestedCustomMinutes, `จำลองสอบเลือกบท (${modSummary}${diffTag})`);
+  };
+
+  const toggleCustomModule = (modId: number) => {
+    setCustomSelectedModules((prev) =>
+      prev.includes(modId) ? prev.filter((id) => id !== modId) : [...prev, modId].sort((a, b) => a - b),
+    );
   };
 
   const finishMock = useCallback(() => {
@@ -119,7 +241,16 @@ export function QuizTab({
     onSaveMockRecord(record);
     setLastMockResult(record);
     setMockSubmitted(true);
-  }, [mockAnswers, mockLabel, mockQuestions, mockRemainingSec, mockSubmitted, mockTotalSec, onRecordAnswer, onSaveMockRecord]);
+  }, [
+    mockAnswers,
+    mockLabel,
+    mockQuestions,
+    mockRemainingSec,
+    mockSubmitted,
+    mockTotalSec,
+    onRecordAnswer,
+    onSaveMockRecord,
+  ]);
 
   const finishMockRef = useRef(finishMock);
   useEffect(() => {
@@ -142,16 +273,20 @@ export function QuizTab({
     return () => window.clearInterval(id);
   }, [mockActive]);
 
+  const perModuleCount = rawModuleQuestions.length;
+  const totalQuestionCount = QUIZ_QUESTIONS.length;
+  const completedCount = progress.completedModuleIds.length;
+
   return (
     <div className="stack-md">
       {/* Sub-mode switcher */}
       <div className="card" style={{ padding: "0.95rem 1rem" }}>
         <div className="chip-row">
           <button type="button" className={`chip ${mode === "drill" ? "active" : ""}`} onClick={() => onModeChange("drill")}>
-            ฝึกทำทีละบท (144 ข้อ)
+            ฝึกทำทีละบท ({totalQuestionCount} ข้อ)
           </button>
           <button type="button" className={`chip ${mode === "mock" ? "active" : ""}`} onClick={() => onModeChange("mock")}>
-            Mock Exam 100 ข้อ (120 นาที)
+            จำลองสอบ / เลือกบทเอง
           </button>
           <button type="button" className={`chip ${mode === "mistakes" ? "active" : ""}`} onClick={() => onModeChange("mistakes")}>
             ล้างแค้นข้อที่เคยผิด ({progress.mistakeQuestionIds.length})
@@ -162,34 +297,115 @@ export function QuizTab({
       {/* MODE 1: TOPIC DRILL */}
       {mode === "drill" ? (
         <div className="stack-md">
-          <div className="card" style={{ padding: "0.9rem 1rem" }}>
-            <label htmlFor="quiz-mod-select" style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--ink-muted)", marginBottom: "0.4rem" }}>
-              เลือกบทฝึกทำข้อสอบ (บทละ 12 ข้อ · รวม 144 ข้อระดับดักหลอก)
-            </label>
-            <select
-              id="quiz-mod-select"
-              className="text-input"
-              value={drillModuleId}
-              onChange={(e) => {
-                const nextId = Number(e.target.value);
-                onDrillModuleChange(nextId);
-                setDrillState({ modId: nextId, idx: 0, selected: null });
-              }}
-            >
-              {STUDY_MODULES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  บทที่ {m.id} (Tier {m.tier}): {m.shortTitle}
-                </option>
-              ))}
-            </select>
+          <div className="card stack-sm" style={{ padding: "0.95rem 1rem" }}>
+            <div>
+              <label
+                htmlFor="quiz-mod-select"
+                style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--ink-muted)", marginBottom: "0.4rem" }}
+              >
+                เลือกบทฝึกทำข้อสอบ (บทละ {perModuleCount} ข้อ · รวม {totalQuestionCount} ข้อระดับดักหลอกสนามจริง)
+              </label>
+              <select
+                id="quiz-mod-select"
+                className="text-input"
+                value={drillModuleId}
+                onChange={(e) => {
+                  const nextId = Number(e.target.value);
+                  onDrillModuleChange(nextId);
+                  setDrillState({
+                    key: `${nextId}-${drillFilter}-${drillShuffle}-${drillSeed}`,
+                    idx: 0,
+                    selected: null,
+                  });
+                }}
+              >
+                {STUDY_MODULES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    บทที่ {m.id} (Tier {m.tier}): {m.shortTitle}
+                    {progress.completedModuleIds.includes(m.id) ? " ✓ อ่านจบแล้ว" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <div className="chip-row" style={{ alignItems: "center" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
+                  <Filter size={13} /> ระดับ:
+                </span>
+                {(
+                  [
+                    { id: "all", label: `ทั้งหมด (${rawModuleQuestions.length})` },
+                    {
+                      id: "วิเคราะห์",
+                      label: `วิเคราะห์/โหด (${rawModuleQuestions.filter((q) => q.difficulty === "วิเคราะห์").length})`,
+                    },
+                    {
+                      id: "กลาง",
+                      label: `กลาง (${rawModuleQuestions.filter((q) => q.difficulty === "กลาง").length})`,
+                    },
+                    {
+                      id: "พื้นฐาน",
+                      label: `พื้นฐาน (${rawModuleQuestions.filter((q) => q.difficulty === "พื้นฐาน").length})`,
+                    },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`chip ${drillFilter === item.id ? "active" : ""}`}
+                    onClick={() => {
+                      setDrillFilter(item.id);
+                      setDrillState({
+                        key: `${drillModuleId}-${item.id}-${drillShuffle}-${drillSeed}`,
+                        idx: 0,
+                        selected: null,
+                      });
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className={drillShuffle ? "btn-primary" : "btn-secondary"}
+                style={{ padding: "0.38rem 0.72rem", fontSize: "0.8rem" }}
+                onClick={() => {
+                  const nextShuffle = !drillShuffle;
+                  const nextSeed = nextShuffle ? drillSeed + 17 : drillSeed;
+                  setDrillShuffle(nextShuffle);
+                  setDrillSeed(nextSeed);
+                  setDrillState({
+                    key: `${drillModuleId}-${drillFilter}-${nextShuffle}-${nextSeed}`,
+                    idx: 0,
+                    selected: null,
+                  });
+                }}
+              >
+                <Shuffle size={14} />
+                {drillShuffle ? "กำลังสลับข้อ+ช้อยส์" : "สลับข้อ & ช้อยส์"}
+              </button>
+            </div>
           </div>
 
           {currentDrill ? (
             <section className="card stack-md">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
                   <span className="badge badge-primary">ข้อที่ {drillIdx + 1} / {drillList.length}</span>
-                  <span className="badge badge-neutral">ระดับ: {currentDrill.difficulty}</span>
+                  <span
+                    className={`badge ${
+                      currentDrill.difficulty === "วิเคราะห์"
+                        ? "badge-danger"
+                        : currentDrill.difficulty === "กลาง"
+                          ? "badge-gold"
+                          : "badge-neutral"
+                    }`}
+                  >
+                    ระดับ: {currentDrill.difficulty}
+                  </span>
                 </div>
                 <button type="button" className="btn-ghost" onClick={() => onOpenModule(currentDrill.moduleId)}>
                   เปิดอ่านเนื้อหาบทที่ {currentDrill.moduleId}
@@ -215,7 +431,7 @@ export function QuizTab({
                       disabled={answered}
                       className={cls}
                       onClick={() => {
-                        setDrillState({ modId: drillModuleId, idx: drillIdx, selected: cIdx });
+                        setDrillState({ key: drillKey, idx: drillIdx, selected: cIdx });
                         onRecordAnswer(currentDrill.id, cIdx, cIdx === currentDrill.correctIndex);
                       }}
                     >
@@ -247,7 +463,7 @@ export function QuizTab({
                   type="button"
                   className="btn-secondary"
                   disabled={drillIdx === 0}
-                  onClick={() => setDrillState({ modId: drillModuleId, idx: Math.max(0, drillIdx - 1), selected: null })}
+                  onClick={() => setDrillState({ key: drillKey, idx: Math.max(0, drillIdx - 1), selected: null })}
                 >
                   ข้อก่อนหน้า
                 </button>
@@ -255,7 +471,7 @@ export function QuizTab({
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={() => setDrillState({ modId: drillModuleId, idx: drillIdx + 1, selected: null })}
+                    onClick={() => setDrillState({ key: drillKey, idx: drillIdx + 1, selected: null })}
                   >
                     ข้อถัดไป
                   </button>
@@ -266,7 +482,11 @@ export function QuizTab({
                     onClick={() => {
                       const nextMod = drillModuleId < 12 ? drillModuleId + 1 : 1;
                       onDrillModuleChange(nextMod);
-                      setDrillState({ modId: nextMod, idx: 0, selected: null });
+                      setDrillState({
+                        key: `${nextMod}-${drillFilter}-${drillShuffle}-${drillSeed}`,
+                        idx: 0,
+                        selected: null,
+                      });
                     }}
                   >
                     ฝึกต่อบทที่ {drillModuleId < 12 ? drillModuleId + 1 : 1}
@@ -274,20 +494,182 @@ export function QuizTab({
                 )}
               </div>
             </section>
-          ) : null}
+          ) : (
+            <section className="card" style={{ textAlign: "center", padding: "1.6rem 1rem" }}>
+              <p style={{ margin: "0 0 0.7rem", color: "var(--ink-secondary)" }}>
+                ไม่มีข้อสอบในระดับที่เลือกสำหรับบทนี้
+              </p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setDrillFilter("all")}
+              >
+                แสดงทุกระดับ
+              </button>
+            </section>
+          )}
         </div>
       ) : null}
 
-      {/* MODE 2: MOCK EXAM + WEAKNESS BAR CHART */}
+      {/* MODE 2: MOCK EXAM (CUSTOM BY CHAPTER + FULL PRESETS) */}
       {mode === "mock" ? (
         <div className="stack-md">
           {mockQuestions.length === 0 ? (
             <>
+              {/* Custom Chapter-Filtered Mock Exam */}
               <section className="card stack-md">
                 <div>
-                  <h1 style={{ margin: "0 0 0.35rem", fontSize: "1.2rem" }}>จำลองสอบสนามจริง (จับเวลา + กราฟวิเคราะห์จุดอ่อน 12 บท)</h1>
-                  <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-                    สุ่มข้อสอบสมดุลครบทุกบททั้ง 12 หมวด เมื่อส่งกระดาษคำตอบจะคำนวณเกณฑ์ผ่าน 60% พร้อมกราฟแท่งชี้เป้าบทที่ยังอ่อนให้ทันที
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.25rem", flexWrap: "wrap" }}>
+                    <SlidersHorizontal size={18} style={{ color: "var(--primary)" }} />
+                    <h1 style={{ margin: 0, fontSize: "1.14rem" }}>จำลองสอบเลือกบทเอง / เฉพาะบทที่อ่านจบแล้ว</h1>
+                    <span className="badge badge-primary">ไม่ต้องรออ่านครบ 12 บท!</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
+                    อ่านจบไปกี่บทก็จับเวลาสอบรวมเฉพาะบทเหล่านั้นได้ทันที พร้อมสลับลำดับข้อและสลับช้อยส์ทุกครั้ง
+                  </p>
+                </div>
+
+                {/* Quick selection shortcuts */}
+                <div className="chip-row">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    style={{ padding: "0.38rem 0.7rem", fontSize: "0.8rem" }}
+                    disabled={completedCount === 0}
+                    onClick={() => setCustomSelectedModules([...progress.completedModuleIds].sort((a, b) => a - b))}
+                  >
+                    <Check size={14} />
+                    เฉพาะบทที่ติ๊กอ่านจบแล้ว ({completedCount} บท)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules([1, 2, 3, 4])}
+                  >
+                    Tier S (บท 1–4)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules([5, 6, 7, 8, 9, 10])}
+                  >
+                    Tier A (บท 5–10)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules(STUDY_MODULES.map((m) => m.id))}
+                  >
+                    เลือกทั้งหมด 12 บท
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules([])}
+                  >
+                    ล้างที่เลือก
+                  </button>
+                </div>
+
+                {/* Chapter toggle chips */}
+                <div className="chip-row">
+                  {STUDY_MODULES.map((m) => {
+                    const selected = customSelectedModules.includes(m.id);
+                    const done = progress.completedModuleIds.includes(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`chip ${selected ? "active" : ""}`}
+                        title={`บทที่ ${m.id}: ${m.shortTitle}`}
+                        onClick={() => toggleCustomModule(m.id)}
+                      >
+                        บท {m.id}{done ? " ✓" : ""} · {m.shortTitle.length > 22 ? `${m.shortTitle.slice(0, 22)}…` : m.shortTitle}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Count, difficulty & shuffle controls */}
+                <div style={{ display: "grid", gap: "0.75rem", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+                  <div>
+                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--ink-muted)", marginBottom: "0.35rem" }}>
+                      จำนวนข้อที่จะสุ่ม (มีในคลังที่เลือก {customAvailableCount} ข้อ)
+                    </div>
+                    <div className="chip-row">
+                      {[10, 20, 30, 50, 0].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          className={`chip ${customCount === n ? "active" : ""}`}
+                          onClick={() => setCustomCount(n)}
+                        >
+                          {n === 0 ? `ทั้งหมด (${customAvailableCount})` : `${n} ข้อ`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--ink-muted)", marginBottom: "0.35rem" }}>
+                      ระดับความยาก
+                    </div>
+                    <div className="chip-row">
+                      {(
+                        [
+                          { id: "all", label: "ทุกระดับ" },
+                          { id: "hard", label: "กลาง + วิเคราะห์" },
+                          { id: "วิเคราะห์", label: "วิเคราะห์ล้วน (โหด)" },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`chip ${customDifficulty === opt.id ? "active" : ""}`}
+                          onClick={() => setCustomDifficulty(opt.id)}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", paddingTop: "0.25rem", borderTop: "1px solid var(--border)" }}>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.84rem", color: "var(--ink-secondary)", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={customShuffleChoices}
+                      onChange={(e) => setCustomShuffleChoices(e.target.checked)}
+                    />
+                    <Shuffle size={14} />
+                    สลับลำดับช้อยส์ ก–ง ทุกข้อ (กันจำตำแหน่งคำตอบ)
+                  </label>
+
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={effectiveCustomCount === 0}
+                    onClick={startCustomMock}
+                  >
+                    <Clock size={15} />
+                    {effectiveCustomCount > 0
+                      ? `เริ่มจำลองสอบ ${effectiveCustomCount} ข้อ (${suggestedCustomMinutes} นาที)`
+                      : "กรุณาเลือกอย่างน้อย 1 บท"}
+                  </button>
+                </div>
+              </section>
+
+              {/* Full 12-Chapter Presets */}
+              <section className="card stack-md">
+                <div>
+                  <h2 style={{ margin: "0 0 0.3rem", fontSize: "1.06rem" }}>จำลองสอบสนามจริงครบทั้ง 12 บท (สลับช้อยส์อัตโนมัติ)</h2>
+                  <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
+                    สุ่มสมดุลครบทุกบททั้ง 12 หมวดจากคลัง {totalQuestionCount} ข้อ เมื่อส่งกระดาษคำตอบจะคำนวณเกณฑ์ผ่าน 60% พร้อมกราฟชี้เป้าจุดอ่อนรายบท
                   </p>
                 </div>
                 <div className="grid-3">
@@ -295,7 +677,7 @@ export function QuizTab({
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startMock(36, 40, "ชุดอุ่นเครื่อง 36 ข้อ (บทละ 3 ข้อ)")}
+                    onClick={() => startPresetMock(36, 40, "ชุดอุ่นเครื่อง 36 ข้อ (ครบ 12 บท)")}
                   >
                     <span className="badge badge-primary">40 นาที</span>
                     <strong>ชุดอุ่นเครื่อง 36 ข้อ</strong>
@@ -305,7 +687,7 @@ export function QuizTab({
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startMock(60, 70, "ชุดเข้มข้น 60 ข้อ")}
+                    onClick={() => startPresetMock(60, 70, "ชุดเข้มข้น 60 ข้อ (ครบ 12 บท)")}
                   >
                     <span className="badge badge-gold">70 นาที</span>
                     <strong>ชุดเข้มข้น 60 ข้อ</strong>
@@ -315,7 +697,7 @@ export function QuizTab({
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startMock(100, 120, "Mock Exam เต็มสนาม 100 ข้อ (120 นาที)")}
+                    onClick={() => startPresetMock(100, 120, "Mock Exam เต็มสนาม 100 ข้อ (120 นาที)")}
                   >
                     <span className="badge badge-tier-s">120 นาที · สนามจริง</span>
                     <strong>ชุดเต็ม 100 ข้อ</strong>
@@ -349,9 +731,14 @@ export function QuizTab({
           ) : !mockSubmitted ? (
             <section className="card stack-md">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                <span className="badge badge-primary">
-                  ข้อ {mockIdx + 1} / {mockQuestions.length} · ตอบแล้ว {Object.keys(mockAnswers).length}
-                </span>
+                <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <span className="badge badge-primary">
+                    ข้อ {mockIdx + 1} / {mockQuestions.length} · ตอบแล้ว {Object.keys(mockAnswers).length}
+                  </span>
+                  <span className="badge badge-neutral">
+                    บทที่ {mockQuestions[mockIdx].moduleId} · {mockQuestions[mockIdx].difficulty}
+                  </span>
+                </div>
                 <span className={`badge ${mockRemainingSec < 300 ? "badge-danger" : "badge-gold"}`} style={{ fontSize: "0.86rem" }}>
                   <Clock size={14} /> {formatTimer(mockRemainingSec)}
                 </span>
@@ -397,6 +784,12 @@ export function QuizTab({
               const rec = lastMockResult;
               const pct = rec?.scorePercent ?? 0;
               const passed = pct >= 60;
+              const testedModulesCount = rec ? Object.keys(rec.byModule).length : 0;
+              const wrongCount = mockQuestions.filter((q) => mockAnswers[q.id] !== q.correctIndex).length;
+              const reviewList = mockReviewOnlyWrong
+                ? mockQuestions.filter((q) => mockAnswers[q.id] !== q.correctIndex)
+                : mockQuestions;
+
               return (
                 <div className="stack-md">
                   <section className="card" style={{ textAlign: "center", padding: "1.45rem 1rem" }}>
@@ -426,12 +819,14 @@ export function QuizTab({
                     </button>
                   </section>
 
-                  {/* 12-Module Weakness Bar Chart */}
+                  {/* Module Weakness Bar Chart */}
                   {rec ? (
                     <section className="card stack-sm">
                       <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                         <BarChart3 size={18} style={{ color: "var(--primary)" }} />
-                        <h3 style={{ margin: 0, fontSize: "1rem" }}>กราฟวิเคราะห์จุดอ่อนรายบท (ครบ 12 บท)</h3>
+                        <h3 style={{ margin: 0, fontSize: "1rem" }}>
+                          กราฟวิเคราะห์จุดอ่อนรายบท ({testedModulesCount} บทที่สอบ)
+                        </h3>
                       </div>
                       {STUDY_MODULES.map((m) => {
                         const stat = rec.byModule[m.id];
@@ -464,33 +859,58 @@ export function QuizTab({
                   ) : null}
 
                   <section className="card stack-sm">
-                    <h3 style={{ margin: 0, fontSize: "1rem" }}>เฉลยละเอียดทุกข้อ</h3>
-                    {mockQuestions.map((q, idx) => {
-                      const chosen = mockAnswers[q.id];
-                      const ok = chosen === q.correctIndex;
-                      return (
-                        <div key={q.id} style={{ padding: "0.8rem 0", borderBottom: "1px solid var(--border)" }}>
-                          <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.25rem" }}>
-                            <span className={`badge ${ok ? "badge-success" : "badge-danger"}`}>
-                              ข้อ {idx + 1} · {ok ? "ถูก" : "ผิด"}
-                            </span>
-                            <span className="badge badge-neutral">บทที่ {q.moduleId}</span>
-                          </div>
-                          <p style={{ margin: "0 0 0.3rem", fontWeight: 700, fontSize: "0.93rem" }}>{q.question}</p>
-                          <p style={{ margin: "0 0 0.2rem", fontSize: "0.86rem", color: "var(--success)", fontWeight: 700 }}>
-                            เฉลย: {CHOICE_LABELS[q.correctIndex]}. {q.choices[q.correctIndex]}
-                          </p>
-                          {!ok && chosen !== undefined ? (
-                            <p style={{ margin: "0 0 0.2rem", fontSize: "0.84rem", color: "var(--danger)" }}>
-                              คุณเลือก: {CHOICE_LABELS[chosen]}. {q.choices[chosen]}
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <h3 style={{ margin: 0, fontSize: "1rem" }}>เฉลยละเอียดทุกข้อ</h3>
+                      <div className="chip-row">
+                        <button
+                          type="button"
+                          className={`chip ${!mockReviewOnlyWrong ? "active" : ""}`}
+                          onClick={() => setMockReviewOnlyWrong(false)}
+                        >
+                          ทั้งหมด ({mockQuestions.length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`chip ${mockReviewOnlyWrong ? "active" : ""}`}
+                          onClick={() => setMockReviewOnlyWrong(true)}
+                        >
+                          เฉพาะข้อที่ผิด ({wrongCount})
+                        </button>
+                      </div>
+                    </div>
+                    {reviewList.length === 0 ? (
+                      <p style={{ margin: "0.4rem 0", fontSize: "0.88rem", color: "var(--success)", fontWeight: 700 }}>
+                        ยอดเยี่ยม! ชุดนี้ตอบถูกครบทุกข้อ ไม่มีข้อผิดเลย
+                      </p>
+                    ) : (
+                      reviewList.map((q) => {
+                        const origIdx = mockQuestions.findIndex((item) => item.id === q.id);
+                        const chosen = mockAnswers[q.id];
+                        const ok = chosen === q.correctIndex;
+                        return (
+                          <div key={q.id} style={{ padding: "0.8rem 0", borderBottom: "1px solid var(--border)" }}>
+                            <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.25rem", flexWrap: "wrap" }}>
+                              <span className={`badge ${ok ? "badge-success" : "badge-danger"}`}>
+                                ข้อ {origIdx + 1} · {ok ? "ถูก" : "ผิด"}
+                              </span>
+                              <span className="badge badge-neutral">บทที่ {q.moduleId} · {q.difficulty}</span>
+                            </div>
+                            <p style={{ margin: "0 0 0.3rem", fontWeight: 700, fontSize: "0.93rem" }}>{q.question}</p>
+                            <p style={{ margin: "0 0 0.2rem", fontSize: "0.86rem", color: "var(--success)", fontWeight: 700 }}>
+                              เฉลย: {CHOICE_LABELS[q.correctIndex]}. {q.choices[q.correctIndex]}
                             </p>
-                          ) : null}
-                          <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.58 }}>
-                            {q.explanation}
-                          </p>
-                        </div>
-                      );
-                    })}
+                            {!ok && chosen !== undefined ? (
+                              <p style={{ margin: "0 0 0.2rem", fontSize: "0.84rem", color: "var(--danger)" }}>
+                                คุณเลือก: {CHOICE_LABELS[chosen]}. {q.choices[chosen]}
+                              </p>
+                            ) : null}
+                            <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.58 }}>
+                              {q.explanation}
+                            </p>
+                          </div>
+                        );
+                      })
+                    )}
                   </section>
                 </div>
               );
@@ -509,7 +929,7 @@ export function QuizTab({
               ทุกข้อที่คุณตอบผิดจะถูกรวมไว้ที่นี่อัตโนมัติ และหายไปเมื่อคุณกลับมาล้างแค้นตอบถูก!
             </p>
             <button type="button" className="btn-primary" onClick={() => onModeChange("drill")}>
-              ไปลุยข้อสอบ 144 ข้อ
+              ไปลุยข้อสอบ {totalQuestionCount} ข้อ
             </button>
           </section>
         ) : currentMistake ? (

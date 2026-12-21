@@ -417,28 +417,34 @@ export function CurriculumTab({
         </section>
 
         {/* Chapter Footer CTA */}
-        <section className="card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
-          <div>
-            <strong style={{ fontSize: "0.96rem" }}>อ่านจบบทที่ {activeModule.id} แล้ว ลองวัดความแม่นเลย!</strong>
-            <p style={{ margin: "0.18rem 0 0", fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
-              ข้อสอบดักหลอกท้ายบท 12 ข้อ พร้อมเฉลยละเอียดว่าทำไมช้อยส์อื่นผิด
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <button type="button" className="btn-secondary" onClick={() => onToggleComplete(activeModule.id)}>
-              <CheckCircle2 size={16} />
-              {isDone ? "ยกเลิกอ่านจบ" : "ติ๊กอ่านจบแล้ว"}
-            </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => onStartModuleQuiz(activeModule.id)}
-            >
-              <Target size={16} />
-              ทำข้อสอบบทที่ {activeModule.id} (12 ข้อ)
-            </button>
-          </div>
-        </section>
+        {(() => {
+          const modQuizCount =
+            metrics.moduleBreakdown.find((b) => b.moduleId === activeModule.id)?.totalQuestions ?? 20;
+          return (
+            <section className="card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+              <div>
+                <strong style={{ fontSize: "0.96rem" }}>อ่านจบบทที่ {activeModule.id} แล้ว ลองวัดความแม่นเลย!</strong>
+                <p style={{ margin: "0.18rem 0 0", fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
+                  ข้อสอบดักหลอกสนามจริงท้ายบท {modQuizCount} ข้อ พร้อมเฉลยละเอียดว่าทำไมช้อยส์อื่นผิด
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                <button type="button" className="btn-secondary" onClick={() => onToggleComplete(activeModule.id)}>
+                  <CheckCircle2 size={16} />
+                  {isDone ? "ยกเลิกอ่านจบ" : "ติ๊กอ่านจบแล้ว"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => onStartModuleQuiz(activeModule.id)}
+                >
+                  <Target size={16} />
+                  ทำข้อสอบบทที่ {activeModule.id} ({modQuizCount} ข้อ)
+                </button>
+              </div>
+            </section>
+          );
+        })()}
 
         <nav style={{ display: "flex", justifyContent: "space-between", gap: "0.65rem" }}>
           {prevMod ? (

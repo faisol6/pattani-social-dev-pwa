@@ -280,8 +280,8 @@ export function ExamStudyApp() {
 
   const navItems: { id: MainTab; label: string; shortLabel: string; Icon: typeof BookOpen }[] = [
     { id: "curriculum", label: "เนื้อหา 12 บท", shortLabel: "เนื้อหา", Icon: BookOpen },
-    { id: "quiz", label: "ข้อสอบ (144)", shortLabel: "ข้อสอบ", Icon: ClipboardCheck },
-    { id: "flashcards", label: "แฟลชการ์ด (84)", shortLabel: "การ์ด", Icon: Layers },
+    { id: "quiz", label: `ข้อสอบ (${metrics.totalQuestions})`, shortLabel: "ข้อสอบ", Icon: ClipboardCheck },
+    { id: "flashcards", label: `แฟลชการ์ด (${metrics.totalFlashcards})`, shortLabel: "การ์ด", Icon: Layers },
     { id: "essay", label: "อัตนัย & โครงการ", shortLabel: "อัตนัย", Icon: FileEdit },
     { id: "interview", label: "สัมภาษณ์ 100", shortLabel: "สัมภาษณ์", Icon: UserCheck },
   ];
@@ -296,7 +296,7 @@ export function ExamStudyApp() {
             </div>
             <div className="brand-text">
               <p className="brand-title">นักพัฒนาสังคม · พมจ.ปัตตานี</p>
-              <p className="brand-sub">ฉบับอันดับ 1 · 12 บท · 144 ข้อสอบ · 84 การ์ด</p>
+              <p className="brand-sub">ฉบับอันดับ 1 · 12 บท · {metrics.totalQuestions} ข้อสอบ · {metrics.totalFlashcards} การ์ด</p>
             </div>
           </div>
 
@@ -462,7 +462,7 @@ export function ExamStudyApp() {
 
             {searchQuery.trim().length < 2 ? (
               <p style={{ margin: "0.35rem 0", fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท (รวมกฎสยองขวัญ), 144 ข้อสอบ, 84 แฟลชการ์ด, อัตนัย 5 ข้อ และสัมภาษณ์ 15 ข้อ
+                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท (รวมกฎสยองขวัญ), {metrics.totalQuestions} ข้อสอบ, {metrics.totalFlashcards} แฟลชการ์ด, อัตนัย 5 ข้อ และสัมภาษณ์ 15 ข้อ
               </p>
             ) : searchHits.length === 0 ? (
               <p style={{ margin: "0.5rem 0", fontSize: "0.86rem", color: "var(--ink-muted)" }}>

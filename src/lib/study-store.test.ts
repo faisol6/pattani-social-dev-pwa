@@ -5,7 +5,12 @@ import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
 import { DEFAULT_LIVE_FACTS, EXAM_ANNOUNCEMENT, INTERVIEW_CRITERIA } from "../data/exam-meta.ts";
 import { FLASHCARDS } from "../data/flashcards.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
-import { QUIZ_QUESTIONS, buildBalancedMockQuestions } from "../data/questions.ts";
+import {
+  QUIZ_QUESTIONS,
+  buildBalancedMockQuestions,
+  buildCustomMockQuestions,
+  shuffleQuestionChoices,
+} from "../data/questions.ts";
 import {
   computeReadinessMetrics,
   createDefaultProgress,
@@ -17,7 +22,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v3 Curriculum (12 Tiers), 144 Quizzes, 84 Flashcards & 5 Essays", () => {
+describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcards & 5 Essays", () => {
   it("contains all 12 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 12);
     assert.deepEqual(
@@ -37,27 +42,49 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 144 Quizzes, 84 Flashcard
     }
   });
 
-  it("contains 144 valid multiple-choice questions (12 per module)", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 144);
+  it("contains 240 valid multiple-choice questions (20 per module)", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 240);
     const ids = new Set<string>();
     for (const q of QUIZ_QUESTIONS) {
       assert.ok(!ids.has(q.id), `Duplicate question id ${q.id}`);
       ids.add(q.id);
       assert.equal(q.choices.length, 4);
+      assert.equal(new Set(q.choices).size, 4, `Question ${q.id} should have 4 unique choices`);
       assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3);
       assert.ok(q.explanation.length > 15);
     }
     for (let modId = 1; modId <= 12; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      assert.equal(count, 12, `Module ${modId} should have 12 questions`);
+      assert.equal(count, 20, `Module ${modId} should have 20 questions`);
     }
   });
 
-  it("generates balanced 100-question mock exam covering all 12 modules", () => {
+  it("generates balanced 100-question mock exam and custom chapter-filtered mock exams with choice shuffling", () => {
     const mock100 = buildBalancedMockQuestions(100, 2569);
     assert.equal(mock100.length, 100);
     const uniqueMods = new Set(mock100.map((q) => q.moduleId));
     assert.equal(uniqueMods.size, 12);
+
+    const custom = buildCustomMockQuestions({
+      moduleIds: [1, 2],
+      difficulties: ["กลาง", "วิเคราะห์"],
+      count: 25,
+      shuffleChoices: true,
+      seed: 12345,
+    });
+    assert.ok(custom.length > 0 && custom.length <= 25);
+    for (const q of custom) {
+      assert.ok(q.moduleId === 1 || q.moduleId === 2);
+      assert.ok(q.difficulty === "กลาง" || q.difficulty === "วิเคราะห์");
+      const original = QUIZ_QUESTIONS.find((item) => item.id === q.id);
+      assert.ok(original);
+      assert.equal(q.choices[q.correctIndex], original.choices[original.correctIndex]);
+    }
+
+    const qSample = QUIZ_QUESTIONS[0];
+    const shuffled = shuffleQuestionChoices(qSample, () => 0.1);
+    assert.equal(shuffled.choices[shuffled.correctIndex], qSample.choices[qSample.correctIndex]);
+    assert.equal(new Set(shuffled.choices).size, 4);
   });
 
   it("contains 84 flashcards, 5 timed essays, 15 ICT-tailored interview QAs, and 100-pt rubric", () => {
