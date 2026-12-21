@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
 import { DEFAULT_LIVE_FACTS, EXAM_ANNOUNCEMENT, INTERVIEW_CRITERIA } from "../data/exam-meta.ts";
 import { FLASHCARDS } from "../data/flashcards.ts";
+import { MEMORY_CHEAT_SHEET_CATEGORIES } from "../data/memory-cheat-sheet.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
 import {
   QUIZ_QUESTIONS,
@@ -87,13 +88,21 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcard
     assert.equal(new Set(shuffled.choices).size, 4);
   });
 
-  it("contains 84 flashcards, 5 timed essays, 15 ICT-tailored interview QAs, and 100-pt rubric", () => {
+  it("contains 84 flashcards, 5 timed essays, 15 ICT-tailored interview QAs, 100-pt rubric, and 4-tab Memory Cheat Sheet", () => {
     assert.equal(FLASHCARDS.length, 84);
     assert.equal(ESSAY_PROMPTS.length, 5);
     assert.equal(INTERVIEW_QAS.length, 15);
     assert.ok(DEFAULT_LIVE_FACTS.length >= 8);
     const interviewSum = INTERVIEW_CRITERIA.reduce((sum, item) => sum + item.maxScore, 0);
     assert.equal(interviewSum, EXAM_ANNOUNCEMENT.interviewMaxScore);
+
+    assert.equal(MEMORY_CHEAT_SHEET_CATEGORIES.length, 4);
+    for (const cat of MEMORY_CHEAT_SHEET_CATEGORIES) {
+      assert.ok(cat.items.length >= 4, `Cheat sheet category ${cat.id} should have at least 4 items`);
+      for (const item of cat.items) {
+        assert.ok(item.body.includes("=="), `Cheat sheet item ${item.id} should support Active Recall highlights`);
+      }
+    }
   });
 });
 

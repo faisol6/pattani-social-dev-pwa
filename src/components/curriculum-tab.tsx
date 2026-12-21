@@ -20,6 +20,7 @@ import { useMemo, useState } from "react";
 
 import { HighlightText } from "@/components/highlight-text";
 import { LiveFactSheet } from "@/components/live-fact-sheet";
+import { MemoryCheatSheet } from "@/components/memory-cheat-sheet";
 import { EXAM_ANNOUNCEMENT } from "@/data/exam-meta";
 import { STUDY_MODULES } from "@/data/modules";
 import {
@@ -64,6 +65,7 @@ export function CurriculumTab({
   const [localSearch, setLocalSearch] = useState("");
   const [activeRecall, setActiveRecall] = useState(false);
   const [revealAll, setRevealAll] = useState(false);
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
 
   const activeModule: StudyModule | undefined = useMemo(
     () => STUDY_MODULES.find((m) => m.id === selectedModuleId),
@@ -546,7 +548,31 @@ export function CurriculumTab({
             }}
           >
             <Target size={15} />
-            จำลองสอบ 100 ข้อ
+            จำลองสอบ / เลือกบทเอง
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCheatSheetOpen(true);
+              window.setTimeout(() => {
+                document.getElementById("memory-cheat-sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }, 40);
+            }}
+            style={{
+              border: "1px solid rgba(255,255,255,0.34)",
+              borderRadius: "12px",
+              background: "rgba(255,255,255,0.12)",
+              color: "#ffffff",
+              padding: "0.6rem 0.95rem",
+              fontWeight: 600,
+              fontSize: "0.88rem",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+            }}
+          >
+            <Brain size={15} />
+            สูตรจำ มาตรา·ตัวเลข·พ.ศ.
           </button>
         </div>
       </section>
@@ -556,6 +582,13 @@ export function CurriculumTab({
         customFacts={progress.customLiveFacts}
         onSaveFact={onSaveLiveFact}
         onResetFacts={onResetLiveFacts}
+      />
+
+      {/* Interactive Memory Cheat Sheet (พ.ศ. / ตัวเลข / มาตรา / หน่วยงาน) */}
+      <MemoryCheatSheet
+        open={cheatSheetOpen}
+        onToggleOpen={() => setCheatSheetOpen((prev) => !prev)}
+        onOpenModule={onSelectModule}
       />
 
       {/* Global Mode Toggle + Filter & Inline Search */}
