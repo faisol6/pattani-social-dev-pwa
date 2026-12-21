@@ -38,7 +38,7 @@ export function createDefaultProgress(): StudyProgressState {
 const VALID_THEMES = new Set<ReadingTheme>(["paper", "sepia", "night"]);
 const VALID_SCALES = new Set<FontScale>(["sm", "md", "lg", "xl"]);
 const VALID_RATINGS = new Set<FlashcardRating>(["mastered", "unsure", "forgot"]);
-const VALID_READING_MODES = new Set<ReadingMode>(["textbook", "horror"]);
+const VALID_READING_MODES = new Set<ReadingMode>(["textbook", "visual", "horror"]);
 
 export function getEffectiveReadingMode(state: StudyProgressState, moduleId: number): ReadingMode {
   return state.moduleReadingModes[moduleId] ?? state.readingMode;
@@ -49,6 +49,20 @@ export function setGlobalReadingMode(state: StudyProgressState, mode: ReadingMod
     ...state,
     readingMode: mode,
     moduleReadingModes: {},
+  };
+}
+
+export function setModuleReadingMode(
+  state: StudyProgressState,
+  moduleId: number,
+  mode: ReadingMode,
+): StudyProgressState {
+  return {
+    ...state,
+    moduleReadingModes: {
+      ...state.moduleReadingModes,
+      [moduleId]: mode,
+    },
   };
 }
 
@@ -339,6 +353,18 @@ export function searchAllContent(query: string): SearchHit[] {
 
   for (const mod of STUDY_MODULES) {
     const horrorEpisodes = mod.horrorEpisodes ?? [];
+    const visualNote = mod.visualNote;
+    const visualStrings = visualNote
+      ? [
+          visualNote.tagline,
+          visualNote.diagramTitle,
+          ...visualNote.diagramCards.flatMap((c) => [c.badge, c.subtitle ?? "", ...c.bullets]),
+          ...(visualNote.secondaryDiagramCards ?? []).flatMap((c) => [c.badge, c.subtitle ?? "", ...c.bullets]),
+          visualNote.exampleTitle,
+          ...visualNote.exampleBullets,
+          visualNote.trapOneLiner,
+        ]
+      : [];
     const haystack = stripHighlightMarkers(
       [
         mod.shortTitle,
@@ -349,6 +375,7 @@ export function searchAllContent(query: string): SearchHit[] {
         mod.pattaniContext,
         ...mod.sections.flatMap((s) => [s.heading, ...s.points]),
         ...horrorEpisodes.flatMap((ep) => [ep.title, ...ep.paragraphs, ...ep.coverageItems]),
+        ...visualStrings,
       ].join(" "),
     ).toLowerCase();
 
@@ -366,6 +393,9 @@ export function searchAllContent(query: string): SearchHit[] {
               ep.coverageItems.some((c) => c.toLowerCase().includes(q)),
           )
         : undefined;
+      const matchVisual = !matchSection && !matchHorror && visualNote
+        ? visualStrings.some((s) => stripHighlightMarkers(s).toLowerCase().includes(q))
+        : false;
       hits.push({
         type: "module",
         id: `mod-${mod.id}`,
@@ -375,7 +405,9 @@ export function searchAllContent(query: string): SearchHit[] {
           ? matchSection.heading
           : matchHorror
             ? `👻 ${matchHorror.title}`
-            : stripHighlightMarkers(mod.quick30s[0]),
+            : matchVisual && visualNote
+              ? `📒 ${visualNote.tagline}`
+              : stripHighlightMarkers(mod.quick30s[0]),
       });
     }
   }

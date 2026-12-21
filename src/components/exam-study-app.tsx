@@ -28,7 +28,7 @@ import {
   saveProgress,
   searchAllContent,
   setGlobalReadingMode,
-  toggleModuleReadingMode,
+  setModuleReadingMode,
   type SearchHit,
 } from "@/lib/study-store";
 import type {
@@ -366,8 +366,8 @@ export function ExamStudyApp() {
             onSetGlobalReadingMode={(mode: ReadingMode) =>
               commitProgress((prev) => setGlobalReadingMode(prev, mode))
             }
-            onToggleModuleReadingMode={(moduleId: number) =>
-              commitProgress((prev) => toggleModuleReadingMode(prev, moduleId))
+            onSetModuleReadingMode={(moduleId: number, mode: ReadingMode) =>
+              commitProgress((prev) => setModuleReadingMode(prev, moduleId, mode))
             }
           />
         ) : null}

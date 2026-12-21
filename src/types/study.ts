@@ -23,6 +23,38 @@ export interface HorrorEpisode {
   coverageItems: string[];
 }
 
+export interface VisualDiagramCard {
+  badge: string;
+  subtitle?: string;
+  bullets: string[];
+}
+
+export interface VisualChartPoint {
+  label: string;
+  sublabel?: string;
+  value: number;
+  displayValue: string;
+}
+
+export interface VisualNotePage {
+  moduleId: number;
+  tagline: string;
+  metaRightTop: string;
+  metaRightBottom: string;
+  diagramTitle: string;
+  diagramCards: VisualDiagramCard[];
+  secondaryDiagramTitle?: string;
+  secondaryDiagramCards?: VisualDiagramCard[];
+  graphTitle: string;
+  graphKind: "bar" | "ladder";
+  graphXAxisLabel: string;
+  graphYAxisLabel: string;
+  graphPoints: VisualChartPoint[];
+  exampleTitle: string;
+  exampleBullets: string[];
+  trapOneLiner: string;
+}
+
 export interface StudyModule {
   id: number;
   slug: string;
@@ -38,6 +70,7 @@ export interface StudyModule {
   examTraps: string[];
   pattaniContext: string;
   horrorEpisodes?: HorrorEpisode[];
+  visualNote?: VisualNotePage;
 }
 
 export interface QuizQuestion {
@@ -100,7 +133,7 @@ export interface LiveFactItem {
 
 export type ReadingTheme = "paper" | "sepia" | "night";
 export type FontScale = "sm" | "md" | "lg" | "xl";
-export type ReadingMode = "textbook" | "horror";
+export type ReadingMode = "textbook" | "visual" | "horror";
 
 export interface MockExamRecord {
   id: string;

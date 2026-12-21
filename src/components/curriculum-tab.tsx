@@ -21,6 +21,7 @@ import { useMemo, useState } from "react";
 import { HighlightText } from "@/components/highlight-text";
 import { LiveFactSheet } from "@/components/live-fact-sheet";
 import { MemoryCheatSheet } from "@/components/memory-cheat-sheet";
+import { VisualNoteView } from "@/components/visual-note-view";
 import { EXAM_ANNOUNCEMENT } from "@/data/exam-meta";
 import { STUDY_MODULES } from "@/data/modules";
 import {
@@ -43,7 +44,7 @@ interface CurriculumTabProps {
   onResetLiveFacts: () => void;
   onQuickJumpMock: () => void;
   onSetGlobalReadingMode: (mode: ReadingMode) => void;
-  onToggleModuleReadingMode: (moduleId: number) => void;
+  onSetModuleReadingMode: (moduleId: number, mode: ReadingMode) => void;
 }
 
 export function CurriculumTab({
@@ -59,7 +60,7 @@ export function CurriculumTab({
   onResetLiveFacts,
   onQuickJumpMock,
   onSetGlobalReadingMode,
-  onToggleModuleReadingMode,
+  onSetModuleReadingMode,
 }: CurriculumTabProps) {
   const [tierFilter, setTierFilter] = useState<"all" | ModuleTier | "bookmarked">("all");
   const [localSearch, setLocalSearch] = useState("");
@@ -97,7 +98,11 @@ export function CurriculumTab({
     const noteValue = progress.moduleNotes[activeModule.id] ?? "";
     const effectiveMode = getEffectiveReadingMode(progress, activeModule.id);
     const isHorror = effectiveMode === "horror";
+    const isVisual = effectiveMode === "visual";
     const horrorEpisodes = activeModule.horrorEpisodes ?? [];
+    const visualNote = activeModule.visualNote;
+    const cycleMode = (mode: ReadingMode): ReadingMode =>
+      mode === "textbook" ? "visual" : mode === "visual" ? "horror" : "textbook";
 
     return (
       <article className="stack-md">
@@ -140,20 +145,24 @@ export function CurriculumTab({
             <div className="mode-toggle-group" role="group" aria-label="สลับโหมดการอ่านของบทนี้">
               <button
                 type="button"
-                className={`mode-toggle-btn ${!isHorror ? "active" : ""}`}
-                onClick={() => {
-                  if (isHorror) onToggleModuleReadingMode(activeModule.id);
-                }}
-                aria-pressed={!isHorror}
+                className={`mode-toggle-btn ${effectiveMode === "textbook" ? "active" : ""}`}
+                onClick={() => onSetModuleReadingMode(activeModule.id, "textbook")}
+                aria-pressed={effectiveMode === "textbook"}
               >
                 📖 ตำราเต็ม
               </button>
               <button
                 type="button"
+                className={`mode-toggle-btn ${isVisual ? "active-visual" : ""}`}
+                onClick={() => onSetModuleReadingMode(activeModule.id, "visual")}
+                aria-pressed={isVisual}
+              >
+                📒 โน้ตภาพ 1 หน้า
+              </button>
+              <button
+                type="button"
                 className={`mode-toggle-btn ${isHorror ? "active-horror" : ""}`}
-                onClick={() => {
-                  if (!isHorror) onToggleModuleReadingMode(activeModule.id);
-                }}
+                onClick={() => onSetModuleReadingMode(activeModule.id, "horror")}
                 aria-pressed={isHorror}
               >
                 👻 กฎสยองขวัญ
@@ -199,33 +208,43 @@ export function CurriculumTab({
             </div>
             <button
               type="button"
-              className={`mode-pill-mini ${isHorror ? "is-horror" : ""}`}
-              onClick={() => onToggleModuleReadingMode(activeModule.id)}
+              className={`mode-pill-mini ${isHorror ? "is-horror" : isVisual ? "is-visual" : ""}`}
+              onClick={() => onSetModuleReadingMode(activeModule.id, cycleMode(effectiveMode))}
               title="สลับโหมดการอ่านเฉพาะบทนี้"
             >
-              {isHorror ? "👻 กำลังอ่าน: กฎสยองขวัญ" : "📖 กำลังอ่าน: ตำราเต็ม"}
+              {isHorror ? "👻 กำลังอ่าน: กฎสยองขวัญ" : isVisual ? "📒 กำลังอ่าน: โน้ตภาพ 1 หน้า" : "📖 กำลังอ่าน: ตำราเต็ม"}
             </button>
           </div>
           <h1 style={{ margin: "0 0 0.45rem", fontSize: "1.32rem", lineHeight: 1.38 }}>{activeModule.officialTitle}</h1>
-          <div className="grid-3" style={{ marginTop: "0.95rem" }}>
-            {activeModule.keyNumbers.map((kn, idx) => (
-              <div key={idx} style={{ background: "var(--bg-subtle)", borderRadius: "12px", padding: "0.72rem 0.82rem" }}>
-                <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)", fontWeight: 700 }}>{kn.label}</div>
-                <div style={{ fontSize: "1.04rem", fontWeight: 700, color: "var(--primary)", marginTop: "0.15rem" }}>
-                  {kn.value}
-                </div>
-                {kn.note ? (
-                  <div style={{ fontSize: "0.74rem", color: "var(--ink-secondary)", marginTop: "0.14rem", lineHeight: 1.45 }}>
-                    {kn.note}
+          {!isVisual ? (
+            <div className="grid-3" style={{ marginTop: "0.95rem" }}>
+              {activeModule.keyNumbers.map((kn, idx) => (
+                <div key={idx} style={{ background: "var(--bg-subtle)", borderRadius: "12px", padding: "0.72rem 0.82rem" }}>
+                  <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)", fontWeight: 700 }}>{kn.label}</div>
+                  <div style={{ fontSize: "1.04rem", fontWeight: 700, color: "var(--primary)", marginTop: "0.15rem" }}>
+                    {kn.value}
                   </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
+                  {kn.note ? (
+                    <div style={{ fontSize: "0.74rem", color: "var(--ink-secondary)", marginTop: "0.14rem", lineHeight: 1.45 }}>
+                      {kn.note}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </header>
 
-        {/* ===== HORROR MODE VIEW ===== */}
-        {isHorror ? (
+        {/* ===== VISUAL NOTE 1-PAGE VIEW ===== */}
+        {isVisual && visualNote ? (
+          <VisualNoteView
+            module={activeModule}
+            note={visualNote}
+            activeRecall={activeRecall}
+            revealAll={revealAll}
+            onSwitchToTextbook={() => onSetModuleReadingMode(activeModule.id, "textbook")}
+          />
+        ) : isHorror ? (
           horrorEpisodes.length > 0 ? (
             <div className="stack-md">
               <section className="horror-banner">
@@ -283,7 +302,7 @@ export function CurriculumTab({
                 <button
                   type="button"
                   className="btn-primary"
-                  onClick={() => onToggleModuleReadingMode(activeModule.id)}
+                  onClick={() => onSetModuleReadingMode(activeModule.id, "textbook")}
                 >
                   สลับไปอ่าน 📖 ตำราเต็ม ของบทที่ {activeModule.id}
                 </button>
@@ -496,7 +515,7 @@ export function CurriculumTab({
         </p>
         <h1 className="hero-title">คัมภีร์เตรียมสอบครบ 12 บท (Tier S / A / B)</h1>
         <p className="hero-meta">
-          เงินเดือน {EXAM_ANNOUNCEMENT.salaryBaht.toLocaleString("th-TH")} บ. · เป้าข้อเขียน 90+ และสัมภาษณ์ 90+ (เกณฑ์ผ่าน 60% ทั้ง 2 รอบ) · ไฮไลต์คำสำคัญ + Active Recall + โหมดกฎสยองขวัญ
+          เงินเดือน {EXAM_ANNOUNCEMENT.salaryBaht.toLocaleString("th-TH")} บ. · เป้าข้อเขียน 90+ และสัมภาษณ์ 90+ (เกณฑ์ผ่าน 60% ทั้ง 2 รอบ) · ตำราเต็ม + โน้ตภาพ 1 หน้า + กฎสยองขวัญ + Active Recall
         </p>
 
         <div style={{ marginTop: "0.95rem" }}>
@@ -608,6 +627,14 @@ export function CurriculumTab({
             </button>
             <button
               type="button"
+              className={`mode-toggle-btn ${progress.readingMode === "visual" ? "active-visual" : ""}`}
+              onClick={() => onSetGlobalReadingMode("visual")}
+              aria-pressed={progress.readingMode === "visual"}
+            >
+              📒 โน้ตภาพ 1 หน้า
+            </button>
+            <button
+              type="button"
               className={`mode-toggle-btn ${progress.readingMode === "horror" ? "active-horror" : ""}`}
               onClick={() => onSetGlobalReadingMode("horror")}
               aria-pressed={progress.readingMode === "horror"}
@@ -651,7 +678,11 @@ export function CurriculumTab({
           const modStat = metrics.moduleBreakdown.find((m) => m.moduleId === mod.id);
           const modMode = getEffectiveReadingMode(progress, mod.id);
           const isModHorror = modMode === "horror";
+          const isModVisual = modMode === "visual";
+          const nextMode: ReadingMode =
+            modMode === "textbook" ? "visual" : modMode === "visual" ? "horror" : "textbook";
           const hasHorror = Boolean(mod.horrorEpisodes && mod.horrorEpisodes.length > 0);
+          const hasVisual = Boolean(mod.visualNote);
 
           return (
             <div key={mod.id} className="module-card" style={{ alignItems: "flex-start" }}>
@@ -678,6 +709,11 @@ export function CurriculumTab({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.38rem", marginBottom: "0.28rem" }}>
                     <span className={`badge ${tierBadgeClass(mod.tier)}`}>{mod.tierLabel}</span>
+                    {hasVisual ? (
+                      <span className="badge badge-neutral" style={{ background: "var(--visual-blue-soft)", color: "var(--visual-blue)" }}>
+                        📒 โน้ตภาพ
+                      </span>
+                    ) : null}
                     {hasHorror ? (
                       <span className="badge badge-neutral" style={{ background: "#231116", color: "#fcd34d" }}>
                         👻 3 ตอนพร้อมอ่าน
@@ -702,11 +738,11 @@ export function CurriculumTab({
               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.45rem", flexShrink: 0 }}>
                 <button
                   type="button"
-                  className={`mode-pill-mini ${isModHorror ? "is-horror" : ""}`}
-                  onClick={() => onToggleModuleReadingMode(mod.id)}
+                  className={`mode-pill-mini ${isModHorror ? "is-horror" : isModVisual ? "is-visual" : ""}`}
+                  onClick={() => onSetModuleReadingMode(mod.id, nextMode)}
                   title={`สลับโหมดบทที่ ${mod.id}`}
                 >
-                  {isModHorror ? "👻 กฎสยองขวัญ" : "📖 ตำราเต็ม"}
+                  {isModHorror ? "👻 กฎสยองขวัญ" : isModVisual ? "📒 โน้ตภาพ" : "📖 ตำราเต็ม"}
                 </button>
                 <button
                   type="button"

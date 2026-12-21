@@ -19,6 +19,7 @@ import {
   parseProgressJson,
   searchAllContent,
   setGlobalReadingMode,
+  setModuleReadingMode,
   stripHighlightMarkers,
   toggleModuleReadingMode,
 } from "./study-store.ts";
@@ -194,5 +195,35 @@ describe("Study Store v3 Persistence, Highlights, Readiness & Search", () => {
 
     const q95 = QUIZ_QUESTIONS.find((q) => q.id === "q-9-5");
     assert.ok(q95?.explanation.includes("30 วัน"));
+  });
+
+  it("ships 1-page Visual Notes for ALL 12 modules (1-12) and persists visual reading mode", () => {
+    for (let modId = 1; modId <= 12; modId += 1) {
+      const mod = STUDY_MODULES.find((m) => m.id === modId);
+      assert.ok(mod?.visualNote, `Module ${modId} should have visualNote`);
+      const vn = mod.visualNote;
+      assert.equal(vn.moduleId, modId);
+      assert.ok(vn.diagramCards.length >= 4, `Module ${modId} visualNote needs >= 4 diagram cards`);
+      assert.ok(vn.graphPoints.length >= 4, `Module ${modId} visualNote needs >= 4 graph points`);
+      assert.ok(vn.exampleBullets.length >= 2, `Module ${modId} visualNote needs >= 2 example bullets`);
+      assert.ok(
+        vn.diagramCards.some((c) => c.bullets.some((b) => b.includes("=="))),
+        `Module ${modId} visualNote should support ==highlights==`,
+      );
+    }
+
+    const base = createDefaultProgress();
+    const globalVisual = setGlobalReadingMode(base, "visual");
+    assert.equal(globalVisual.readingMode, "visual");
+    assert.equal(getEffectiveReadingMode(globalVisual, 5), "visual");
+
+    const m2Visual = setModuleReadingMode(base, 2, "visual");
+    assert.equal(getEffectiveReadingMode(m2Visual, 2), "visual");
+    assert.equal(getEffectiveReadingMode(m2Visual, 1), "textbook");
+
+    const restored = parseProgressJson(JSON.stringify(m2Visual));
+    assert.ok(restored);
+    assert.equal(getEffectiveReadingMode(restored, 2), "visual");
+    assert.equal(getEffectiveReadingMode(restored, 1), "textbook");
   });
 });
