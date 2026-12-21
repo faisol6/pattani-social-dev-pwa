@@ -113,7 +113,7 @@ export function EssayTab({ progress, onUpdateDraft, onToggleRubricPoint }: Essay
         <div>
           <h1 style={{ margin: "0 0 0.35rem", fontSize: "1.18rem" }}>สนามฝึกเขียนอัตนัย & โครงการ (จับเวลา + ตรวจคะแนนเอง)</h1>
           <p style={{ margin: "0 0 0.8rem", fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
-            เลือกโจทย์เก็งอัตนัย 4 ข้อ กดจับเวลา ฝึกพิมพ์ร่างคำตอบ แล้วติ๊ก Checklist ประเมินคะแนนตัวเองเทียบมาตรฐาน 90+
+            เลือกโจทย์เก็งอัตนัย {ESSAY_PROMPTS.length} ข้อ กดจับเวลา ฝึกพิมพ์ร่างคำตอบ แล้วติ๊ก Checklist ประเมินคะแนนตัวเองเทียบมาตรฐาน 90+
           </p>
           <div className="chip-row">
             {ESSAY_PROMPTS.map((es, idx) => (

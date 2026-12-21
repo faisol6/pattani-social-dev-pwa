@@ -14,18 +14,20 @@ import {
   MapPin,
   PenLine,
   Play,
-  Square,
   Target,
-  Volume2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { HighlightText } from "@/components/highlight-text";
 import { LiveFactSheet } from "@/components/live-fact-sheet";
 import { EXAM_ANNOUNCEMENT } from "@/data/exam-meta";
 import { STUDY_MODULES } from "@/data/modules";
-import { stripHighlightMarkers, type ReadinessMetrics } from "@/lib/study-store";
-import type { ModuleTier, StudyModule, StudyProgressState } from "@/types/study";
+import {
+  getEffectiveReadingMode,
+  stripHighlightMarkers,
+  type ReadinessMetrics,
+} from "@/lib/study-store";
+import type { ModuleTier, ReadingMode, StudyModule, StudyProgressState } from "@/types/study";
 
 interface CurriculumTabProps {
   selectedModuleId: number | null;
@@ -39,9 +41,9 @@ interface CurriculumTabProps {
   onSaveLiveFact: (id: string, value: string) => void;
   onResetLiveFacts: () => void;
   onQuickJumpMock: () => void;
+  onSetGlobalReadingMode: (mode: ReadingMode) => void;
+  onToggleModuleReadingMode: (moduleId: number) => void;
 }
-
-const TTS_RATES = [0.9, 1.0, 1.25, 1.5];
 
 export function CurriculumTab({
   selectedModuleId,
@@ -55,76 +57,18 @@ export function CurriculumTab({
   onSaveLiveFact,
   onResetLiveFacts,
   onQuickJumpMock,
+  onSetGlobalReadingMode,
+  onToggleModuleReadingMode,
 }: CurriculumTabProps) {
   const [tierFilter, setTierFilter] = useState<"all" | ModuleTier | "bookmarked">("all");
   const [localSearch, setLocalSearch] = useState("");
   const [activeRecall, setActiveRecall] = useState(false);
   const [revealAll, setRevealAll] = useState(false);
-  const [ttsRate, setTtsRate] = useState<number>(1.0);
-  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const activeModule: StudyModule | undefined = useMemo(
     () => STUDY_MODULES.find((m) => m.id === selectedModuleId),
     [selectedModuleId],
   );
-
-  // Stop speech when leaving chapter or unmounting
-  useEffect(() => {
-    return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, [selectedModuleId]);
-
-  const stopSpeech = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsSpeaking(false);
-  };
-
-  const speakModule = (mod: StudyModule, rate: number) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-
-    const chunks: string[] = [
-      `บทที่ ${mod.id} ${mod.shortTitle}.`,
-      "แก่นเข้าใจใน 30 วินาที.",
-      ...mod.quick30s.map(stripHighlightMarkers),
-      ...mod.sections.flatMap((s) => [s.heading, ...s.points.map(stripHighlightMarkers)]),
-      "สูตรจำเร็ว.",
-      ...mod.memoryTricks.map(stripHighlightMarkers),
-      "กับดักข้อสอบที่คนส่วนใหญ่พลาด.",
-      ...mod.examTraps.map(stripHighlightMarkers),
-      "กรณีศึกษาจังหวัดปัตตานี.",
-      stripHighlightMarkers(mod.pattaniContext),
-    ];
-
-    const voices = window.speechSynthesis.getVoices();
-    const thVoice = voices.find((v) => v.lang.toLowerCase().includes("th"));
-
-    let idx = 0;
-    const speakNext = () => {
-      if (idx >= chunks.length) {
-        setIsSpeaking(false);
-        return;
-      }
-      const utter = new SpeechSynthesisUtterance(chunks[idx]);
-      utter.lang = "th-TH";
-      utter.rate = rate;
-      if (thVoice) utter.voice = thVoice;
-      utter.onend = () => {
-        idx += 1;
-        speakNext();
-      };
-      utter.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utter);
-    };
-
-    setIsSpeaking(true);
-    speakNext();
-  };
 
   const filteredModules = useMemo(() => {
     const q = localSearch.trim().toLowerCase();
@@ -149,6 +93,9 @@ export function CurriculumTab({
     const prevMod = STUDY_MODULES.find((m) => m.id === activeModule.id - 1);
     const nextMod = STUDY_MODULES.find((m) => m.id === activeModule.id + 1);
     const noteValue = progress.moduleNotes[activeModule.id] ?? "";
+    const effectiveMode = getEffectiveReadingMode(progress, activeModule.id);
+    const isHorror = effectiveMode === "horror";
+    const horrorEpisodes = activeModule.horrorEpisodes ?? [];
 
     return (
       <article className="stack-md">
@@ -158,10 +105,7 @@ export function CurriculumTab({
             type="button"
             className="btn-secondary"
             style={{ padding: "0.48rem 0.85rem" }}
-            onClick={() => {
-              stopSpeech();
-              onSelectModule(null);
-            }}
+            onClick={() => onSelectModule(null)}
           >
             <ArrowLeft size={16} />
             สารบัญ 12 บท
@@ -188,8 +132,33 @@ export function CurriculumTab({
           </div>
         </div>
 
-        {/* Active Recall + Thai TTS Bar */}
-        <section className="tts-bar" aria-label="เครื่องมือช่วยจำและอ่านออกเสียง">
+        {/* Reading Mode + Active Recall Bar */}
+        <section className="tts-bar" aria-label="สลับโหมดการอ่านและโหมดปิดคำสำคัญ">
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem" }}>
+            <div className="mode-toggle-group" role="group" aria-label="สลับโหมดการอ่านของบทนี้">
+              <button
+                type="button"
+                className={`mode-toggle-btn ${!isHorror ? "active" : ""}`}
+                onClick={() => {
+                  if (isHorror) onToggleModuleReadingMode(activeModule.id);
+                }}
+                aria-pressed={!isHorror}
+              >
+                📖 ตำราเต็ม
+              </button>
+              <button
+                type="button"
+                className={`mode-toggle-btn ${isHorror ? "active-horror" : ""}`}
+                onClick={() => {
+                  if (!isHorror) onToggleModuleReadingMode(activeModule.id);
+                }}
+                aria-pressed={isHorror}
+              >
+                👻 กฎสยองขวัญ
+              </button>
+            </div>
+          </div>
+
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem" }}>
             <button
               type="button"
@@ -214,48 +183,26 @@ export function CurriculumTab({
               </button>
             ) : null}
           </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.38rem" }}>
-            <button
-              type="button"
-              className={isSpeaking ? "btn-primary" : "btn-secondary"}
-              style={{
-                padding: "0.45rem 0.8rem",
-                fontSize: "0.82rem",
-                background: isSpeaking ? "var(--danger)" : undefined,
-              }}
-              onClick={() => (isSpeaking ? stopSpeech() : speakModule(activeModule, ttsRate))}
-            >
-              {isSpeaking ? <Square size={14} /> : <Volume2 size={15} />}
-              {isSpeaking ? "หยุดอ่าน" : "อ่านออกเสียงไทย (TTS)"}
-            </button>
-            <div style={{ display: "inline-flex", gap: "0.22rem" }}>
-              {TTS_RATES.map((rate) => (
-                <button
-                  key={rate}
-                  type="button"
-                  className={`chip ${ttsRate === rate ? "active" : ""}`}
-                  style={{ padding: "0.28rem 0.52rem", fontSize: "0.75rem" }}
-                  onClick={() => {
-                    setTtsRate(rate);
-                    if (isSpeaking) speakModule(activeModule, rate);
-                  }}
-                >
-                  {rate}x
-                </button>
-              ))}
-            </div>
-          </div>
         </section>
 
         {/* Chapter Header + Key Numbers */}
         <header className="card">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "0.55rem" }}>
-            <span className={`badge ${tierBadgeClass(activeModule.tier)}`}>{activeModule.tierLabel}</span>
-            <span className="badge badge-primary">บทที่ {activeModule.id} / 12</span>
-            <span className="badge badge-neutral">
-              <Clock size={12} /> ~{activeModule.estimatedMinutes} นาที
-            </span>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.45rem", marginBottom: "0.55rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+              <span className={`badge ${tierBadgeClass(activeModule.tier)}`}>{activeModule.tierLabel}</span>
+              <span className="badge badge-primary">บทที่ {activeModule.id} / 12</span>
+              <span className="badge badge-neutral">
+                <Clock size={12} /> ~{activeModule.estimatedMinutes} นาที
+              </span>
+            </div>
+            <button
+              type="button"
+              className={`mode-pill-mini ${isHorror ? "is-horror" : ""}`}
+              onClick={() => onToggleModuleReadingMode(activeModule.id)}
+              title="สลับโหมดการอ่านเฉพาะบทนี้"
+            >
+              {isHorror ? "👻 กำลังอ่าน: กฎสยองขวัญ" : "📖 กำลังอ่าน: ตำราเต็ม"}
+            </button>
           </div>
           <h1 style={{ margin: "0 0 0.45rem", fontSize: "1.32rem", lineHeight: 1.38 }}>{activeModule.officialTitle}</h1>
           <div className="grid-3" style={{ marginTop: "0.95rem" }}>
@@ -275,110 +222,180 @@ export function CurriculumTab({
           </div>
         </header>
 
-        {/* BOX 1: 💡 แก่นเข้าใจใน 30 วิ */}
-        <section className="teach-box teach-30s reading-body">
-          <h2 className="teach-title" style={{ color: "var(--primary)" }}>
-            <Lightbulb size={18} />
-            1) แก่นเข้าใจใน 30 วิ (ภาษาคนเข้าใจทันที)
-          </h2>
-          <ul className="reading-list" style={{ marginBottom: 0 }}>
-            {activeModule.quick30s.map((line, i) => (
-              <li key={i}>
-                <HighlightText text={line} activeRecall={activeRecall} revealAll={revealAll} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* BOX 2: 📊 เนื้อหาเจาะลึกครบทุกเม็ด */}
-        {activeModule.sections.map((sec) => (
-          <section key={sec.id} className="card reading-body">
-            <h2 style={{ margin: "0 0 0.3rem", fontSize: "1.08rem", lineHeight: 1.4 }}>
-              📊 {sec.heading}
-            </h2>
-            {sec.lawRef ? (
-              <p style={{ margin: "0 0 0.65rem", fontSize: "0.8rem", fontWeight: 700, color: "var(--primary)" }}>
-                อ้างอิง: {sec.lawRef}
-              </p>
-            ) : null}
-            <ul className="reading-list">
-              {sec.points.map((pt, idx) => (
-                <li key={idx}>
-                  <HighlightText text={pt} activeRecall={activeRecall} revealAll={revealAll} />
-                </li>
-              ))}
-            </ul>
-            {sec.table ? (
-              <div style={{ marginTop: "0.85rem" }}>
-                <p style={{ margin: "0 0 0.4rem", fontWeight: 700, fontSize: "0.94rem" }}>{sec.table.title}</p>
-                <div className="table-wrap">
-                  <table className="study-table">
-                    <thead>
-                      <tr>
-                        {sec.table.headers.map((h, i) => (
-                          <th key={i}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sec.table.rows.map((row, rIdx) => (
-                        <tr key={rIdx}>
-                          {row.map((cell, cIdx) => (
-                            <td key={cIdx} style={cIdx === 0 ? { fontWeight: 700 } : undefined}>
-                              <HighlightText text={cell} activeRecall={activeRecall} revealAll={revealAll} />
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        {/* ===== HORROR MODE VIEW ===== */}
+        {isHorror ? (
+          horrorEpisodes.length > 0 ? (
+            <div className="stack-md">
+              <section className="horror-banner">
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem", marginBottom: "0.35rem" }}>
+                  <span className="horror-ep-badge">👻 โหมดกฎสยองขวัญ (Rules Horror Mode)</span>
+                  <span className="horror-time-badge">ครบ 3 ตอนสั้น · เก็บตัวเลขและกับดักครบ 100%</span>
                 </div>
+                <p style={{ margin: 0, fontSize: "0.86rem", lineHeight: 1.65, color: "#dfd6d0" }}>
+                  เรื่องเล่าเอาชีวิตรอดเวรดึก ณ ศาลากลางจังหวัดปัตตานี — สังเกตสิ่งผิดปกติในฉาก (ช้อยส์หลอกของข้อสอบ) แล้วจำกฎที่ถูกต้องเพื่อรอดถึงเช้า! เปิดปุ่ม Active Recall ด้านบนเพื่อซ่อนคำสำคัญและแตะเฉลยทีละจุดได้ทันที
+                </p>
+              </section>
+
+              {horrorEpisodes.map((ep) => (
+                <section key={ep.id} className="horror-card reading-body">
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem", marginBottom: "0.6rem" }}>
+                    <span className="horror-ep-badge">ตอนที่ {ep.episodeNumber} / 3</span>
+                    <span className="horror-time-badge">{ep.locationTime}</span>
+                  </div>
+                  <h2 style={{ margin: "0 0 0.8rem", fontSize: "1.12rem", lineHeight: 1.42, color: "#fef3c7" }}>
+                    {ep.title}
+                  </h2>
+                  <div className="horror-prose">
+                    {ep.paragraphs.map((para, pIdx) => (
+                      <p key={pIdx}>
+                        <HighlightText text={para} activeRecall={activeRecall} revealAll={revealAll} />
+                      </p>
+                    ))}
+                  </div>
+                  <div className="horror-coverage">
+                    <div className="horror-coverage-title">✅ เก็บครบในตอนนี้:</div>
+                    <div className="horror-coverage-list">
+                      {ep.coverageItems.map((item, cIdx) => (
+                        <span key={cIdx} className="horror-coverage-tag">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <section className="horror-placeholder stack-sm">
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem" }}>
+                <span className="horror-ep-badge">👻 โหมดกฎสยองขวัญ · บทที่ {activeModule.id}</span>
+                <span className="horror-time-badge">รอเติมเต็มในรอบถัดไป</span>
               </div>
-            ) : null}
-          </section>
-        ))}
+              <h2 style={{ margin: 0, fontSize: "1.08rem", color: "#fde68a" }}>
+                เรื่องเล่าเวรดึกของบทที่ {activeModule.id} กำลังเตรียมลงสนาม (รอบนี้จัดเต็มครบ 12 ตอนใน Tier S บทที่ 1–4 แล้ว)
+              </h2>
+              <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.65, color: "#dfd6d0" }}>
+                เพื่อให้เนื้อหาทุกมาตราและกับดักข้อสอบครบ 100% โดยไม่ตัดทอน ตอนนี้สามารถสลับกลับไปอ่านแบบตำราเต็มของบทที่ {activeModule.id} ได้ทันที หรือลองเข้าโหมดกฎสยองขวัญในบทที่ 1–4 ก่อนได้เลย
+              </p>
+              <div>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => onToggleModuleReadingMode(activeModule.id)}
+                >
+                  สลับไปอ่าน 📖 ตำราเต็ม ของบทที่ {activeModule.id}
+                </button>
+              </div>
+            </section>
+          )
+        ) : (
+          <>
+            {/* BOX 1: 💡 แก่นเข้าใจใน 30 วิ */}
+            <section className="teach-box teach-30s reading-body">
+              <h2 className="teach-title" style={{ color: "var(--primary)" }}>
+                <Lightbulb size={18} />
+                1) แก่นเข้าใจใน 30 วิ (ภาษาคนเข้าใจทันที)
+              </h2>
+              <ul className="reading-list" style={{ marginBottom: 0 }}>
+                {activeModule.quick30s.map((line, i) => (
+                  <li key={i}>
+                    <HighlightText text={line} activeRecall={activeRecall} revealAll={revealAll} />
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-        {/* BOX 3 & BOX 4: 🧠 สูตรจำ & 🚨 กับดักข้อสอบ */}
-        <div className="grid-2">
-          <section className="teach-box teach-mnemonic reading-body">
-            <h2 className="teach-title" style={{ color: "var(--gold)" }}>
-              <Brain size={18} />
-              3) สูตรจำ & กลอนช่วยจำ (Mnemonics)
-            </h2>
-            <ul className="reading-list" style={{ marginBottom: 0 }}>
-              {activeModule.memoryTricks.map((t, i) => (
-                <li key={i}>
-                  <HighlightText text={t} activeRecall={activeRecall} revealAll={revealAll} />
-                </li>
-              ))}
-            </ul>
-          </section>
+            {/* BOX 2: 📊 เนื้อหาเจาะลึกครบทุกเม็ด */}
+            {activeModule.sections.map((sec) => (
+              <section key={sec.id} className="card reading-body">
+                <h2 style={{ margin: "0 0 0.3rem", fontSize: "1.08rem", lineHeight: 1.4 }}>
+                  📊 {sec.heading}
+                </h2>
+                {sec.lawRef ? (
+                  <p style={{ margin: "0 0 0.65rem", fontSize: "0.8rem", fontWeight: 700, color: "var(--primary)" }}>
+                    อ้างอิง: {sec.lawRef}
+                  </p>
+                ) : null}
+                <ul className="reading-list">
+                  {sec.points.map((pt, idx) => (
+                    <li key={idx}>
+                      <HighlightText text={pt} activeRecall={activeRecall} revealAll={revealAll} />
+                    </li>
+                  ))}
+                </ul>
+                {sec.table ? (
+                  <div style={{ marginTop: "0.85rem" }}>
+                    <p style={{ margin: "0 0 0.4rem", fontWeight: 700, fontSize: "0.94rem" }}>{sec.table.title}</p>
+                    <div className="table-wrap">
+                      <table className="study-table">
+                        <thead>
+                          <tr>
+                            {sec.table.headers.map((h, i) => (
+                              <th key={i}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sec.table.rows.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx} style={cIdx === 0 ? { fontWeight: 700 } : undefined}>
+                                  <HighlightText text={cell} activeRecall={activeRecall} revealAll={revealAll} />
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+            ))}
 
-          <section className="teach-box teach-trap reading-body">
-            <h2 className="teach-title" style={{ color: "var(--danger)" }}>
-              <AlertOctagon size={18} />
-              4) กับดักข้อสอบที่คน 90% พลาด
-            </h2>
-            <ul className="reading-list" style={{ marginBottom: 0 }}>
-              {activeModule.examTraps.map((trap, i) => (
-                <li key={i}>
-                  <HighlightText text={trap} activeRecall={activeRecall} revealAll={revealAll} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+            {/* BOX 3 & BOX 4: 🧠 สูตรจำ & 🚨 กับดักข้อสอบ */}
+            <div className="grid-2">
+              <section className="teach-box teach-mnemonic reading-body">
+                <h2 className="teach-title" style={{ color: "var(--gold)" }}>
+                  <Brain size={18} />
+                  3) สูตรจำ & กลอนช่วยจำ (Mnemonics)
+                </h2>
+                <ul className="reading-list" style={{ marginBottom: 0 }}>
+                  {activeModule.memoryTricks.map((t, i) => (
+                    <li key={i}>
+                      <HighlightText text={t} activeRecall={activeRecall} revealAll={revealAll} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-        {/* BOX 5: 📌 กรณีศึกษาจริง พมจ.ปัตตานี */}
-        <section className="teach-box teach-pattani reading-body">
-          <h2 className="teach-title" style={{ color: "var(--primary)" }}>
-            <MapPin size={18} />
-            5) กรณีศึกษาและจุดเชื่อมโยงจริงในบริบท พมจ.ปัตตานี
-          </h2>
-          <p style={{ margin: 0 }}>
-            <HighlightText text={activeModule.pattaniContext} activeRecall={activeRecall} revealAll={revealAll} />
-          </p>
-        </section>
+              <section className="teach-box teach-trap reading-body">
+                <h2 className="teach-title" style={{ color: "var(--danger)" }}>
+                  <AlertOctagon size={18} />
+                  4) กับดักข้อสอบที่คน 90% พลาด
+                </h2>
+                <ul className="reading-list" style={{ marginBottom: 0 }}>
+                  {activeModule.examTraps.map((trap, i) => (
+                    <li key={i}>
+                      <HighlightText text={trap} activeRecall={activeRecall} revealAll={revealAll} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+
+            {/* BOX 5: 📌 กรณีศึกษาจริง พมจ.ปัตตานี */}
+            <section className="teach-box teach-pattani reading-body">
+              <h2 className="teach-title" style={{ color: "var(--primary)" }}>
+                <MapPin size={18} />
+                5) กรณีศึกษาและจุดเชื่อมโยงจริงในบริบท พมจ.ปัตตานี
+              </h2>
+              <p style={{ margin: 0 }}>
+                <HighlightText text={activeModule.pattaniContext} activeRecall={activeRecall} revealAll={revealAll} />
+              </p>
+            </section>
+          </>
+        )}
 
         {/* Personal Study Note */}
         <section className="card">
@@ -404,7 +421,7 @@ export function CurriculumTab({
           <div>
             <strong style={{ fontSize: "0.96rem" }}>อ่านจบบทที่ {activeModule.id} แล้ว ลองวัดความแม่นเลย!</strong>
             <p style={{ margin: "0.18rem 0 0", fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
-              ข้อสอบดักหลอกท้ายบท 10 ข้อ พร้อมเฉลยละเอียดว่าทำไมช้อยส์อื่นผิด
+              ข้อสอบดักหลอกท้ายบท 12 ข้อ พร้อมเฉลยละเอียดว่าทำไมช้อยส์อื่นผิด
             </p>
           </div>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -415,13 +432,10 @@ export function CurriculumTab({
             <button
               type="button"
               className="btn-primary"
-              onClick={() => {
-                stopSpeech();
-                onStartModuleQuiz(activeModule.id);
-              }}
+              onClick={() => onStartModuleQuiz(activeModule.id)}
             >
               <Target size={16} />
-              ทำข้อสอบบทที่ {activeModule.id} (10 ข้อ)
+              ทำข้อสอบบทที่ {activeModule.id} (12 ข้อ)
             </button>
           </div>
         </section>
@@ -431,10 +445,7 @@ export function CurriculumTab({
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => {
-                stopSpeech();
-                onSelectModule(prevMod.id);
-              }}
+              onClick={() => onSelectModule(prevMod.id)}
             >
               <ArrowLeft size={16} />
               บทที่ {prevMod.id}
@@ -446,10 +457,7 @@ export function CurriculumTab({
             <button
               type="button"
               className="btn-primary"
-              onClick={() => {
-                stopSpeech();
-                onSelectModule(nextMod.id);
-              }}
+              onClick={() => onSelectModule(nextMod.id)}
             >
               บทถัดไป: บทที่ {nextMod.id}
               <ArrowRight size={16} />
@@ -458,10 +466,7 @@ export function CurriculumTab({
             <button
               type="button"
               className="btn-primary"
-              onClick={() => {
-                stopSpeech();
-                onSelectModule(null);
-              }}
+              onClick={() => onSelectModule(null)}
             >
               ครบทั้ง 12 บทแล้ว
             </button>
@@ -483,13 +488,13 @@ export function CurriculumTab({
         </p>
         <h1 className="hero-title">คัมภีร์เตรียมสอบครบ 12 บท (Tier S / A / B)</h1>
         <p className="hero-meta">
-          เงินเดือน {EXAM_ANNOUNCEMENT.salaryBaht.toLocaleString("th-TH")} บ. · เป้าข้อเขียน 90+ และสัมภาษณ์ 90+ (เกณฑ์ผ่าน 60% ทั้ง 2 รอบ) · ไฮไลต์คำสำคัญ + Active Recall + TTS อ่านออกเสียงไทย
+          เงินเดือน {EXAM_ANNOUNCEMENT.salaryBaht.toLocaleString("th-TH")} บ. · เป้าข้อเขียน 90+ และสัมภาษณ์ 90+ (เกณฑ์ผ่าน 60% ทั้ง 2 รอบ) · ไฮไลต์คำสำคัญ + Active Recall + โหมดกฎสยองขวัญ
         </p>
 
         <div style={{ marginTop: "0.95rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem", fontWeight: 600, marginBottom: "0.35rem" }}>
             <span>
-              ความพร้อมโดยรวม ({metrics.modulesCompleted}/12 บท · ข้อสอบ {metrics.questionsAnswered}/120 · การ์ดจำแม่น {metrics.flashcardsMastered}/72)
+              ความพร้อมโดยรวม ({metrics.modulesCompleted}/12 บท · ข้อสอบ {metrics.questionsAnswered}/{metrics.totalQuestions} · การ์ดจำแม่น {metrics.flashcardsMastered}/{metrics.totalFlashcards})
             </span>
             <span>{metrics.readinessScore}%</span>
           </div>
@@ -547,8 +552,32 @@ export function CurriculumTab({
         onResetFacts={onResetLiveFacts}
       />
 
-      {/* Filter & Inline Search */}
+      {/* Global Mode Toggle + Filter & Inline Search */}
       <section className="card stack-sm" style={{ padding: "1rem 1.05rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.55rem" }}>
+          <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--ink-secondary)" }}>
+            โหมดการอ่านทั้งคลังเนื้อหา:
+          </div>
+          <div className="mode-toggle-group" role="group" aria-label="สลับโหมดการอ่านระดับทั้งแอป">
+            <button
+              type="button"
+              className={`mode-toggle-btn ${progress.readingMode === "textbook" ? "active" : ""}`}
+              onClick={() => onSetGlobalReadingMode("textbook")}
+              aria-pressed={progress.readingMode === "textbook"}
+            >
+              📖 ตำราเต็ม
+            </button>
+            <button
+              type="button"
+              className={`mode-toggle-btn ${progress.readingMode === "horror" ? "active-horror" : ""}`}
+              onClick={() => onSetGlobalReadingMode("horror")}
+              aria-pressed={progress.readingMode === "horror"}
+            >
+              👻 กฎสยองขวัญ
+            </button>
+          </div>
+        </div>
+
         <div className="chip-row">
           <button type="button" className={`chip ${tierFilter === "all" ? "active" : ""}`} onClick={() => setTierFilter("all")}>
             ทั้งหมด (12 บท)
@@ -581,30 +610,75 @@ export function CurriculumTab({
           const done = progress.completedModuleIds.includes(mod.id);
           const bookmarked = progress.bookmarkedModuleIds.includes(mod.id);
           const modStat = metrics.moduleBreakdown.find((m) => m.moduleId === mod.id);
+          const modMode = getEffectiveReadingMode(progress, mod.id);
+          const isModHorror = modMode === "horror";
+          const hasHorror = Boolean(mod.horrorEpisodes && mod.horrorEpisodes.length > 0);
+
           return (
-            <button key={mod.id} type="button" className="module-card" onClick={() => onSelectModule(mod.id)}>
-              <div className={`module-num ${done ? "done" : ""}`}>
-                {done ? <CheckCircle2 size={20} /> : mod.id}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.38rem", marginBottom: "0.28rem" }}>
-                  <span className={`badge ${tierBadgeClass(mod.tier)}`}>{mod.tierLabel}</span>
-                  {modStat?.accuracyPercent !== null && modStat ? (
-                    <span className={`badge ${modStat.accuracyPercent >= 70 ? "badge-success" : "badge-danger"}`}>
-                      ข้อสอบ {modStat.accuracyPercent}%
-                    </span>
-                  ) : null}
-                  {bookmarked ? <span className="badge badge-gold">บุ๊กมาร์ก</span> : null}
+            <div key={mod.id} className="module-card" style={{ alignItems: "flex-start" }}>
+              <button
+                type="button"
+                onClick={() => onSelectModule(mod.id)}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  padding: 0,
+                  margin: 0,
+                  textAlign: "left",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "0.85rem",
+                  flex: 1,
+                  minWidth: 0,
+                  cursor: "pointer",
+                }}
+              >
+                <div className={`module-num ${done ? "done" : ""}`}>
+                  {done ? <CheckCircle2 size={20} /> : mod.id}
                 </div>
-                <div style={{ fontWeight: 700, fontSize: "1rem", lineHeight: 1.38, color: "var(--ink)" }}>
-                  บทที่ {mod.id}: {mod.shortTitle}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.38rem", marginBottom: "0.28rem" }}>
+                    <span className={`badge ${tierBadgeClass(mod.tier)}`}>{mod.tierLabel}</span>
+                    {hasHorror ? (
+                      <span className="badge badge-neutral" style={{ background: "#231116", color: "#fcd34d" }}>
+                        👻 3 ตอนพร้อมอ่าน
+                      </span>
+                    ) : null}
+                    {modStat?.accuracyPercent !== null && modStat ? (
+                      <span className={`badge ${modStat.accuracyPercent >= 70 ? "badge-success" : "badge-danger"}`}>
+                        ข้อสอบ {modStat.accuracyPercent}%
+                      </span>
+                    ) : null}
+                    {bookmarked ? <span className="badge badge-gold">บุ๊กมาร์ก</span> : null}
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "1rem", lineHeight: 1.38, color: "var(--ink)" }}>
+                    บทที่ {mod.id}: {mod.shortTitle}
+                  </div>
+                  <p style={{ margin: "0.25rem 0 0", fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
+                    <HighlightText text={mod.quick30s[0]} />
+                  </p>
                 </div>
-                <p style={{ margin: "0.25rem 0 0", fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                  <HighlightText text={mod.quick30s[0]} />
-                </p>
+              </button>
+
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.45rem", flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className={`mode-pill-mini ${isModHorror ? "is-horror" : ""}`}
+                  onClick={() => onToggleModuleReadingMode(mod.id)}
+                  title={`สลับโหมดบทที่ ${mod.id}`}
+                >
+                  {isModHorror ? "👻 กฎสยองขวัญ" : "📖 ตำราเต็ม"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectModule(mod.id)}
+                  aria-label={`เปิดอ่านบทที่ ${mod.id}`}
+                  style={{ border: "none", background: "transparent", padding: "0.15rem", cursor: "pointer", color: "var(--ink-muted)" }}
+                >
+                  <ArrowRight size={18} />
+                </button>
               </div>
-              <ArrowRight size={18} style={{ color: "var(--ink-muted)", flexShrink: 0, marginTop: "0.5rem" }} />
-            </button>
+            </div>
           );
         })}
       </div>

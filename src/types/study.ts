@@ -14,6 +14,15 @@ export interface StudySection {
   table?: ComparisonTable;
 }
 
+export interface HorrorEpisode {
+  id: string;
+  episodeNumber: 1 | 2 | 3;
+  title: string;
+  locationTime: string;
+  paragraphs: string[];
+  coverageItems: string[];
+}
+
 export interface StudyModule {
   id: number;
   slug: string;
@@ -28,6 +37,7 @@ export interface StudyModule {
   memoryTricks: string[];
   examTraps: string[];
   pattaniContext: string;
+  horrorEpisodes?: HorrorEpisode[];
 }
 
 export interface QuizQuestion {
@@ -90,6 +100,7 @@ export interface LiveFactItem {
 
 export type ReadingTheme = "paper" | "sepia" | "night";
 export type FontScale = "sm" | "md" | "lg" | "xl";
+export type ReadingMode = "textbook" | "horror";
 
 export interface MockExamRecord {
   id: string;
@@ -119,4 +130,6 @@ export interface StudyProgressState {
   lastReadModuleId: number | null;
   theme: ReadingTheme;
   fontScale: FontScale;
+  readingMode: ReadingMode;
+  moduleReadingModes: Record<number, ReadingMode>;
 }

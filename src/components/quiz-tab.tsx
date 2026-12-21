@@ -148,7 +148,7 @@ export function QuizTab({
       <div className="card" style={{ padding: "0.95rem 1rem" }}>
         <div className="chip-row">
           <button type="button" className={`chip ${mode === "drill" ? "active" : ""}`} onClick={() => onModeChange("drill")}>
-            ฝึกทำทีละบท (120 ข้อ)
+            ฝึกทำทีละบท (144 ข้อ)
           </button>
           <button type="button" className={`chip ${mode === "mock" ? "active" : ""}`} onClick={() => onModeChange("mock")}>
             Mock Exam 100 ข้อ (120 นาที)
@@ -164,7 +164,7 @@ export function QuizTab({
         <div className="stack-md">
           <div className="card" style={{ padding: "0.9rem 1rem" }}>
             <label htmlFor="quiz-mod-select" style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--ink-muted)", marginBottom: "0.4rem" }}>
-              เลือกบทฝึกทำข้อสอบ (บทละ 10 ข้อ · รวม 120 ข้อระดับดักหลอก)
+              เลือกบทฝึกทำข้อสอบ (บทละ 12 ข้อ · รวม 144 ข้อระดับดักหลอก)
             </label>
             <select
               id="quiz-mod-select"
@@ -509,7 +509,7 @@ export function QuizTab({
               ทุกข้อที่คุณตอบผิดจะถูกรวมไว้ที่นี่อัตโนมัติ และหายไปเมื่อคุณกลับมาล้างแค้นตอบถูก!
             </p>
             <button type="button" className="btn-primary" onClick={() => onModeChange("drill")}>
-              ไปลุยข้อสอบ 120 ข้อ
+              ไปลุยข้อสอบ 144 ข้อ
             </button>
           </section>
         ) : currentMistake ? (

@@ -2,7 +2,13 @@ import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
 import { FLASHCARDS } from "../data/flashcards.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
 import { QUIZ_QUESTIONS } from "../data/questions.ts";
-import type { FlashcardRating, FontScale, ReadingTheme, StudyProgressState } from "../types/study.ts";
+import type {
+  FlashcardRating,
+  FontScale,
+  ReadingMode,
+  ReadingTheme,
+  StudyProgressState,
+} from "../types/study.ts";
 
 export const STORAGE_KEY = "pattani-social-dev-pwa:progress:v2";
 
@@ -24,12 +30,39 @@ export function createDefaultProgress(): StudyProgressState {
     lastReadModuleId: null,
     theme: "paper",
     fontScale: "md",
+    readingMode: "textbook",
+    moduleReadingModes: {},
   };
 }
 
 const VALID_THEMES = new Set<ReadingTheme>(["paper", "sepia", "night"]);
 const VALID_SCALES = new Set<FontScale>(["sm", "md", "lg", "xl"]);
 const VALID_RATINGS = new Set<FlashcardRating>(["mastered", "unsure", "forgot"]);
+const VALID_READING_MODES = new Set<ReadingMode>(["textbook", "horror"]);
+
+export function getEffectiveReadingMode(state: StudyProgressState, moduleId: number): ReadingMode {
+  return state.moduleReadingModes[moduleId] ?? state.readingMode;
+}
+
+export function setGlobalReadingMode(state: StudyProgressState, mode: ReadingMode): StudyProgressState {
+  return {
+    ...state,
+    readingMode: mode,
+    moduleReadingModes: {},
+  };
+}
+
+export function toggleModuleReadingMode(state: StudyProgressState, moduleId: number): StudyProgressState {
+  const current = getEffectiveReadingMode(state, moduleId);
+  const next: ReadingMode = current === "horror" ? "textbook" : "horror";
+  return {
+    ...state,
+    moduleReadingModes: {
+      ...state.moduleReadingModes,
+      [moduleId]: next,
+    },
+  };
+}
 
 export function parseProgressJson(raw: string): StudyProgressState | null {
   try {
@@ -128,6 +161,16 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
         )
       : [];
 
+    const moduleReadingModes: Record<number, ReadingMode> = {};
+    if (parsed.moduleReadingModes && typeof parsed.moduleReadingModes === "object") {
+      for (const [k, v] of Object.entries(parsed.moduleReadingModes)) {
+        const num = Number(k);
+        if (!Number.isNaN(num) && typeof v === "string" && VALID_READING_MODES.has(v as ReadingMode)) {
+          moduleReadingModes[num] = v as ReadingMode;
+        }
+      }
+    }
+
     return {
       ...base,
       completedModuleIds: Array.from(new Set(completedModuleIds)),
@@ -145,6 +188,9 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
       lastReadModuleId: typeof parsed.lastReadModuleId === "number" ? parsed.lastReadModuleId : null,
       theme: parsed.theme && VALID_THEMES.has(parsed.theme) ? parsed.theme : "paper",
       fontScale: parsed.fontScale && VALID_SCALES.has(parsed.fontScale) ? parsed.fontScale : "md",
+      readingMode:
+        parsed.readingMode && VALID_READING_MODES.has(parsed.readingMode) ? parsed.readingMode : "textbook",
+      moduleReadingModes,
     };
   } catch {
     return null;
@@ -292,6 +338,7 @@ export function searchAllContent(query: string): SearchHit[] {
   const hits: SearchHit[] = [];
 
   for (const mod of STUDY_MODULES) {
+    const horrorEpisodes = mod.horrorEpisodes ?? [];
     const haystack = stripHighlightMarkers(
       [
         mod.shortTitle,
@@ -301,6 +348,7 @@ export function searchAllContent(query: string): SearchHit[] {
         ...mod.examTraps,
         mod.pattaniContext,
         ...mod.sections.flatMap((s) => [s.heading, ...s.points]),
+        ...horrorEpisodes.flatMap((ep) => [ep.title, ...ep.paragraphs, ...ep.coverageItems]),
       ].join(" "),
     ).toLowerCase();
 
@@ -310,12 +358,24 @@ export function searchAllContent(query: string): SearchHit[] {
           s.heading.toLowerCase().includes(q) ||
           s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)),
       );
+      const matchHorror = !matchSection
+        ? horrorEpisodes.find(
+            (ep) =>
+              ep.title.toLowerCase().includes(q) ||
+              ep.paragraphs.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)) ||
+              ep.coverageItems.some((c) => c.toLowerCase().includes(q)),
+          )
+        : undefined;
       hits.push({
         type: "module",
         id: `mod-${mod.id}`,
         moduleId: mod.id,
         title: `บทที่ ${mod.id} (Tier ${mod.tier}): ${mod.shortTitle}`,
-        snippet: matchSection ? matchSection.heading : stripHighlightMarkers(mod.quick30s[0]),
+        snippet: matchSection
+          ? matchSection.heading
+          : matchHorror
+            ? `👻 ${matchHorror.title}`
+            : stripHighlightMarkers(mod.quick30s[0]),
       });
     }
   }

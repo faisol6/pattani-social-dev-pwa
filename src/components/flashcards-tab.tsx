@@ -107,7 +107,7 @@ export function FlashcardsTab({ progress, onRateFlashcard }: FlashcardsTabProps)
                 setFlipped(false);
               }}
             >
-              ทั้งหมด 72 ใบ
+              ทั้งหมด {FLASHCARDS.length} ใบ
             </button>
           </div>
           <select

@@ -9,12 +9,15 @@ import { QUIZ_QUESTIONS, buildBalancedMockQuestions } from "../data/questions.ts
 import {
   computeReadinessMetrics,
   createDefaultProgress,
+  getEffectiveReadingMode,
   parseProgressJson,
   searchAllContent,
+  setGlobalReadingMode,
   stripHighlightMarkers,
+  toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v2 Curriculum (12 Tiers), 120 Quizzes & 72 Flashcards", () => {
+describe("Pattani Social Dev v3 Curriculum (12 Tiers), 144 Quizzes, 84 Flashcards & 5 Essays", () => {
   it("contains all 12 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 12);
     assert.deepEqual(
@@ -34,8 +37,8 @@ describe("Pattani Social Dev v2 Curriculum (12 Tiers), 120 Quizzes & 72 Flashcar
     }
   });
 
-  it("contains 120 valid multiple-choice questions (10 per module)", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 120);
+  it("contains 144 valid multiple-choice questions (12 per module)", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 144);
     const ids = new Set<string>();
     for (const q of QUIZ_QUESTIONS) {
       assert.ok(!ids.has(q.id), `Duplicate question id ${q.id}`);
@@ -46,7 +49,7 @@ describe("Pattani Social Dev v2 Curriculum (12 Tiers), 120 Quizzes & 72 Flashcar
     }
     for (let modId = 1; modId <= 12; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      assert.equal(count, 10, `Module ${modId} should have 10 questions`);
+      assert.equal(count, 12, `Module ${modId} should have 12 questions`);
     }
   });
 
@@ -57,9 +60,9 @@ describe("Pattani Social Dev v2 Curriculum (12 Tiers), 120 Quizzes & 72 Flashcar
     assert.equal(uniqueMods.size, 12);
   });
 
-  it("contains 72 flashcards, 4+ timed essays, 15 ICT-tailored interview QAs, and 100-pt rubric", () => {
-    assert.equal(FLASHCARDS.length, 72);
-    assert.ok(ESSAY_PROMPTS.length >= 4);
+  it("contains 84 flashcards, 5 timed essays, 15 ICT-tailored interview QAs, and 100-pt rubric", () => {
+    assert.equal(FLASHCARDS.length, 84);
+    assert.equal(ESSAY_PROMPTS.length, 5);
     assert.equal(INTERVIEW_QAS.length, 15);
     assert.ok(DEFAULT_LIVE_FACTS.length >= 8);
     const interviewSum = INTERVIEW_CRITERIA.reduce((sum, item) => sum + item.maxScore, 0);
@@ -67,8 +70,8 @@ describe("Pattani Social Dev v2 Curriculum (12 Tiers), 120 Quizzes & 72 Flashcar
   });
 });
 
-describe("Study Store v2 Persistence, Highlights, Readiness & Search", () => {
-  it("strips ==keyword== markers cleanly for TTS and search", () => {
+describe("Study Store v3 Persistence, Highlights, Readiness & Search", () => {
+  it("strips ==keyword== markers cleanly for search", () => {
     assert.equal(stripHighlightMarkers("อายุ ==ไม่ต่ำกว่า 18 ปี== และ ==ไม่เกิน 4 ปี=="), "อายุ ไม่ต่ำกว่า 18 ปี และ ไม่เกิน 4 ปี");
   });
 
@@ -85,7 +88,7 @@ describe("Study Store v2 Persistence, Highlights, Readiness & Search", () => {
     assert.equal(migrated.theme, "sepia");
   });
 
-  it("computes spaced flashcard stats and searches across all 12 modules", () => {
+  it("computes spaced flashcard stats and searches across all 12 modules including Top-1 gaps", () => {
     const state = createDefaultProgress();
     state.flashcardRatings = { "fc-1-1": "mastered", "fc-1-2": "unsure", "fc-1-3": "forgot" };
     const metrics = computeReadinessMetrics(state);
@@ -96,5 +99,64 @@ describe("Study Store v2 Persistence, Highlights, Readiness & Search", () => {
     assert.ok(searchAllContent("PDPA").length >= 2);
     assert.ok(searchAllContent("เศวต").length >= 2);
     assert.ok(searchAllContent("Transect Walk").length >= 2);
+    assert.ok(searchAllContent("AIC").length >= 2);
+    assert.ok(searchAllContent("วิชาชีพสังคมสงเคราะห์").length >= 2);
+    assert.ok(searchAllContent("17,500").length >= 2);
+    assert.ok(searchAllContent("รายงานการประชุม").length >= 2);
+  });
+
+  it("supports Rules Horror Mode global/per-module toggles and JSON persistence", () => {
+    const initial = createDefaultProgress();
+    assert.equal(initial.readingMode, "textbook");
+    assert.equal(getEffectiveReadingMode(initial, 1), "textbook");
+
+    const toggledM1 = toggleModuleReadingMode(initial, 1);
+    assert.equal(getEffectiveReadingMode(toggledM1, 1), "horror");
+    assert.equal(getEffectiveReadingMode(toggledM1, 2), "textbook");
+
+    const globalHorror = setGlobalReadingMode(toggledM1, "horror");
+    assert.equal(globalHorror.readingMode, "horror");
+    assert.equal(getEffectiveReadingMode(globalHorror, 3), "horror");
+
+    const toggledM3Back = toggleModuleReadingMode(globalHorror, 3);
+    assert.equal(getEffectiveReadingMode(toggledM3Back, 3), "textbook");
+    assert.equal(getEffectiveReadingMode(toggledM3Back, 1), "horror");
+
+    const restored = parseProgressJson(JSON.stringify(toggledM3Back));
+    assert.ok(restored);
+    assert.equal(restored.readingMode, "horror");
+    assert.equal(restored.moduleReadingModes[3], "textbook");
+    assert.equal(getEffectiveReadingMode(restored, 3), "textbook");
+    assert.equal(getEffectiveReadingMode(restored, 2), "horror");
+  });
+
+  it("ships 3 full Rules Horror micro-episodes for ALL 12 modules (1-12) and verified legal facts", () => {
+    for (let modId = 1; modId <= 12; modId += 1) {
+      const mod = STUDY_MODULES.find((m) => m.id === modId);
+      assert.ok(mod?.horrorEpisodes, `Module ${modId} should have horrorEpisodes`);
+      assert.equal(mod.horrorEpisodes.length, 3, `Module ${modId} should have 3 micro-episodes`);
+      for (const ep of mod.horrorEpisodes) {
+        assert.ok(ep.paragraphs.length >= 3, `${ep.id} should have narrative paragraphs`);
+        assert.ok(ep.paragraphs.some((p) => p.includes("==")), `${ep.id} should support Active Recall highlights`);
+        assert.ok(ep.coverageItems.length >= 3, `${ep.id} should include coverage badges`);
+        for (const para of ep.paragraphs) {
+          assert.ok(!/^\s*[1-9]\.\s/.test(para), `${ep.id} must not use numbered textbook lists`);
+        }
+      }
+    }
+
+    const q1 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-1");
+    assert.ok(q1);
+    assert.equal(q1.choices[q1.correctIndex], "นายกรัฐมนตรี");
+
+    const q8 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-8");
+    assert.ok(q8);
+    assert.ok(q8.choices[q8.correctIndex].includes("5 โรค"));
+
+    const fc1 = FLASHCARDS.find((c) => c.id === "fc-1-1");
+    assert.ok(fc1?.back.includes("นายกรัฐมนตรี"));
+
+    const q95 = QUIZ_QUESTIONS.find((q) => q.id === "q-9-5");
+    assert.ok(q95?.explanation.includes("30 วัน"));
   });
 });
