@@ -24,7 +24,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcards & 5 Essays", () => {
+describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcards & 5 Essays", () => {
   it("contains all 12 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 12);
     assert.deepEqual(
@@ -44,9 +44,10 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcard
     }
   });
 
-  it("contains 240 valid multiple-choice questions (20 per module)", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 240);
+  it("contains 300 valid multiple-choice questions (25 per module) with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 300);
     const ids = new Set<string>();
+    const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
       assert.ok(!ids.has(q.id), `Duplicate question id ${q.id}`);
       ids.add(q.id);
@@ -54,10 +55,11 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcard
       assert.equal(new Set(q.choices).size, 4, `Question ${q.id} should have 4 unique choices`);
       assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3);
       assert.ok(q.explanation.length > 15);
+      assert.ok(!letterRefPattern.test(q.explanation), `Question ${q.id} explanation must be shuffle-proof`);
     }
     for (let modId = 1; modId <= 12; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      assert.equal(count, 20, `Module ${modId} should have 20 questions`);
+      assert.equal(count, 25, `Module ${modId} should have 25 questions`);
     }
   });
 
@@ -98,12 +100,15 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 240 Quizzes, 84 Flashcard
     assert.equal(interviewSum, EXAM_ANNOUNCEMENT.interviewMaxScore);
 
     assert.equal(MEMORY_CHEAT_SHEET_CATEGORIES.length, 4);
+    let totalCheatItems = 0;
     for (const cat of MEMORY_CHEAT_SHEET_CATEGORIES) {
-      assert.ok(cat.items.length >= 4, `Cheat sheet category ${cat.id} should have at least 4 items`);
+      assert.ok(cat.items.length >= 5, `Cheat sheet category ${cat.id} should have at least 5 items`);
+      totalCheatItems += cat.items.length;
       for (const item of cat.items) {
         assert.ok(item.body.includes("=="), `Cheat sheet item ${item.id} should support Active Recall highlights`);
       }
     }
+    assert.ok(totalCheatItems >= 28, `Expected >= 28 cheat sheet items, got ${totalCheatItems}`);
   });
 });
 

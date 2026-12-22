@@ -1,4 +1,4 @@
-const CACHE_NAME = "pattani-social-dev-pwa-v8";
+const CACHE_NAME = "pattani-social-dev-pwa-v9";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   OFFLINE_URL,
