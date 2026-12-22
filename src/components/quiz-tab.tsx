@@ -112,9 +112,13 @@ export function QuizTab({
   const [mockReviewOnlyWrong, setMockReviewOnlyWrong] = useState<boolean>(false);
   const [lastMockResult, setLastMockResult] = useState<MockExamRecord | null>(null);
 
-  // Mistake revenge state
+  // Mistake revenge state (snapshot answered question so clearing it doesn't shift the next item into view with stale selection)
   const [mistakeIdx, setMistakeIdx] = useState<number>(0);
-  const [mistakeSelected, setMistakeSelected] = useState<number | null>(null);
+  const [mistakeReview, setMistakeReview] = useState<{
+    question: QuizQuestion;
+    selectedIndex: number;
+    wasCleared: boolean;
+  } | null>(null);
 
   const drillKey = `${drillModuleId}-${drillFilter}-${drillShuffle}-${drillSeed}`;
   const drillIdx = drillState.key === drillKey ? drillState.idx : 0;
@@ -160,6 +164,7 @@ export function QuizTab({
   );
   const safeMistakeIdx = mistakeQuestions.length > 0 ? Math.min(mistakeIdx, mistakeQuestions.length - 1) : 0;
   const currentMistake = mistakeQuestions[safeMistakeIdx];
+  const activeMistake = mistakeReview?.question ?? currentMistake;
 
   const launchMockSession = (qs: QuizQuestion[], minutes: number, label: string) => {
     if (qs.length === 0) return;
@@ -282,10 +287,24 @@ export function QuizTab({
       {/* Sub-mode switcher */}
       <div className="card" style={{ padding: "0.95rem 1rem" }}>
         <div className="chip-row">
-          <button type="button" className={`chip ${mode === "drill" ? "active" : ""}`} onClick={() => onModeChange("drill")}>
+          <button
+            type="button"
+            className={`chip ${mode === "drill" ? "active" : ""}`}
+            onClick={() => {
+              setMistakeReview(null);
+              onModeChange("drill");
+            }}
+          >
             ฝึกทำทีละบท ({totalQuestionCount} ข้อ)
           </button>
-          <button type="button" className={`chip ${mode === "mock" ? "active" : ""}`} onClick={() => onModeChange("mock")}>
+          <button
+            type="button"
+            className={`chip ${mode === "mock" ? "active" : ""}`}
+            onClick={() => {
+              setMistakeReview(null);
+              onModeChange("mock");
+            }}
+          >
             จำลองสอบ / เลือกบทเอง
           </button>
           <button type="button" className={`chip ${mode === "mistakes" ? "active" : ""}`} onClick={() => onModeChange("mistakes")}>
@@ -921,7 +940,7 @@ export function QuizTab({
 
       {/* MODE 3: MISTAKE REVENGE */}
       {mode === "mistakes" ? (
-        mistakeQuestions.length === 0 ? (
+        !activeMistake ? (
           <section className="card" style={{ textAlign: "center", padding: "2.2rem 1rem" }}>
             <CheckCircle2 size={36} style={{ color: "var(--success)", marginBottom: "0.5rem" }} />
             <h2 style={{ margin: "0 0 0.35rem", fontSize: "1.12rem" }}>ยอดเยี่ยม! ไม่มีข้อผิดค้างในโหมดล้างแค้น</h2>
@@ -932,24 +951,39 @@ export function QuizTab({
               ไปลุยข้อสอบ {totalQuestionCount} ข้อ
             </button>
           </section>
-        ) : currentMistake ? (
+        ) : (
           <section className="card stack-md">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-              <span className="badge badge-danger">
-                <AlertCircle size={13} /> โหมดล้างแค้น {safeMistakeIdx + 1} / {mistakeQuestions.length} (บทที่ {currentMistake.moduleId})
-              </span>
-              <button type="button" className="btn-ghost" onClick={() => onOpenModule(currentMistake.moduleId)}>
-                กลับไปอ่านบทที่ {currentMistake.moduleId}
+              <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+                <span className={`badge ${mistakeReview?.wasCleared ? "badge-success" : "badge-danger"}`}>
+                  <AlertCircle size={13} />{" "}
+                  {mistakeReview?.wasCleared
+                    ? `เคลียร์แล้ว · เหลือค้าง ${mistakeQuestions.length} ข้อ (บทที่ ${activeMistake.moduleId})`
+                    : `โหมดล้างแค้น ${safeMistakeIdx + 1} / ${mistakeQuestions.length} (บทที่ ${activeMistake.moduleId})`}
+                </span>
+                <span className="badge badge-neutral">ระดับ: {activeMistake.difficulty}</span>
+              </div>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setMistakeReview(null);
+                  onOpenModule(activeMistake.moduleId);
+                }}
+              >
+                กลับไปอ่านบทที่ {activeMistake.moduleId}
               </button>
             </div>
-            <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{currentMistake.question}</h2>
+            <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{activeMistake.question}</h2>
             <div className="stack-sm">
-              {currentMistake.choices.map((c, idx) => {
-                const answered = mistakeSelected !== null;
+              {activeMistake.choices.map((c, idx) => {
+                const answered = mistakeReview !== null;
+                const isSelected = mistakeReview?.selectedIndex === idx;
+                const isCorrect = idx === activeMistake.correctIndex;
                 let cls = "choice-btn";
                 if (answered) {
-                  if (idx === currentMistake.correctIndex) cls += " correct";
-                  else if (idx === mistakeSelected) cls += " wrong";
+                  if (isCorrect) cls += " correct";
+                  else if (isSelected) cls += " wrong";
                 }
                 return (
                   <button
@@ -958,24 +992,40 @@ export function QuizTab({
                     disabled={answered}
                     className={cls}
                     onClick={() => {
-                      setMistakeSelected(idx);
-                      onRecordAnswer(currentMistake.id, idx, idx === currentMistake.correctIndex);
+                      const isRight = idx === activeMistake.correctIndex;
+                      setMistakeReview({
+                        question: activeMistake,
+                        selectedIndex: idx,
+                        wasCleared: isRight,
+                      });
+                      onRecordAnswer(activeMistake.id, idx, isRight);
                     }}
                   >
                     <span className="choice-letter">{CHOICE_LABELS[idx]}</span>
-                    <span>{c}</span>
+                    <span style={{ flex: 1 }}>{c}</span>
+                    {answered && isCorrect ? <CheckCircle2 size={18} style={{ color: "var(--success)", flexShrink: 0 }} /> : null}
+                    {answered && isSelected && !isCorrect ? <XCircle size={18} style={{ color: "var(--danger)", flexShrink: 0 }} /> : null}
                   </button>
                 );
               })}
             </div>
-            {mistakeSelected !== null ? (
-              <div className="teach-box teach-30s">
-                <p style={{ margin: "0 0 0.35rem", fontWeight: 700 }}>
-                  {mistakeSelected === currentMistake.correctIndex
+            {mistakeReview !== null ? (
+              <div className={`teach-box ${mistakeReview.wasCleared ? "teach-30s" : "teach-trap"}`}>
+                <p
+                  className="teach-title"
+                  style={{
+                    margin: "0 0 0.35rem",
+                    color: mistakeReview.wasCleared ? "var(--success)" : "var(--danger)",
+                  }}
+                >
+                  {mistakeReview.wasCleared
                     ? "ล้างแค้นสำเร็จ! เคลียร์ข้อนี้ออกจากคลังข้อผิดแล้ว"
-                    : `คำตอบที่ถูกต้องคือข้อ ${CHOICE_LABELS[currentMistake.correctIndex]}`}
+                    : `คำตอบที่ถูกต้องคือข้อ ${CHOICE_LABELS[activeMistake.correctIndex]} (ข้อนี้จะยังค้างไว้ให้ทวนอีกครั้ง)`}
                 </p>
-                <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.65 }}>{currentMistake.explanation}</p>
+                <p style={{ margin: "0 0 0.4rem", fontSize: "0.88rem", lineHeight: 1.65 }}>{activeMistake.explanation}</p>
+                <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
+                  อ้างอิง: {activeMistake.reference}
+                </p>
               </div>
             ) : null}
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -983,15 +1033,23 @@ export function QuizTab({
                 type="button"
                 className="btn-primary"
                 onClick={() => {
-                  setMistakeSelected(null);
-                  setMistakeIdx((i) => (mistakeQuestions.length > 1 ? (i + 1) % mistakeQuestions.length : 0));
+                  const wasCleared = mistakeReview?.wasCleared ?? false;
+                  setMistakeReview(null);
+                  if (mistakeQuestions.length === 0) {
+                    setMistakeIdx(0);
+                  } else if (wasCleared) {
+                    // Cleared item was already removed; next item shifted into safeMistakeIdx.
+                    setMistakeIdx((i) => (i >= mistakeQuestions.length ? 0 : i));
+                  } else {
+                    setMistakeIdx((i) => (mistakeQuestions.length > 1 ? (i + 1) % mistakeQuestions.length : 0));
+                  }
                 }}
               >
-                ข้อถัดไป
+                {mistakeReview !== null && mistakeQuestions.length === 0 ? "เคลียร์ครบทุกข้อแล้ว!" : "ข้อถัดไป"}
               </button>
             </div>
           </section>
-        ) : null
+        )
       ) : null}
     </div>
   );
