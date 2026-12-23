@@ -73,10 +73,13 @@ export interface StudyModule {
   visualNote?: VisualNotePage;
 }
 
+export type CheatSheetCategoryId = "years" | "numbers" | "sections" | "agencies";
+
 export interface QuizQuestion {
   id: string;
   moduleId: number;
   difficulty: "พื้นฐาน" | "กลาง" | "วิเคราะห์";
+  drillCategory?: CheatSheetCategoryId;
   question: string;
   choices: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
@@ -94,13 +97,19 @@ export interface Flashcard {
   tag: string;
 }
 
+export type EssayPatternId = "project" | "case-study" | "policy" | "comparison" | "memo";
+
 export interface EssayPrompt {
   id: string;
   moduleId: number;
+  patternId: EssayPatternId;
+  patternLabel: string;
   title: string;
   scenario: string;
   prompt: string;
   suggestedMinutes: number;
+  decoderSteps: string[];
+  starterTemplate: string;
   keyPointsToHit: string[];
   sampleOutline: string[];
   modelAnswer: string;

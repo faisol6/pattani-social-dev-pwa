@@ -1,4 +1,4 @@
-import type { QuizQuestion } from "../types/study.ts";
+import type { CheatSheetCategoryId, QuizQuestion } from "../types/study.ts";
 import { QUESTIONS_PART_1 } from "./questions-part1.ts";
 import { QUESTIONS_PART_2 } from "./questions-part2.ts";
 import { QUESTIONS_PART_3 } from "./questions-part3.ts";
@@ -114,4 +114,73 @@ export function buildBalancedMockQuestions(
 ): QuizQuestion[] {
   return buildCustomMockQuestions({ count, seed, shuffleChoices });
 }
+
+const DIFFICULTY_ORDER: Record<QuizQuestion["difficulty"], number> = {
+  พื้นฐาน: 0,
+  กลาง: 1,
+  วิเคราะห์: 2,
+};
+
+export interface CheatSheetDrillOptions {
+  category?: CheatSheetCategoryId | "all";
+  moduleIds?: number[];
+  difficulties?: QuizQuestion["difficulty"][];
+  tieredOrder?: boolean;
+  shuffle?: boolean;
+  seed?: number;
+}
+
+/**
+ * Returns questions tagged with cheat-sheet drill categories (years/numbers/sections/agencies).
+ * When tieredOrder is true (default), sorts พื้นฐาน -> กลาง -> วิเคราะห์.
+ */
+export function getCheatSheetDrillQuestions(options: CheatSheetDrillOptions = {}): QuizQuestion[] {
+  const {
+    category = "all",
+    moduleIds,
+    difficulties,
+    tieredOrder = true,
+    shuffle = false,
+    seed,
+  } = options;
+  const modSet = moduleIds && moduleIds.length > 0 ? new Set(moduleIds) : null;
+  const diffSet = difficulties && difficulties.length > 0 ? new Set(difficulties) : null;
+
+  let pool = QUIZ_QUESTIONS.filter((q) => {
+    if (!q.drillCategory) return false;
+    if (category !== "all" && q.drillCategory !== category) return false;
+    if (modSet && !modSet.has(q.moduleId)) return false;
+    if (diffSet && !diffSet.has(q.difficulty)) return false;
+    return true;
+  });
+
+  if (pool.length === 0) return [];
+
+  const rand = shuffle ? createRng(seed) : null;
+
+  if (tieredOrder) {
+    const grouped: Record<QuizQuestion["difficulty"], QuizQuestion[]> = {
+      พื้นฐาน: [],
+      กลาง: [],
+      วิเคราะห์: [],
+    };
+    for (const q of pool) grouped[q.difficulty].push(q);
+    pool = (["พื้นฐาน", "กลาง", "วิเคราะห์"] as const).flatMap((diff) => {
+      const items = grouped[diff];
+      return rand ? shuffleWithRng(items, rand) : items.sort((a, b) => a.moduleId - b.moduleId || a.id.localeCompare(b.id));
+    });
+  } else if (rand) {
+    pool = shuffleWithRng(pool, rand);
+  } else {
+    pool = [...pool].sort(
+      (a, b) =>
+        DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty] ||
+        a.moduleId - b.moduleId ||
+        a.id.localeCompare(b.id),
+    );
+  }
+
+  return rand ? pool.map((q) => shuffleQuestionChoices(q, rand)) : pool;
+}
+
 

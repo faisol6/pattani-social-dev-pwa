@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Brain, ChevronDown, ChevronUp, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Brain, ChevronDown, ChevronUp, Eye, EyeOff, Sparkles, Zap } from "lucide-react";
 import { useState } from "react";
 
 import { HighlightText } from "@/components/highlight-text";
@@ -13,9 +13,10 @@ interface MemoryCheatSheetProps {
   open: boolean;
   onToggleOpen: () => void;
   onOpenModule: (moduleId: number) => void;
+  onPracticeCheatSheet?: (category: CheatSheetCategoryId) => void;
 }
 
-export function MemoryCheatSheet({ open, onToggleOpen, onOpenModule }: MemoryCheatSheetProps) {
+export function MemoryCheatSheet({ open, onToggleOpen, onOpenModule, onPracticeCheatSheet }: MemoryCheatSheetProps) {
   const [activeTab, setActiveTab] = useState<CheatSheetCategoryId>("years");
   const [activeRecall, setActiveRecall] = useState(false);
   const [revealAll, setRevealAll] = useState(false);
@@ -154,6 +155,17 @@ export function MemoryCheatSheet({ open, onToggleOpen, onOpenModule }: MemoryChe
                   onClick={() => setRevealAll((prev) => !prev)}
                 >
                   {revealAll ? "ซ่อนทั้งหมด" : "เปิดเฉลยทั้งหมด"}
+                </button>
+              ) : null}
+              {onPracticeCheatSheet ? (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ padding: "0.4rem 0.78rem", fontSize: "0.8rem" }}
+                  onClick={() => onPracticeCheatSheet(activeTab)}
+                >
+                  <Zap size={14} />
+                  ฝึกทำโจทย์หมวดนี้
                 </button>
               ) : null}
             </div>

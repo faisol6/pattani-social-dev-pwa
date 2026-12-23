@@ -29,7 +29,7 @@ import {
   stripHighlightMarkers,
   type ReadinessMetrics,
 } from "@/lib/study-store";
-import type { ModuleTier, ReadingMode, StudyModule, StudyProgressState } from "@/types/study";
+import type { CheatSheetCategoryId, ModuleTier, ReadingMode, StudyModule, StudyProgressState } from "@/types/study";
 
 interface CurriculumTabProps {
   selectedModuleId: number | null;
@@ -40,6 +40,7 @@ interface CurriculumTabProps {
   onToggleBookmark: (moduleId: number) => void;
   onUpdateNote: (moduleId: number, note: string) => void;
   onStartModuleQuiz: (moduleId: number) => void;
+  onPracticeCheatSheet: (category: CheatSheetCategoryId) => void;
   onSaveLiveFact: (id: string, value: string) => void;
   onResetLiveFacts: () => void;
   onQuickJumpMock: () => void;
@@ -56,6 +57,7 @@ export function CurriculumTab({
   onToggleBookmark,
   onUpdateNote,
   onStartModuleQuiz,
+  onPracticeCheatSheet,
   onSaveLiveFact,
   onResetLiveFacts,
   onQuickJumpMock,
@@ -608,6 +610,7 @@ export function CurriculumTab({
         open={cheatSheetOpen}
         onToggleOpen={() => setCheatSheetOpen((prev) => !prev)}
         onOpenModule={onSelectModule}
+        onPracticeCheatSheet={onPracticeCheatSheet}
       />
 
       {/* Global Mode Toggle + Filter & Inline Search */}

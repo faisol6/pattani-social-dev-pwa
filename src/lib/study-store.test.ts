@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
+import {
+  ESSAY_DECODER_PROTOCOL,
+  ESSAY_FIVE_PATTERNS,
+  ESSAY_POWER_PHRASES,
+  ESSAY_PROMPTS,
+  INTERVIEW_QAS,
+} from "../data/essays-and-interview.ts";
 import { DEFAULT_LIVE_FACTS, EXAM_ANNOUNCEMENT, INTERVIEW_CRITERIA } from "../data/exam-meta.ts";
 import { FLASHCARDS } from "../data/flashcards.ts";
 import { MEMORY_CHEAT_SHEET_CATEGORIES } from "../data/memory-cheat-sheet.ts";
@@ -10,6 +16,7 @@ import {
   QUIZ_QUESTIONS,
   buildBalancedMockQuestions,
   buildCustomMockQuestions,
+  getCheatSheetDrillQuestions,
   shuffleQuestionChoices,
 } from "../data/questions.ts";
 import {
@@ -24,7 +31,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcards & 5 Essays", () => {
+describe("Pattani Social Dev v4 Curriculum (12 Tiers), 420 Quizzes, 84 Flashcards & 8 Essays Bootcamp", () => {
   it("contains all 12 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 12);
     assert.deepEqual(
@@ -44,8 +51,8 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcard
     }
   });
 
-  it("contains 300 valid multiple-choice questions (25 per module) with shuffle-proof explanations", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 300);
+  it("contains 420 valid multiple-choice questions (35 per module) with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 420);
     const ids = new Set<string>();
     const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
@@ -59,8 +66,51 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcard
     }
     for (let modId = 1; modId <= 12; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      assert.equal(count, 25, `Module ${modId} should have 25 questions`);
+      assert.equal(count, 35, `Module ${modId} should have 35 questions`);
     }
+  });
+
+  it("passes strict anti-bias parity checks on the 120 new Cheat-Sheet Drill questions (q-*-26..35)", () => {
+    const news = QUIZ_QUESTIONS.filter((q) => Number(q.id.split("-")[2]) >= 26);
+    assert.equal(news.length, 120);
+    let anyLongest = 0;
+    let anyShortest = 0;
+    const ciCounts = [0, 0, 0, 0];
+    for (const q of news) {
+      assert.ok(q.drillCategory, `${q.id} must have drillCategory`);
+      ciCounts[q.correctIndex] += 1;
+      const lens = q.choices.map((c) => c.length);
+      const cLen = lens[q.correctIndex];
+      if (cLen === Math.max(...lens)) anyLongest += 1;
+      if (cLen === Math.min(...lens)) anyShortest += 1;
+    }
+    assert.ok(anyLongest / news.length <= 0.38, `anyLongestRate too high: ${anyLongest}/${news.length}`);
+    assert.ok(anyShortest / news.length <= 0.38, `anyShortestRate too high: ${anyShortest}/${news.length}`);
+    for (const [idx, count] of ciCounts.entries()) {
+      assert.ok(count >= 25 && count <= 35, `correctIndex ${idx} imbalanced: ${count}`);
+    }
+  });
+
+  it("supports getCheatSheetDrillQuestions with tiered ordering and filters", () => {
+    const allTagged = getCheatSheetDrillQuestions({ category: "all", tieredOrder: true });
+    assert.ok(allTagged.length >= 160, `Expected >= 160 tagged questions, got ${allTagged.length}`);
+
+    assert.ok(getCheatSheetDrillQuestions({ category: "years" }).length >= 35);
+    assert.ok(getCheatSheetDrillQuestions({ category: "numbers" }).length >= 45);
+    assert.ok(getCheatSheetDrillQuestions({ category: "sections" }).length >= 40);
+    assert.ok(getCheatSheetDrillQuestions({ category: "agencies" }).length >= 40);
+
+    const rank: Record<string, number> = { พื้นฐาน: 0, กลาง: 1, วิเคราะห์: 2 };
+    for (let i = 1; i < allTagged.length; i += 1) {
+      assert.ok(
+        rank[allTagged[i].difficulty] >= rank[allTagged[i - 1].difficulty],
+        "tieredOrder must sort พื้นฐาน -> กลาง -> วิเคราะห์",
+      );
+    }
+
+    const filtered = getCheatSheetDrillQuestions({ category: "numbers", moduleIds: [8], tieredOrder: true });
+    assert.ok(filtered.length >= 5);
+    assert.ok(filtered.every((q) => q.drillCategory === "numbers" && q.moduleId === 8));
   });
 
   it("generates balanced 100-question mock exam and custom chapter-filtered mock exams with choice shuffling", () => {
@@ -91,11 +141,24 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcard
     assert.equal(new Set(shuffled.choices).size, 4);
   });
 
-  it("contains 84 flashcards, 5 timed essays, 15 ICT-tailored interview QAs, 100-pt rubric, and 4-tab Memory Cheat Sheet", () => {
+  it("contains 84 flashcards, 8 Bootcamp essays (5 patterns), 15 ICT-tailored interview QAs, 100-pt rubric, and 4-tab Memory Cheat Sheet", () => {
     assert.equal(FLASHCARDS.length, 84);
-    assert.equal(ESSAY_PROMPTS.length, 5);
+    assert.equal(ESSAY_PROMPTS.length, 8);
+    assert.equal(ESSAY_FIVE_PATTERNS.length, 5);
+    assert.equal(ESSAY_DECODER_PROTOCOL.length, 4);
+    assert.ok(ESSAY_POWER_PHRASES.length >= 4);
+
+    const patternSet = new Set(ESSAY_PROMPTS.map((e) => e.patternId));
+    assert.deepEqual(
+      Array.from(patternSet).sort(),
+      ["case-study", "comparison", "memo", "policy", "project"],
+    );
+    for (const es of ESSAY_PROMPTS) {
+      assert.ok(es.decoderSteps.length >= 3, `${es.id} should have decoderSteps`);
+      assert.ok(es.starterTemplate.length > 20, `${es.id} should have starterTemplate`);
+    }
+
     assert.equal(INTERVIEW_QAS.length, 15);
-    assert.ok(DEFAULT_LIVE_FACTS.length >= 8);
     const interviewSum = INTERVIEW_CRITERIA.reduce((sum, item) => sum + item.maxScore, 0);
     assert.equal(interviewSum, EXAM_ANNOUNCEMENT.interviewMaxScore);
 
@@ -112,7 +175,7 @@ describe("Pattani Social Dev v3 Curriculum (12 Tiers), 300 Quizzes, 84 Flashcard
   });
 });
 
-describe("Study Store v3 Persistence, Highlights, Readiness & Search", () => {
+describe("Study Store v4 Persistence, Highlights, Readiness & Verified Dec 2569 Legal Facts", () => {
   it("strips ==keyword== markers cleanly for search", () => {
     assert.equal(stripHighlightMarkers("อายุ ==ไม่ต่ำกว่า 18 ปี== และ ==ไม่เกิน 4 ปี=="), "อายุ ไม่ต่ำกว่า 18 ปี และ ไม่เกิน 4 ปี");
   });
@@ -172,7 +235,7 @@ describe("Study Store v3 Persistence, Highlights, Readiness & Search", () => {
     assert.equal(getEffectiveReadingMode(restored, 2), "horror");
   });
 
-  it("ships 3 full Rules Horror micro-episodes for ALL 12 modules (1-12) and verified legal facts", () => {
+  it("ships 3 full Rules Horror micro-episodes for ALL 12 modules and passes ALL Dec 2569 legal regressions", () => {
     for (let modId = 1; modId <= 12; modId += 1) {
       const mod = STUDY_MODULES.find((m) => m.id === modId);
       assert.ok(mod?.horrorEpisodes, `Module ${modId} should have horrorEpisodes`);
@@ -187,19 +250,60 @@ describe("Study Store v3 Persistence, Highlights, Readiness & Search", () => {
       }
     }
 
+    // Verified legal regression checks (Modules 1-2, Flashcards, Live Fact Sheet)
     const q1 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-1");
-    assert.ok(q1);
-    assert.equal(q1.choices[q1.correctIndex], "นายกรัฐมนตรี");
+    assert.equal(q1?.choices[q1.correctIndex], "เลขาธิการ ก.พ.");
 
     const q8 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-8");
-    assert.ok(q8);
-    assert.ok(q8.choices[q8.correctIndex].includes("5 โรค"));
+    assert.ok(q8?.choices[q8.correctIndex].includes("5 โรค"));
 
-    const fc1 = FLASHCARDS.find((c) => c.id === "fc-1-1");
-    assert.ok(fc1?.back.includes("นายกรัฐมนตรี"));
+    const q13 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-13");
+    assert.ok(q13?.question.includes("ข้อ 34"));
+    assert.ok(q13?.explanation.includes("4 คน"));
+
+    const q21 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-21");
+    assert.ok(q21?.explanation.includes("13 ม.ค. 2547"));
+    assert.ok(!q21?.explanation.includes("27 ม.ค. 2547"));
+
+    const q22 = QUIZ_QUESTIONS.find((q) => q.id === "q-1-22");
+    assert.ok(q22?.choices[q22.correctIndex].includes("ข้อ 5 ผู้รักษาการ"));
+    assert.ok(q22?.choices[q22.correctIndex].includes("ข้อ 34 คพร."));
+
+    const q24 = QUIZ_QUESTIONS.find((q) => q.id === "q-2-4");
+    assert.ok(q24?.question.includes("29 วรรคสอง"));
+    assert.ok(!q24?.question.includes("27/1"));
+
+    const q219 = QUIZ_QUESTIONS.find((q) => q.id === "q-2-19");
+    assert.ok(q219?.choices[q219.correctIndex].includes("29 วรรคสอง"));
+    assert.ok(!q219?.choices[q219.correctIndex].includes("27/1"));
+
+    const q211 = QUIZ_QUESTIONS.find((q) => q.id === "q-2-11");
+    assert.ok(q211?.question.includes("มาตรา 10"));
 
     const q95 = QUIZ_QUESTIONS.find((q) => q.id === "q-9-5");
     assert.ok(q95?.explanation.includes("30 วัน"));
+
+    const fc1 = FLASHCARDS.find((c) => c.id === "fc-1-1");
+    assert.ok(fc1?.back.includes("เลขาธิการ ก.พ."));
+    assert.ok(fc1?.back.includes("ข้อ 5"));
+    assert.ok(fc1?.back.includes("ข้อ 34"));
+
+    const fc22 = FLASHCARDS.find((c) => c.id === "fc-2-2");
+    assert.ok(fc22?.back.includes("29 วรรคสอง"));
+    assert.ok(fc22?.back.includes("90 วัน"));
+    assert.ok(fc22?.back.includes("2 ปี"));
+
+    const fc27 = FLASHCARDS.find((c) => c.id === "fc-2-7");
+    assert.ok(fc27?.back.includes("นายกฯ พ้นตำแหน่ง"));
+
+    // Live Fact Sheet Dec 2569 checks
+    assert.ok(DEFAULT_LIVE_FACTS.length >= 9);
+    const wageFact = DEFAULT_LIVE_FACTS.find((f) => f.label.includes("ค่าจ้าง"));
+    assert.ok(wageFact?.value.includes("337"));
+    const debtFact = DEFAULT_LIVE_FACTS.find((f) => f.label.includes("หนี้ครัวเรือน"));
+    assert.ok(debtFact?.value.includes("85.2%") && debtFact?.value.includes("16.43"));
+    const facFact = DEFAULT_LIVE_FACTS.find((f) => f.id === "fact-facilitation-2569");
+    assert.ok(facFact?.value.includes("4 ม.ค. 2570"));
   });
 
   it("ships 1-page Visual Notes for ALL 12 modules (1-12) and persists visual reading mode", () => {

@@ -37,7 +37,7 @@ export function LiveFactSheet({ customFacts, onSaveFact, onResetFacts }: LiveFac
       <div style={{ marginTop: "0.85rem" }} className="stack-sm">
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
-            ตรวจสอบข้อมูลจริงล่าสุดแล้ว (รวมผู้ว่าฯ ปัตตานีคนใหม่ 1 ธ.ค. 69 และค่าแรงปัตตานี 345 บ.) — แก้ไขเก็บลงเครื่องได้ทันที
+            ตรวจสอบข้อมูลจริงล่าสุดแล้ว (ผู้ว่าฯ ปัตตานี 1 ธ.ค. 69 · ค่าแรงปัตตานี 337 บ. · หนี้ครัวเรือน Q2/69 85.2% GDP · พ.ร.บ.อำนวยความสะดวกฯ 2569) — แก้ไขเก็บลงเครื่องได้ทันที
           </span>
           <div style={{ display: "flex", gap: "0.4rem" }}>
             <button

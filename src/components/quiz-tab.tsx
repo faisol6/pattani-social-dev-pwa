@@ -10,7 +10,9 @@ import {
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
+  TrendingUp,
   XCircle,
+  Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -19,21 +21,32 @@ import {
   QUIZ_QUESTIONS,
   buildBalancedMockQuestions,
   buildCustomMockQuestions,
+  getCheatSheetDrillQuestions,
   getQuestionsByModule,
   shuffleQuestionChoices,
 } from "@/data/questions";
-import type { MockExamRecord, QuizQuestion, StudyProgressState } from "@/types/study";
+import type { CheatSheetCategoryId, MockExamRecord, QuizQuestion, StudyProgressState } from "@/types/study";
 
-export type QuizSubMode = "drill" | "mock" | "mistakes";
+export type QuizSubMode = "drill" | "cheatsheet" | "mock" | "mistakes";
 
 type DifficultyFilter = "all" | "hard" | "วิเคราะห์" | "กลาง" | "พื้นฐาน";
+
+const CHEAT_CATEGORY_META: { id: CheatSheetCategoryId | "all"; label: string; badge: string }[] = [
+  { id: "all", label: "ทั้งหมด", badge: "รวม 4 หมวด" },
+  { id: "years", label: "📅 ปี พ.ศ. & วันบังคับใช้", badge: "ปี พ.ศ." },
+  { id: "numbers", label: "🔢 ตัวเลข & ระยะเวลา", badge: "ตัวเลข/เวลา" },
+  { id: "sections", label: "⚖️ มาตรา & ข้อยกเว้น", badge: "มาตรา/ข้อยกเว้น" },
+  { id: "agencies", label: "🏛️ หน่วยงาน & คณะกรรมการ", badge: "หน่วยงาน/คกก." },
+];
 
 interface QuizTabProps {
   mode: QuizSubMode;
   drillModuleId: number;
+  cheatCategory: CheatSheetCategoryId | "all";
   progress: StudyProgressState;
   onModeChange: (mode: QuizSubMode) => void;
   onDrillModuleChange: (moduleId: number) => void;
+  onCheatCategoryChange: (category: CheatSheetCategoryId | "all") => void;
   onRecordAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
   onSaveMockRecord: (record: MockExamRecord) => void;
   onOpenModule: (moduleId: number) => void;
@@ -71,9 +84,11 @@ function shuffleDeterministic<T>(items: T[], seed: number): T[] {
 export function QuizTab({
   mode,
   drillModuleId,
+  cheatCategory,
   progress,
   onModeChange,
   onDrillModuleChange,
+  onCheatCategoryChange,
   onRecordAnswer,
   onSaveMockRecord,
   onOpenModule,
@@ -88,6 +103,21 @@ export function QuizTab({
     selected: number | null;
   }>({
     key: `${drillModuleId}-all-false-2569`,
+    idx: 0,
+    selected: null,
+  });
+
+  // Cheat-Sheet Drill state
+  const [cheatDiffFilter, setCheatDiffFilter] = useState<DifficultyFilter>("all");
+  const [cheatTieredOrder, setCheatTieredOrder] = useState<boolean>(true);
+  const [cheatCompletedOnly, setCheatCompletedOnly] = useState<boolean>(false);
+  const [cheatSeed, setCheatSeed] = useState<number>(2570);
+  const [cheatState, setCheatState] = useState<{
+    key: string;
+    idx: number;
+    selected: number | null;
+  }>({
+    key: `${cheatCategory}-all-true-false-2570`,
     idx: 0,
     selected: null,
   });
@@ -282,6 +312,43 @@ export function QuizTab({
   const totalQuestionCount = QUIZ_QUESTIONS.length;
   const completedCount = progress.completedModuleIds.length;
 
+  const cheatCategoryCounts = useMemo(() => {
+    const counts: Record<CheatSheetCategoryId | "all", number> = {
+      all: 0,
+      years: 0,
+      numbers: 0,
+      sections: 0,
+      agencies: 0,
+    };
+    for (const q of QUIZ_QUESTIONS) {
+      if (!q.drillCategory) continue;
+      counts.all += 1;
+      counts[q.drillCategory] += 1;
+    }
+    return counts;
+  }, []);
+
+  const cheatKey = `${cheatCategory}-${cheatDiffFilter}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatSeed}`;
+  const cheatIdx = cheatState.key === cheatKey ? cheatState.idx : 0;
+  const cheatSelected = cheatState.key === cheatKey ? cheatState.selected : null;
+
+  const cheatList = useMemo(
+    () =>
+      getCheatSheetDrillQuestions({
+        category: cheatCategory,
+        moduleIds: cheatCompletedOnly && completedCount > 0 ? progress.completedModuleIds : undefined,
+        difficulties: getAllowedDifficulties(cheatDiffFilter),
+        tieredOrder: cheatTieredOrder,
+        shuffle: !cheatTieredOrder,
+        seed: cheatSeed,
+      }),
+    [cheatCategory, cheatCompletedOnly, completedCount, progress.completedModuleIds, cheatDiffFilter, cheatTieredOrder, cheatSeed],
+  );
+  const currentCheat = cheatList[cheatIdx] ?? cheatList[0];
+
+  const getCheatCatBadge = (cat?: CheatSheetCategoryId) =>
+    CHEAT_CATEGORY_META.find((m) => m.id === cat)?.badge ?? "สูตรจำ";
+
   return (
     <div className="stack-md">
       {/* Sub-mode switcher */}
@@ -296,6 +363,16 @@ export function QuizTab({
             }}
           >
             ฝึกทำทีละบท ({totalQuestionCount} ข้อ)
+          </button>
+          <button
+            type="button"
+            className={`chip ${mode === "cheatsheet" ? "active" : ""}`}
+            onClick={() => {
+              setMistakeReview(null);
+              onModeChange("cheatsheet");
+            }}
+          >
+            ⚡ เจาะสูตรจำ ({cheatCategoryCounts.all} ข้อ)
           </button>
           <button
             type="button"
@@ -524,6 +601,232 @@ export function QuizTab({
                 onClick={() => setDrillFilter("all")}
               >
                 แสดงทุกระดับ
+              </button>
+            </section>
+          )}
+        </div>
+      ) : null}
+
+      {/* MODE 1.5: CHEAT-SHEET DRILL (ไต่ระดับ พื้นฐาน → กลาง → วิเคราะห์) */}
+      {mode === "cheatsheet" ? (
+        <div className="stack-md">
+          <div className="card stack-sm" style={{ padding: "0.95rem 1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.45rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <Zap size={17} style={{ color: "var(--gold)" }} />
+                <strong style={{ fontSize: "0.96rem" }}>เจาะสูตรจำ มาตรา · ตัวเลข · พ.ศ. · หน่วยงาน</strong>
+              </div>
+              <span className="badge badge-gold">แสดง {cheatList.length} ข้อ</span>
+            </div>
+
+            {/* 5 category filter chips */}
+            <div className="chip-row">
+              {CHEAT_CATEGORY_META.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`chip ${cheatCategory === cat.id ? "active" : ""}`}
+                  onClick={() => {
+                    onCheatCategoryChange(cat.id);
+                    setCheatState({
+                      key: `${cat.id}-${cheatDiffFilter}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatSeed}`,
+                      idx: 0,
+                      selected: null,
+                    });
+                  }}
+                >
+                  {cat.label} ({cheatCategoryCounts[cat.id]})
+                </button>
+              ))}
+            </div>
+
+            {/* Difficulty + Order + Completed-only controls */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <div className="chip-row" style={{ alignItems: "center" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
+                  <Filter size={13} /> ระดับ:
+                </span>
+                {(
+                  [
+                    { id: "all", label: "ทั้งหมด" },
+                    { id: "พื้นฐาน", label: "พื้นฐาน" },
+                    { id: "กลาง", label: "กลาง" },
+                    { id: "วิเคราะห์", label: "วิเคราะห์/โหด" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`chip ${cheatDiffFilter === item.id ? "active" : ""}`}
+                    onClick={() => {
+                      setCheatDiffFilter(item.id);
+                      setCheatState({
+                        key: `${cheatCategory}-${item.id}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatSeed}`,
+                        idx: 0,
+                        selected: null,
+                      });
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className={cheatCompletedOnly ? "btn-primary" : "btn-secondary"}
+                  style={{ padding: "0.38rem 0.72rem", fontSize: "0.78rem" }}
+                  disabled={completedCount === 0}
+                  title={completedCount === 0 ? "ติ๊กอ่านจบบทอย่างน้อย 1 บทก่อนใช้งานตัวกรองนี้" : "กรองเฉพาะบทที่อ่านจบแล้ว"}
+                  onClick={() => {
+                    const nextOnly = !cheatCompletedOnly;
+                    setCheatCompletedOnly(nextOnly);
+                    setCheatState({
+                      key: `${cheatCategory}-${cheatDiffFilter}-${cheatTieredOrder}-${nextOnly}-${cheatSeed}`,
+                      idx: 0,
+                      selected: null,
+                    });
+                  }}
+                >
+                  <Check size={13} />
+                  เฉพาะบทที่อ่านจบ ({completedCount} บท)
+                </button>
+
+                <button
+                  type="button"
+                  className={cheatTieredOrder ? "btn-primary" : "btn-secondary"}
+                  style={{ padding: "0.38rem 0.72rem", fontSize: "0.78rem" }}
+                  onClick={() => {
+                    const nextTiered = !cheatTieredOrder;
+                    const nextSeed = !nextTiered ? cheatSeed + 23 : cheatSeed;
+                    setCheatTieredOrder(nextTiered);
+                    setCheatSeed(nextSeed);
+                    setCheatState({
+                      key: `${cheatCategory}-${cheatDiffFilter}-${nextTiered}-${cheatCompletedOnly}-${nextSeed}`,
+                      idx: 0,
+                      selected: null,
+                    });
+                  }}
+                >
+                  {cheatTieredOrder ? <TrendingUp size={14} /> : <Shuffle size={14} />}
+                  {cheatTieredOrder ? "📈 ไต่ระดับ (พื้นฐาน → กลาง → โหด)" : "🔀 สลับข้อ & ช้อยส์"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {currentCheat ? (
+            <section className="card stack-md">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <span className="badge badge-primary">ข้อที่ {cheatIdx + 1} / {cheatList.length}</span>
+                  <span
+                    className={`badge ${
+                      currentCheat.difficulty === "วิเคราะห์"
+                        ? "badge-danger"
+                        : currentCheat.difficulty === "กลาง"
+                          ? "badge-gold"
+                          : "badge-neutral"
+                    }`}
+                  >
+                    ระดับ: {currentCheat.difficulty}
+                  </span>
+                  <span className="badge badge-gold">{getCheatCatBadge(currentCheat.drillCategory)}</span>
+                  <span className="badge badge-neutral">บทที่ {currentCheat.moduleId}</span>
+                </div>
+                <button type="button" className="btn-ghost" onClick={() => onOpenModule(currentCheat.moduleId)}>
+                  เปิดอ่านเนื้อหาบทที่ {currentCheat.moduleId}
+                </button>
+              </div>
+
+              <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{currentCheat.question}</h2>
+
+              <div className="stack-sm">
+                {currentCheat.choices.map((choice, cIdx) => {
+                  const answered = cheatSelected !== null;
+                  const isSelected = cheatSelected === cIdx;
+                  const isCorrect = cIdx === currentCheat.correctIndex;
+                  let cls = "choice-btn";
+                  if (answered) {
+                    if (isCorrect) cls += " correct";
+                    else if (isSelected) cls += " wrong";
+                  }
+                  return (
+                    <button
+                      key={cIdx}
+                      type="button"
+                      disabled={answered}
+                      className={cls}
+                      onClick={() => {
+                        setCheatState({ key: cheatKey, idx: cheatIdx, selected: cIdx });
+                        onRecordAnswer(currentCheat.id, cIdx, cIdx === currentCheat.correctIndex);
+                      }}
+                    >
+                      <span className="choice-letter">{CHOICE_LABELS[cIdx]}</span>
+                      <span style={{ flex: 1 }}>{choice}</span>
+                      {answered && isCorrect ? <CheckCircle2 size={18} style={{ color: "var(--success)", flexShrink: 0 }} /> : null}
+                      {answered && isSelected && !isCorrect ? <XCircle size={18} style={{ color: "var(--danger)", flexShrink: 0 }} /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {cheatSelected !== null ? (
+                <div className={`teach-box ${cheatSelected === currentCheat.correctIndex ? "teach-30s" : "teach-trap"}`}>
+                  <p className="teach-title" style={{ color: cheatSelected === currentCheat.correctIndex ? "var(--success)" : "var(--danger)" }}>
+                    {cheatSelected === currentCheat.correctIndex
+                      ? "ตอบถูกต้อง! เก็บสูตรจำแม่นเป๊ะ"
+                      : `เฉลยที่ถูกต้องคือข้อ ${CHOICE_LABELS[currentCheat.correctIndex]}`}
+                  </p>
+                  <p style={{ margin: "0 0 0.4rem", fontSize: "0.92rem", lineHeight: 1.68 }}>{currentCheat.explanation}</p>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
+                    อ้างอิง: {currentCheat.reference}
+                  </p>
+                </div>
+              ) : null}
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={cheatIdx === 0}
+                  onClick={() => setCheatState({ key: cheatKey, idx: Math.max(0, cheatIdx - 1), selected: null })}
+                >
+                  ข้อก่อนหน้า
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => setCheatState({ key: cheatKey, idx: 0, selected: null })}
+                >
+                  <RotateCcw size={14} /> เริ่มข้อ 1 ใหม่
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={cheatIdx >= cheatList.length - 1}
+                  onClick={() => setCheatState({ key: cheatKey, idx: Math.min(cheatList.length - 1, cheatIdx + 1), selected: null })}
+                >
+                  ข้อถัดไป
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="card" style={{ textAlign: "center", padding: "1.6rem 1rem" }}>
+              <p style={{ margin: "0 0 0.7rem", color: "var(--ink-secondary)" }}>
+                ไม่พบข้อสอบสูตรจำตามตัวกรองที่เลือก (ลองปิดตัวกรองบทที่อ่านจบ หรือเปลี่ยนระดับความยาก)
+              </p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  onCheatCategoryChange("all");
+                  setCheatDiffFilter("all");
+                  setCheatCompletedOnly(false);
+                }}
+              >
+                รีเซ็ตตัวกรองทั้งหมด
               </button>
             </section>
           )}

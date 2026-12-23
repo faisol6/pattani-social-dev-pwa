@@ -32,6 +32,7 @@ import {
   type SearchHit,
 } from "@/lib/study-store";
 import type {
+  CheatSheetCategoryId,
   FlashcardRating,
   FontScale,
   MockExamRecord,
@@ -106,6 +107,7 @@ export function ExamStudyApp() {
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
   const [quizMode, setQuizMode] = useState<QuizSubMode>("drill");
   const [quizModuleId, setQuizModuleId] = useState<number>(1);
+  const [quizCheatCategory, setQuizCheatCategory] = useState<CheatSheetCategoryId | "all">("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -127,6 +129,13 @@ export function ExamStudyApp() {
   const openQuiz = (mode: QuizSubMode, moduleId?: number) => {
     setQuizMode(mode);
     if (moduleId) setQuizModuleId(moduleId);
+    setActiveTab("quiz");
+    safeScrollTop();
+  };
+
+  const openCheatSheetDrill = (category: CheatSheetCategoryId) => {
+    setQuizCheatCategory(category);
+    setQuizMode("cheatsheet");
     setActiveTab("quiz");
     safeScrollTop();
   };
@@ -360,6 +369,7 @@ export function ExamStudyApp() {
             onToggleBookmark={toggleModuleBookmark}
             onUpdateNote={updateModuleNote}
             onStartModuleQuiz={(id) => openQuiz("drill", id)}
+            onPracticeCheatSheet={openCheatSheetDrill}
             onSaveLiveFact={saveLiveFact}
             onResetLiveFacts={resetLiveFacts}
             onQuickJumpMock={() => openQuiz("mock")}
@@ -376,9 +386,11 @@ export function ExamStudyApp() {
           <QuizTab
             mode={quizMode}
             drillModuleId={quizModuleId}
+            cheatCategory={quizCheatCategory}
             progress={progress}
             onModeChange={setQuizMode}
             onDrillModuleChange={setQuizModuleId}
+            onCheatCategoryChange={setQuizCheatCategory}
             onRecordAnswer={recordAnswer}
             onSaveMockRecord={saveMockRecord}
             onOpenModule={openModule}
@@ -451,7 +463,7 @@ export function ExamStudyApp() {
                 type="search"
                 autoFocus
                 className="text-input"
-                placeholder="ค้นหาคำสำคัญ เช่น เศวต, 345, PDPA, ตราครุฑ, NRM, Transect Walk, Kirkpatrick..."
+                placeholder="ค้นหาคำสำคัญ เช่น เศวต, 337, PDPA, ตราครุฑ, NRM, Transect Walk, Kirkpatrick..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -462,7 +474,7 @@ export function ExamStudyApp() {
 
             {searchQuery.trim().length < 2 ? (
               <p style={{ margin: "0.35rem 0", fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท (รวมกฎสยองขวัญ), {metrics.totalQuestions} ข้อสอบ, {metrics.totalFlashcards} แฟลชการ์ด, อัตนัย 5 ข้อ และสัมภาษณ์ 15 ข้อ
+                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท (รวมกฎสยองขวัญ), {metrics.totalQuestions} ข้อสอบ, {metrics.totalFlashcards} แฟลชการ์ด, อัตนัย 8 ข้อ และสัมภาษณ์ 15 ข้อ
               </p>
             ) : searchHits.length === 0 ? (
               <p style={{ margin: "0.5rem 0", fontSize: "0.86rem", color: "var(--ink-muted)" }}>
