@@ -394,6 +394,10 @@ export function ExamStudyApp() {
             onRecordAnswer={recordAnswer}
             onSaveMockRecord={saveMockRecord}
             onOpenModule={openModule}
+            hideQuizChoices={progress.hideQuizChoices}
+            onToggleHideQuizChoices={() =>
+              commitProgress((prev) => ({ ...prev, hideQuizChoices: !prev.hideQuizChoices }))
+            }
           />
         ) : null}
 

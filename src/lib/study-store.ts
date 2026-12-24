@@ -32,6 +32,7 @@ export function createDefaultProgress(): StudyProgressState {
     fontScale: "md",
     readingMode: "textbook",
     moduleReadingModes: {},
+    hideQuizChoices: false,
   };
 }
 
@@ -205,6 +206,7 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
       readingMode:
         parsed.readingMode && VALID_READING_MODES.has(parsed.readingMode) ? parsed.readingMode : "textbook",
       moduleReadingModes,
+      hideQuizChoices: typeof parsed.hideQuizChoices === "boolean" ? parsed.hideQuizChoices : false,
     };
   } catch {
     return null;

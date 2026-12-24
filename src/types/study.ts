@@ -73,7 +73,7 @@ export interface StudyModule {
   visualNote?: VisualNotePage;
 }
 
-export type CheatSheetCategoryId = "years" | "numbers" | "sections" | "agencies";
+export type CheatSheetCategoryId = "years" | "numbers" | "sections" | "agencies" | "acronyms";
 
 export interface QuizQuestion {
   id: string;
@@ -174,4 +174,5 @@ export interface StudyProgressState {
   fontScale: FontScale;
   readingMode: ReadingMode;
   moduleReadingModes: Record<number, ReadingMode>;
+  hideQuizChoices: boolean;
 }

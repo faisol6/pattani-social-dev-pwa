@@ -79,12 +79,12 @@ export function MemoryCheatSheet({ open, onToggleOpen, onOpenModule, onPracticeC
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
               <strong style={{ fontSize: "0.98rem", color: "var(--ink)" }}>
-                คัมภีร์สูตรจำ มาตรา · ตัวเลข · พ.ศ. (รวม 12 บท)
+                คัมภีร์สูตรจำ มาตรา · ตัวเลข · พ.ศ. · ชื่อย่อ (รวม 12 บท)
               </strong>
               <span className="badge badge-gold">{totalItems} สูตรลัด</span>
             </div>
             <p style={{ margin: "0.14rem 0 0", fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
-              จัดกลุ่มปี พ.ศ. + บันไดตัวเลขวัน/ปี + มาตราหัวใจ + แยกหน่วยงาน พร้อมโหมดปิดคำทายเอง (Active Recall)
+              จัดกลุ่มปี พ.ศ. + บันไดตัวเลขวัน/ปี + มาตราหัวใจ + แยกหน่วยงาน + ชื่อย่อ ↔ ชื่อเต็ม พร้อมโหมดปิดคำทายเอง (Active Recall)
             </p>
           </div>
         </button>
