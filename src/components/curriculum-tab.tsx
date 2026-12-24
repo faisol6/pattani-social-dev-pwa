@@ -25,6 +25,7 @@ import { VisualNoteView } from "@/components/visual-note-view";
 import { EXAM_ANNOUNCEMENT } from "@/data/exam-meta";
 import { STUDY_MODULES } from "@/data/modules";
 import {
+  formatQuizResumeLabel,
   getEffectiveReadingMode,
   stripHighlightMarkers,
   type ReadinessMetrics,
@@ -40,6 +41,7 @@ interface CurriculumTabProps {
   onToggleBookmark: (moduleId: number) => void;
   onUpdateNote: (moduleId: number, note: string) => void;
   onStartModuleQuiz: (moduleId: number) => void;
+  onResumeQuiz: () => void;
   onPracticeCheatSheet: (category: CheatSheetCategoryId) => void;
   onSaveLiveFact: (id: string, value: string) => void;
   onResetLiveFacts: () => void;
@@ -57,6 +59,7 @@ export function CurriculumTab({
   onToggleBookmark,
   onUpdateNote,
   onStartModuleQuiz,
+  onResumeQuiz,
   onPracticeCheatSheet,
   onSaveLiveFact,
   onResetLiveFacts,
@@ -552,6 +555,27 @@ export function CurriculumTab({
             <Play size={15} />
             {progress.lastReadModuleId ? `อ่านต่อ บทที่ ${resumeId}` : "เริ่มอ่าน Tier S บทที่ 1"}
           </button>
+          {progress.quizSession.updatedAt ? (
+            <button
+              type="button"
+              onClick={onResumeQuiz}
+              style={{
+                border: "1px solid rgba(250,246,238,0.65)",
+                borderRadius: "12px",
+                background: "rgba(250,246,238,0.18)",
+                color: "#ffffff",
+                padding: "0.6rem 0.95rem",
+                fontWeight: 700,
+                fontSize: "0.88rem",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+              }}
+            >
+              <Play size={15} />
+              ทำข้อสอบต่อ ({formatQuizResumeLabel(progress.quizSession)})
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onQuickJumpMock}

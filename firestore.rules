@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection studyProgress (ID: {userId} == Firebase Auth UID) ->
+//     ownerId: string (required, immutable, == userId, size 1..128)
+//     schemaVersion: int (required, == 2)
+//     progressJson: string (required, size 2..250000)
+//     lastDeviceId: string (required, size 1..64)
+//     lastQuizMode: string (required, in ['drill', 'cheatsheet', 'mock', 'mistakes'])
+//     lastQuizModuleId: int (required, 1..12)
+//     lastQuizQuestionIndex: int (required, 0..600)
+//     answeredCount: int (required, 0..600)
+//     createdAt: timestamp (required, immutable)
+//     updatedAt: timestamp (required)
+//
+// Access Matrix:
+//   Collection studyProgress ->
+//     get: owner only (request.auth != null && request.auth.uid == userId)
+//     list: denied (private per-user docs, no cross-user enumeration)
+//     create: owner only (ownerId == userId == request.auth.uid + isValidStudyProgress)
+//     update: owner only (isValidStudyProgress + ownerId and createdAt immutable)
+//     delete: owner only (request.auth != null && request.auth.uid == userId)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidStudyProgress(data) {
+      return hasRequiredFields(data, [
+          'ownerId',
+          'schemaVersion',
+          'progressJson',
+          'lastDeviceId',
+          'lastQuizMode',
+          'lastQuizModuleId',
+          'lastQuizQuestionIndex',
+          'answeredCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId',
+          'schemaVersion',
+          'progressJson',
+          'lastDeviceId',
+          'lastQuizMode',
+          'lastQuizModuleId',
+          'lastQuizQuestionIndex',
+          'answeredCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.schemaVersion is int
+        && data.schemaVersion == 2
+        && data.progressJson is string
+        && data.progressJson.size() >= 2
+        && data.progressJson.size() <= 250000
+        && data.lastDeviceId is string
+        && data.lastDeviceId.size() >= 1
+        && data.lastDeviceId.size() <= 64
+        && data.lastQuizMode is string
+        && data.lastQuizMode in ['drill', 'cheatsheet', 'mock', 'mistakes']
+        && data.lastQuizModuleId is int
+        && data.lastQuizModuleId >= 1
+        && data.lastQuizModuleId <= 12
+        && data.lastQuizQuestionIndex is int
+        && data.lastQuizQuestionIndex >= 0
+        && data.lastQuizQuestionIndex <= 600
+        && data.answeredCount is int
+        && data.answeredCount >= 0
+        && data.answeredCount <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /studyProgress/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidStudyProgress(request.resource.data);
+      allow update: if isOwner(userId)
+        && resource.data.ownerId == userId
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidStudyProgress(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+  }
+}

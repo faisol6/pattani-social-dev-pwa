@@ -143,6 +143,29 @@ export interface LiveFactItem {
 export type ReadingTheme = "paper" | "sepia" | "night";
 export type FontScale = "sm" | "md" | "lg" | "xl";
 export type ReadingMode = "textbook" | "visual" | "horror";
+export type QuizSubMode = "drill" | "cheatsheet" | "mock" | "mistakes";
+export type QuizDifficultyFilter = "all" | "hard" | "วิเคราะห์" | "กลาง" | "พื้นฐาน";
+
+export interface QuizSessionState {
+  mode: QuizSubMode;
+  drillModuleId: number;
+  drillFilter: QuizDifficultyFilter;
+  drillUnmasteredOnly: boolean;
+  drillShuffle: boolean;
+  drillSeed: number;
+  drillIndexByModule: Record<number, number>;
+  drillQuestionId: string | null;
+  cheatCategory: CheatSheetCategoryId | "all";
+  cheatDiffFilter: QuizDifficultyFilter;
+  cheatTieredOrder: boolean;
+  cheatCompletedOnly: boolean;
+  cheatUnmasteredOnly: boolean;
+  cheatSeed: number;
+  cheatIndex: number;
+  cheatQuestionId: string | null;
+  mistakeIndex: number;
+  updatedAt: string;
+}
 
 export interface MockExamRecord {
   id: string;
@@ -157,6 +180,7 @@ export interface MockExamRecord {
 
 export interface StudyProgressState {
   version: 2;
+  updatedAt: string;
   completedModuleIds: number[];
   bookmarkedModuleIds: number[];
   moduleNotes: Record<number, string>;
@@ -170,6 +194,7 @@ export interface StudyProgressState {
   checkedDocItems: string[];
   mockHistory: MockExamRecord[];
   lastReadModuleId: number | null;
+  quizSession: QuizSessionState;
   theme: ReadingTheme;
   fontScale: FontScale;
   readingMode: ReadingMode;

@@ -22,7 +22,10 @@ import {
 import {
   computeReadinessMetrics,
   createDefaultProgress,
+  formatQuizResumeLabel,
   getEffectiveReadingMode,
+  hasMeaningfulProgress,
+  mergeProgressStates,
   parseProgressJson,
   searchAllContent,
   setGlobalReadingMode,
@@ -463,5 +466,59 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     assert.ok(restored);
     assert.equal(getEffectiveReadingMode(restored, 2), "visual");
     assert.equal(getEffectiveReadingMode(restored, 1), "textbook");
+  });
+
+  it("persists quizSession cursor across reloads and merges cross-device progress safely", () => {
+    const phone = createDefaultProgress();
+    phone.updatedAt = "2026-12-24T10:00:00.000Z";
+    phone.completedModuleIds = [1];
+    phone.answeredQuestions = {
+      "q-4-1": { selectedIndex: 0, isCorrect: true, updatedAt: "2026-12-24T09:50:00.000Z" },
+      "q-4-2": { selectedIndex: 1, isCorrect: false, updatedAt: "2026-12-24T09:55:00.000Z" },
+    };
+    phone.mistakeQuestionIds = ["q-4-2"];
+    phone.quizSession = {
+      ...phone.quizSession,
+      mode: "drill",
+      drillModuleId: 4,
+      drillIndexByModule: { 4: 22 },
+      drillQuestionId: "q-4-23",
+      updatedAt: "2026-12-24T10:00:00.000Z",
+    };
+
+    const parsedPhone = parseProgressJson(JSON.stringify(phone));
+    assert.ok(parsedPhone);
+    assert.equal(parsedPhone.quizSession.drillModuleId, 4);
+    assert.equal(parsedPhone.quizSession.drillIndexByModule[4], 22);
+    assert.equal(parsedPhone.quizSession.drillQuestionId, "q-4-23");
+    assert.equal(formatQuizResumeLabel(parsedPhone.quizSession), "บทที่ 4 · ข้อที่ 23");
+    assert.equal(hasMeaningfulProgress(parsedPhone), true);
+    assert.equal(hasMeaningfulProgress(createDefaultProgress()), false);
+
+    const laptop = createDefaultProgress();
+    laptop.updatedAt = "2026-12-24T10:15:00.000Z";
+    laptop.completedModuleIds = [2];
+    laptop.answeredQuestions = {
+      "q-4-2": { selectedIndex: 2, isCorrect: true, updatedAt: "2026-12-24T10:10:00.000Z" },
+      "q-4-24": { selectedIndex: 0, isCorrect: true, updatedAt: "2026-12-24T10:14:00.000Z" },
+    };
+    laptop.quizSession = {
+      ...laptop.quizSession,
+      mode: "drill",
+      drillModuleId: 4,
+      drillIndexByModule: { 2: 5, 4: 24 },
+      drillQuestionId: "q-4-25",
+      updatedAt: "2026-12-24T10:15:00.000Z",
+    };
+
+    const merged = mergeProgressStates(parsedPhone, laptop);
+    assert.deepEqual(merged.completedModuleIds.sort((a, b) => a - b), [1, 2]);
+    assert.equal(merged.answeredQuestions["q-4-1"]?.isCorrect, true);
+    assert.equal(merged.answeredQuestions["q-4-2"]?.isCorrect, true);
+    assert.equal(merged.answeredQuestions["q-4-24"]?.isCorrect, true);
+    assert.ok(!merged.mistakeQuestionIds.includes("q-4-2"));
+    assert.equal(merged.quizSession.drillIndexByModule[4], 24);
+    assert.equal(merged.quizSession.drillIndexByModule[2], 5);
+    assert.equal(merged.quizSession.drillQuestionId, "q-4-25");
   });
 });

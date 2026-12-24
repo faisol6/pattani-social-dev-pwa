@@ -6,6 +6,8 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Cloud,
+  CloudOff,
   Eye,
   EyeOff,
   Filter,
@@ -28,11 +30,20 @@ import {
   getQuestionsByModule,
   shuffleQuestionChoices,
 } from "@/data/questions";
-import type { CheatSheetCategoryId, MockExamRecord, QuizQuestion, StudyProgressState } from "@/types/study";
+import { formatQuizResumeLabel } from "@/lib/study-store";
+import type {
+  CheatSheetCategoryId,
+  MockExamRecord,
+  QuizDifficultyFilter,
+  QuizQuestion,
+  QuizSessionState,
+  QuizSubMode,
+  StudyProgressState,
+} from "@/types/study";
 
-export type QuizSubMode = "drill" | "cheatsheet" | "mock" | "mistakes";
+export type { QuizSubMode };
 
-type DifficultyFilter = "all" | "hard" | "วิเคราะห์" | "กลาง" | "พื้นฐาน";
+type DifficultyFilter = QuizDifficultyFilter;
 
 const CHEAT_CATEGORY_META: { id: CheatSheetCategoryId | "all"; label: string; badge: string }[] = [
   { id: "all", label: "ทั้งหมด", badge: "รวม 5 หมวด" },
@@ -49,10 +60,14 @@ interface QuizTabProps {
   cheatCategory: CheatSheetCategoryId | "all";
   progress: StudyProgressState;
   hideQuizChoices: boolean;
+  cloudSyncUserEmail?: string | null;
+  cloudSyncStatus?: "idle" | "syncing" | "synced" | "error";
+  onOpenCloudSync: () => void;
   onToggleHideQuizChoices: () => void;
   onModeChange: (mode: QuizSubMode) => void;
   onDrillModuleChange: (moduleId: number) => void;
   onCheatCategoryChange: (category: CheatSheetCategoryId | "all") => void;
+  onUpdateQuizSession: (updater: (prev: QuizSessionState) => QuizSessionState) => void;
   onRecordAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
   onSaveMockRecord: (record: MockExamRecord) => void;
   onOpenModule: (moduleId: number) => void;
@@ -93,49 +108,50 @@ export function QuizTab({
   cheatCategory,
   progress,
   hideQuizChoices,
+  cloudSyncUserEmail,
+  cloudSyncStatus = "idle",
+  onOpenCloudSync,
   onToggleHideQuizChoices,
   onModeChange,
   onDrillModuleChange,
   onCheatCategoryChange,
+  onUpdateQuizSession,
   onRecordAnswer,
   onSaveMockRecord,
   onOpenModule,
 }: QuizTabProps) {
+  const session = progress.quizSession;
+
   // Recall Gate: tracks the single question key whose choices are temporarily revealed while hideQuizChoices is ON
   const [revealedQuestionKey, setRevealedQuestionKey] = useState<string | null>(null);
 
-  // Topic drill state
-  const [drillFilter, setDrillFilter] = useState<DifficultyFilter>("all");
-  const [drillShuffle, setDrillShuffle] = useState<boolean>(false);
-  const [drillSeed, setDrillSeed] = useState<number>(2569);
-  const [drillUnmasteredOnly, setDrillUnmasteredOnly] = useState<boolean>(false);
+  // Ephemeral selection & unmastered snapshots (actual cursor/filters live in persisted progress.quizSession)
   const [drillSnapshot, setDrillSnapshot] = useState<{ scopeKey: string; ids: string[] } | null>(null);
-  const [drillState, setDrillState] = useState<{
+  const [drillSelection, setDrillSelection] = useState<{
     key: string;
-    idx: number;
-    selected: number | null;
-  }>({
-    key: `${drillModuleId}-all-false-false-2569`,
-    idx: 0,
-    selected: null,
-  });
+    questionId: string;
+    selected: number;
+  } | null>(null);
 
-  // Cheat-Sheet Drill state
-  const [cheatDiffFilter, setCheatDiffFilter] = useState<DifficultyFilter>("all");
-  const [cheatTieredOrder, setCheatTieredOrder] = useState<boolean>(true);
-  const [cheatCompletedOnly, setCheatCompletedOnly] = useState<boolean>(false);
-  const [cheatUnmasteredOnly, setCheatUnmasteredOnly] = useState<boolean>(false);
   const [cheatSnapshot, setCheatSnapshot] = useState<{ scopeKey: string; ids: string[] } | null>(null);
-  const [cheatSeed, setCheatSeed] = useState<number>(2570);
-  const [cheatState, setCheatState] = useState<{
+  const [cheatSelection, setCheatSelection] = useState<{
     key: string;
-    idx: number;
-    selected: number | null;
-  }>({
-    key: `${cheatCategory}-all-true-false-false-2570`,
-    idx: 0,
-    selected: null,
-  });
+    questionId: string;
+    selected: number;
+  } | null>(null);
+
+  // Persisted drill filters/order from progress.quizSession
+  const drillFilter = session.drillFilter;
+  const drillShuffle = session.drillShuffle;
+  const drillSeed = session.drillSeed;
+  const drillUnmasteredOnly = session.drillUnmasteredOnly;
+
+  // Persisted cheat-sheet filters/order from progress.quizSession
+  const cheatDiffFilter = session.cheatDiffFilter;
+  const cheatTieredOrder = session.cheatTieredOrder;
+  const cheatCompletedOnly = session.cheatCompletedOnly;
+  const cheatUnmasteredOnly = session.cheatUnmasteredOnly;
+  const cheatSeed = session.cheatSeed;
 
   // Custom Mock Exam builder state
   const [customSelectedModules, setCustomSelectedModules] = useState<number[]>(() =>
@@ -157,8 +173,7 @@ export function QuizTab({
   const [mockReviewOnlyWrong, setMockReviewOnlyWrong] = useState<boolean>(false);
   const [lastMockResult, setLastMockResult] = useState<MockExamRecord | null>(null);
 
-  // Mistake revenge state (snapshot answered question so clearing it doesn't shift the next item into view with stale selection)
-  const [mistakeIdx, setMistakeIdx] = useState<number>(0);
+  // Mistake revenge review snapshot (cursor index lives in session.mistakeIndex)
   const [mistakeReview, setMistakeReview] = useState<{
     question: QuizQuestion;
     selectedIndex: number;
@@ -172,8 +187,6 @@ export function QuizTab({
 
   const drillScopeKey = `${drillModuleId}-${drillFilter}`;
   const drillKey = `${drillModuleId}-${drillFilter}-${drillShuffle}-${drillUnmasteredOnly}-${drillSeed}`;
-  const drillIdx = drillState.key === drillKey ? drillState.idx : 0;
-  const drillSelected = drillState.key === drillKey ? drillState.selected : null;
 
   const rawModuleQuestions = useMemo(() => getQuestionsByModule(drillModuleId), [drillModuleId]);
 
@@ -213,8 +226,21 @@ export function QuizTab({
     return ordered.map((q) => shuffleQuestionChoices(q, rand));
   }, [drillBaseList, drillUnmasteredOnly, drillSnapshot, drillScopeKey, drillUnmasteredLiveIds, drillShuffle, drillSeed, drillModuleId]);
 
+  const savedDrillModuleIdx = session.drillIndexByModule[drillModuleId] ?? 0;
+  const drillIdx = useMemo(() => {
+    if (session.drillModuleId === drillModuleId && session.drillQuestionId) {
+      const found = drillList.findIndex((q) => q.id === session.drillQuestionId);
+      if (found >= 0) return found;
+    }
+    return savedDrillModuleIdx;
+  }, [session.drillModuleId, session.drillQuestionId, drillModuleId, drillList, savedDrillModuleIdx]);
+
   const safeDrillIdx = drillList.length > 0 ? Math.min(drillIdx, drillList.length - 1) : 0;
   const currentDrill = drillList[safeDrillIdx];
+  const drillSelected =
+    currentDrill && drillSelection?.key === drillKey && drillSelection.questionId === currentDrill.id
+      ? drillSelection.selected
+      : null;
 
   const customAvailableCount = useMemo(() => {
     if (customSelectedModules.length === 0) return 0;
@@ -233,7 +259,8 @@ export function QuizTab({
     () => QUIZ_QUESTIONS.filter((q) => progress.mistakeQuestionIds.includes(q.id)),
     [progress.mistakeQuestionIds],
   );
-  const safeMistakeIdx = mistakeQuestions.length > 0 ? Math.min(mistakeIdx, mistakeQuestions.length - 1) : 0;
+  const safeMistakeIdx =
+    mistakeQuestions.length > 0 ? Math.min(session.mistakeIndex, mistakeQuestions.length - 1) : 0;
   const currentMistake = mistakeQuestions[safeMistakeIdx];
   const activeMistake = mistakeReview?.question ?? currentMistake;
 
@@ -372,8 +399,6 @@ export function QuizTab({
 
   const cheatScopeKey = `${cheatCategory}-${cheatDiffFilter}-${cheatCompletedOnly}`;
   const cheatKey = `${cheatCategory}-${cheatDiffFilter}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatUnmasteredOnly}-${cheatSeed}`;
-  const cheatIdx = cheatState.key === cheatKey ? cheatState.idx : 0;
-  const cheatSelected = cheatState.key === cheatKey ? cheatState.selected : null;
 
   const cheatBaseList = useMemo(
     () =>
@@ -407,8 +432,20 @@ export function QuizTab({
     return cheatBaseList.filter((q) => idSet.has(q.id));
   }, [cheatBaseList, cheatUnmasteredOnly, cheatSnapshot, cheatScopeKey, cheatUnmasteredLiveIds]);
 
+  const cheatIdx = useMemo(() => {
+    if (session.cheatCategory === cheatCategory && session.cheatQuestionId) {
+      const found = cheatList.findIndex((q) => q.id === session.cheatQuestionId);
+      if (found >= 0) return found;
+    }
+    return session.cheatIndex;
+  }, [session.cheatCategory, session.cheatQuestionId, session.cheatIndex, cheatCategory, cheatList]);
+
   const safeCheatIdx = cheatList.length > 0 ? Math.min(cheatIdx, cheatList.length - 1) : 0;
   const currentCheat = cheatList[safeCheatIdx];
+  const cheatSelected =
+    currentCheat && cheatSelection?.key === cheatKey && cheatSelection.questionId === currentCheat.id
+      ? cheatSelection.selected
+      : null;
 
   // Active Recall key for the currently visible question across drill / cheatsheet / mistakes
   const drillRevealKey = currentDrill ? `drill-${drillKey}-${currentDrill.id}` : null;
@@ -453,8 +490,8 @@ export function QuizTab({
 
   return (
     <div className="stack-md">
-      {/* Sub-mode switcher + global Active Recall toggle */}
-      <div className="card" style={{ padding: "0.95rem 1rem" }}>
+      {/* Sub-mode switcher + global Active Recall toggle + Cross-Device Cloud Sync strip */}
+      <div className="card stack-sm" style={{ padding: "0.95rem 1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
           <div className="chip-row">
             <button
@@ -517,6 +554,50 @@ export function QuizTab({
             {hideQuizChoices ? "ซ่อนช้อยส์ก่อนคิด: เปิดอยู่" : "ซ่อนช้อยส์ก่อนคิด (ปิด)"}
           </button>
         </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+            paddingTop: "0.55rem",
+            borderTop: "1px dashed var(--border)",
+            fontSize: "0.78rem",
+            color: "var(--ink-secondary)",
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+            {cloudSyncUserEmail ? (
+              <>
+                <Cloud size={14} style={{ color: "var(--success)", flexShrink: 0 }} />
+                <span>
+                  ซิงก์ข้ามเครื่องอัตโนมัติ (<strong>{cloudSyncUserEmail}</strong>) · ล่าสุด: {formatQuizResumeLabel(session)}
+                </span>
+              </>
+            ) : (
+              <>
+                <CloudOff size={14} style={{ color: "var(--ink-muted)", flexShrink: 0 }} />
+                <span>บันทึกตำแหน่งล่าสุดในเครื่องนี้ ({formatQuizResumeLabel(session)}) · ล็อกอิน Google เพื่อซิงก์ข้ามมือถือ↔คอมอัตโนมัติ</span>
+              </>
+            )}
+          </span>
+          <button
+            type="button"
+            className={cloudSyncUserEmail ? "btn-ghost" : "btn-secondary"}
+            style={{ padding: "0.28rem 0.65rem", fontSize: "0.76rem" }}
+            onClick={onOpenCloudSync}
+          >
+            {cloudSyncUserEmail
+              ? cloudSyncStatus === "syncing"
+                ? "กำลังซิงก์..."
+                : cloudSyncStatus === "error"
+                  ? "ซิงก์ติดขัด (ดูรายละเอียด)"
+                  : "✓ ซิงก์คลาวด์แล้ว"
+              : "เชื่อมต่อซิงก์ Google"}
+          </button>
+        </div>
       </div>
 
       {/* MODE 1: TOPIC DRILL */}
@@ -543,11 +624,7 @@ export function QuizTab({
                 onDrillModuleChange(nextId);
                 setRevealedQuestionKey(null);
                 setDrillSnapshot(null);
-                setDrillState({
-                  key: `${nextId}-${drillFilter}-${drillShuffle}-${drillUnmasteredOnly}-${drillSeed}`,
-                  idx: 0,
-                  selected: null,
-                });
+                setDrillSelection(null);
               }}
             >
               {STUDY_MODULES.map((m) => (
@@ -585,14 +662,18 @@ export function QuizTab({
                     type="button"
                     className={`chip ${drillFilter === item.id ? "active" : ""}`}
                     onClick={() => {
-                      setDrillFilter(item.id);
                       setRevealedQuestionKey(null);
                       setDrillSnapshot(null);
-                      setDrillState({
-                        key: `${drillModuleId}-${item.id}-${drillShuffle}-${drillUnmasteredOnly}-${drillSeed}`,
-                        idx: 0,
-                        selected: null,
-                      });
+                      setDrillSelection(null);
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "drill",
+                        drillModuleId,
+                        drillFilter: item.id,
+                        drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                        drillQuestionId: null,
+                        updatedAt: new Date().toISOString(),
+                      }));
                     }}
                   >
                     {item.label}
@@ -607,14 +688,18 @@ export function QuizTab({
                   style={{ padding: "0.38rem 0.72rem", fontSize: "0.8rem" }}
                   onClick={() => {
                     const nextOnly = !drillUnmasteredOnly;
-                    setDrillUnmasteredOnly(nextOnly);
                     setRevealedQuestionKey(null);
+                    setDrillSelection(null);
                     setDrillSnapshot(nextOnly ? { scopeKey: drillScopeKey, ids: drillUnmasteredLiveIds } : null);
-                    setDrillState({
-                      key: `${drillModuleId}-${drillFilter}-${drillShuffle}-${nextOnly}-${drillSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "drill",
+                      drillModuleId,
+                      drillUnmasteredOnly: nextOnly,
+                      drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                      drillQuestionId: null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   <Target size={14} />
@@ -628,8 +713,16 @@ export function QuizTab({
                     style={{ padding: "0.38rem 0.6rem", fontSize: "0.78rem" }}
                     onClick={() => {
                       setRevealedQuestionKey(null);
+                      setDrillSelection(null);
                       setDrillSnapshot({ scopeKey: drillScopeKey, ids: drillUnmasteredLiveIds });
-                      setDrillState({ key: drillKey, idx: 0, selected: null });
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "drill",
+                        drillModuleId,
+                        drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                        drillQuestionId: null,
+                        updatedAt: new Date().toISOString(),
+                      }));
                     }}
                   >
                     <RotateCcw size={13} /> อัปเดตรายการที่เหลือ
@@ -643,14 +736,18 @@ export function QuizTab({
                   onClick={() => {
                     const nextShuffle = !drillShuffle;
                     const nextSeed = nextShuffle ? drillSeed + 17 : drillSeed;
-                    setDrillShuffle(nextShuffle);
-                    setDrillSeed(nextSeed);
                     setRevealedQuestionKey(null);
-                    setDrillState({
-                      key: `${drillModuleId}-${drillFilter}-${nextShuffle}-${drillUnmasteredOnly}-${nextSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    setDrillSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "drill",
+                      drillModuleId,
+                      drillShuffle: nextShuffle,
+                      drillSeed: nextSeed,
+                      drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                      drillQuestionId: null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   <Shuffle size={14} />
@@ -728,8 +825,16 @@ export function QuizTab({
                         disabled={answered}
                         className={cls}
                         onClick={() => {
-                          setDrillState({ key: drillKey, idx: safeDrillIdx, selected: cIdx });
+                          setDrillSelection({ key: drillKey, questionId: currentDrill.id, selected: cIdx });
                           onRecordAnswer(currentDrill.id, cIdx, cIdx === currentDrill.correctIndex);
+                          onUpdateQuizSession((prev) => ({
+                            ...prev,
+                            mode: "drill",
+                            drillModuleId,
+                            drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: safeDrillIdx },
+                            drillQuestionId: currentDrill.id,
+                            updatedAt: new Date().toISOString(),
+                          }));
                         }}
                       >
                         <span className="choice-letter">{CHOICE_LABELS[cIdx]}</span>
@@ -756,25 +861,63 @@ export function QuizTab({
                 </div>
               ) : null}
 
-              <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                 <button
                   type="button"
                   className="btn-secondary"
                   disabled={safeDrillIdx === 0}
                   onClick={() => {
+                    const prevIdx = Math.max(0, safeDrillIdx - 1);
                     setRevealedQuestionKey(null);
-                    setDrillState({ key: drillKey, idx: Math.max(0, safeDrillIdx - 1), selected: null });
+                    setDrillSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "drill",
+                      drillModuleId,
+                      drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: prevIdx },
+                      drillQuestionId: drillList[prevIdx]?.id ?? null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   ข้อก่อนหน้า
                 </button>
+                {safeDrillIdx > 0 ? (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => {
+                      setRevealedQuestionKey(null);
+                      setDrillSelection(null);
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "drill",
+                        drillModuleId,
+                        drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                        drillQuestionId: drillList[0]?.id ?? null,
+                        updatedAt: new Date().toISOString(),
+                      }));
+                    }}
+                  >
+                    <RotateCcw size={14} /> เริ่มข้อ 1 ใหม่
+                  </button>
+                ) : null}
                 {safeDrillIdx < drillList.length - 1 ? (
                   <button
                     type="button"
                     className="btn-primary"
                     onClick={() => {
+                      const nextIdx = safeDrillIdx + 1;
                       setRevealedQuestionKey(null);
-                      setDrillState({ key: drillKey, idx: safeDrillIdx + 1, selected: null });
+                      setDrillSelection(null);
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "drill",
+                        drillModuleId,
+                        drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: nextIdx },
+                        drillQuestionId: drillList[nextIdx]?.id ?? null,
+                        updatedAt: new Date().toISOString(),
+                      }));
                     }}
                   >
                     ข้อถัดไป
@@ -788,11 +931,7 @@ export function QuizTab({
                       onDrillModuleChange(nextMod);
                       setRevealedQuestionKey(null);
                       setDrillSnapshot(null);
-                      setDrillState({
-                        key: `${nextMod}-${drillFilter}-${drillShuffle}-${drillUnmasteredOnly}-${drillSeed}`,
-                        idx: 0,
-                        selected: null,
-                      });
+                      setDrillSelection(null);
                     }}
                   >
                     ฝึกต่อบทที่ {drillModuleId < 12 ? drillModuleId + 1 : 1}
@@ -811,10 +950,19 @@ export function QuizTab({
                 type="button"
                 className="btn-secondary"
                 onClick={() => {
-                  setDrillFilter("all");
-                  setDrillUnmasteredOnly(false);
                   setDrillSnapshot(null);
+                  setDrillSelection(null);
                   setRevealedQuestionKey(null);
+                  onUpdateQuizSession((prev) => ({
+                    ...prev,
+                    mode: "drill",
+                    drillModuleId,
+                    drillFilter: "all",
+                    drillUnmasteredOnly: false,
+                    drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: 0 },
+                    drillQuestionId: null,
+                    updatedAt: new Date().toISOString(),
+                  }));
                 }}
               >
                 แสดงทุกระดับ / ทั้งหมด
@@ -852,11 +1000,7 @@ export function QuizTab({
                     onCheatCategoryChange(cat.id);
                     setRevealedQuestionKey(null);
                     setCheatSnapshot(null);
-                    setCheatState({
-                      key: `${cat.id}-${cheatDiffFilter}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatUnmasteredOnly}-${cheatSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    setCheatSelection(null);
                   }}
                 >
                   {cat.label} ({cheatCategoryCounts[cat.id]})
@@ -883,14 +1027,18 @@ export function QuizTab({
                     type="button"
                     className={`chip ${cheatDiffFilter === item.id ? "active" : ""}`}
                     onClick={() => {
-                      setCheatDiffFilter(item.id);
                       setRevealedQuestionKey(null);
                       setCheatSnapshot(null);
-                      setCheatState({
-                        key: `${cheatCategory}-${item.id}-${cheatTieredOrder}-${cheatCompletedOnly}-${cheatUnmasteredOnly}-${cheatSeed}`,
-                        idx: 0,
-                        selected: null,
-                      });
+                      setCheatSelection(null);
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "cheatsheet",
+                        cheatCategory,
+                        cheatDiffFilter: item.id,
+                        cheatIndex: 0,
+                        cheatQuestionId: null,
+                        updatedAt: new Date().toISOString(),
+                      }));
                     }}
                   >
                     {item.label}
@@ -905,14 +1053,18 @@ export function QuizTab({
                   style={{ padding: "0.38rem 0.72rem", fontSize: "0.78rem" }}
                   onClick={() => {
                     const nextOnly = !cheatUnmasteredOnly;
-                    setCheatUnmasteredOnly(nextOnly);
                     setRevealedQuestionKey(null);
+                    setCheatSelection(null);
                     setCheatSnapshot(nextOnly ? { scopeKey: cheatScopeKey, ids: cheatUnmasteredLiveIds } : null);
-                    setCheatState({
-                      key: `${cheatCategory}-${cheatDiffFilter}-${cheatTieredOrder}-${cheatCompletedOnly}-${nextOnly}-${cheatSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatUnmasteredOnly: nextOnly,
+                      cheatIndex: 0,
+                      cheatQuestionId: null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   <Target size={13} />
@@ -926,8 +1078,16 @@ export function QuizTab({
                     style={{ padding: "0.38rem 0.6rem", fontSize: "0.78rem" }}
                     onClick={() => {
                       setRevealedQuestionKey(null);
+                      setCheatSelection(null);
                       setCheatSnapshot({ scopeKey: cheatScopeKey, ids: cheatUnmasteredLiveIds });
-                      setCheatState({ key: cheatKey, idx: 0, selected: null });
+                      onUpdateQuizSession((prev) => ({
+                        ...prev,
+                        mode: "cheatsheet",
+                        cheatCategory,
+                        cheatIndex: 0,
+                        cheatQuestionId: null,
+                        updatedAt: new Date().toISOString(),
+                      }));
                     }}
                   >
                     <RotateCcw size={13} /> อัปเดตรายการที่เหลือ
@@ -942,14 +1102,18 @@ export function QuizTab({
                   title={completedCount === 0 ? "ติ๊กอ่านจบบทอย่างน้อย 1 บทก่อนใช้งานตัวกรองนี้" : "กรองเฉพาะบทที่อ่านจบแล้ว"}
                   onClick={() => {
                     const nextOnly = !cheatCompletedOnly;
-                    setCheatCompletedOnly(nextOnly);
                     setRevealedQuestionKey(null);
                     setCheatSnapshot(null);
-                    setCheatState({
-                      key: `${cheatCategory}-${cheatDiffFilter}-${cheatTieredOrder}-${nextOnly}-${cheatUnmasteredOnly}-${cheatSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    setCheatSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatCompletedOnly: nextOnly,
+                      cheatIndex: 0,
+                      cheatQuestionId: null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   <Check size={13} />
@@ -963,14 +1127,18 @@ export function QuizTab({
                   onClick={() => {
                     const nextTiered = !cheatTieredOrder;
                     const nextSeed = !nextTiered ? cheatSeed + 23 : cheatSeed;
-                    setCheatTieredOrder(nextTiered);
-                    setCheatSeed(nextSeed);
                     setRevealedQuestionKey(null);
-                    setCheatState({
-                      key: `${cheatCategory}-${cheatDiffFilter}-${nextTiered}-${cheatCompletedOnly}-${cheatUnmasteredOnly}-${nextSeed}`,
-                      idx: 0,
-                      selected: null,
-                    });
+                    setCheatSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatTieredOrder: nextTiered,
+                      cheatSeed: nextSeed,
+                      cheatIndex: 0,
+                      cheatQuestionId: null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   {cheatTieredOrder ? <TrendingUp size={14} /> : <Shuffle size={14} />}
@@ -1047,8 +1215,16 @@ export function QuizTab({
                         disabled={answered}
                         className={cls}
                         onClick={() => {
-                          setCheatState({ key: cheatKey, idx: safeCheatIdx, selected: cIdx });
+                          setCheatSelection({ key: cheatKey, questionId: currentCheat.id, selected: cIdx });
                           onRecordAnswer(currentCheat.id, cIdx, cIdx === currentCheat.correctIndex);
+                          onUpdateQuizSession((prev) => ({
+                            ...prev,
+                            mode: "cheatsheet",
+                            cheatCategory,
+                            cheatIndex: safeCheatIdx,
+                            cheatQuestionId: currentCheat.id,
+                            updatedAt: new Date().toISOString(),
+                          }));
                         }}
                       >
                         <span className="choice-letter">{CHOICE_LABELS[cIdx]}</span>
@@ -1081,8 +1257,17 @@ export function QuizTab({
                   className="btn-secondary"
                   disabled={safeCheatIdx === 0}
                   onClick={() => {
+                    const prevIdx = Math.max(0, safeCheatIdx - 1);
                     setRevealedQuestionKey(null);
-                    setCheatState({ key: cheatKey, idx: Math.max(0, safeCheatIdx - 1), selected: null });
+                    setCheatSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatIndex: prevIdx,
+                      cheatQuestionId: cheatList[prevIdx]?.id ?? null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   ข้อก่อนหน้า
@@ -1092,7 +1277,15 @@ export function QuizTab({
                   className="btn-ghost"
                   onClick={() => {
                     setRevealedQuestionKey(null);
-                    setCheatState({ key: cheatKey, idx: 0, selected: null });
+                    setCheatSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatIndex: 0,
+                      cheatQuestionId: cheatList[0]?.id ?? null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   <RotateCcw size={14} /> เริ่มข้อ 1 ใหม่
@@ -1102,8 +1295,17 @@ export function QuizTab({
                   className="btn-primary"
                   disabled={safeCheatIdx >= cheatList.length - 1}
                   onClick={() => {
+                    const nextIdx = Math.min(cheatList.length - 1, safeCheatIdx + 1);
                     setRevealedQuestionKey(null);
-                    setCheatState({ key: cheatKey, idx: Math.min(cheatList.length - 1, safeCheatIdx + 1), selected: null });
+                    setCheatSelection(null);
+                    onUpdateQuizSession((prev) => ({
+                      ...prev,
+                      mode: "cheatsheet",
+                      cheatCategory,
+                      cheatIndex: nextIdx,
+                      cheatQuestionId: cheatList[nextIdx]?.id ?? null,
+                      updatedAt: new Date().toISOString(),
+                    }));
                   }}
                 >
                   ข้อถัดไป
@@ -1121,12 +1323,21 @@ export function QuizTab({
                 type="button"
                 className="btn-secondary"
                 onClick={() => {
-                  onCheatCategoryChange("all");
-                  setCheatDiffFilter("all");
-                  setCheatCompletedOnly(false);
-                  setCheatUnmasteredOnly(false);
                   setCheatSnapshot(null);
+                  setCheatSelection(null);
                   setRevealedQuestionKey(null);
+                  onCheatCategoryChange("all");
+                  onUpdateQuizSession((prev) => ({
+                    ...prev,
+                    mode: "cheatsheet",
+                    cheatCategory: "all",
+                    cheatDiffFilter: "all",
+                    cheatCompletedOnly: false,
+                    cheatUnmasteredOnly: false,
+                    cheatIndex: 0,
+                    cheatQuestionId: null,
+                    updatedAt: new Date().toISOString(),
+                  }));
                 }}
               >
                 รีเซ็ตตัวกรองทั้งหมด
@@ -1665,14 +1876,20 @@ export function QuizTab({
                   const wasCleared = mistakeReview?.wasCleared ?? false;
                   setMistakeReview(null);
                   setRevealedQuestionKey(null);
+                  let nextMistakeIdx = 0;
                   if (mistakeQuestions.length === 0) {
-                    setMistakeIdx(0);
+                    nextMistakeIdx = 0;
                   } else if (wasCleared) {
-                    // Cleared item was already removed; next item shifted into safeMistakeIdx.
-                    setMistakeIdx((i) => (i >= mistakeQuestions.length ? 0 : i));
+                    nextMistakeIdx = safeMistakeIdx >= mistakeQuestions.length ? 0 : safeMistakeIdx;
                   } else {
-                    setMistakeIdx((i) => (mistakeQuestions.length > 1 ? (i + 1) % mistakeQuestions.length : 0));
+                    nextMistakeIdx = mistakeQuestions.length > 1 ? (safeMistakeIdx + 1) % mistakeQuestions.length : 0;
                   }
+                  onUpdateQuizSession((prev) => ({
+                    ...prev,
+                    mode: "mistakes",
+                    mistakeIndex: nextMistakeIdx,
+                    updatedAt: new Date().toISOString(),
+                  }));
                 }}
               >
                 {mistakeReview !== null && mistakeQuestions.length === 0 ? "เคลียร์ครบทุกข้อแล้ว!" : "ข้อถัดไป"}

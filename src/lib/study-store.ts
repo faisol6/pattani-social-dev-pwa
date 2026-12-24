@@ -3,8 +3,12 @@ import { FLASHCARDS } from "../data/flashcards.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
 import { QUIZ_QUESTIONS } from "../data/questions.ts";
 import type {
+  CheatSheetCategoryId,
   FlashcardRating,
   FontScale,
+  QuizDifficultyFilter,
+  QuizSessionState,
+  QuizSubMode,
   ReadingMode,
   ReadingTheme,
   StudyProgressState,
@@ -12,9 +16,33 @@ import type {
 
 export const STORAGE_KEY = "pattani-social-dev-pwa:progress:v2";
 
+export function createDefaultQuizSession(): QuizSessionState {
+  return {
+    mode: "drill",
+    drillModuleId: 1,
+    drillFilter: "all",
+    drillUnmasteredOnly: false,
+    drillShuffle: false,
+    drillSeed: 2569,
+    drillIndexByModule: {},
+    drillQuestionId: null,
+    cheatCategory: "all",
+    cheatDiffFilter: "all",
+    cheatTieredOrder: true,
+    cheatCompletedOnly: false,
+    cheatUnmasteredOnly: false,
+    cheatSeed: 2570,
+    cheatIndex: 0,
+    cheatQuestionId: null,
+    mistakeIndex: 0,
+    updatedAt: "",
+  };
+}
+
 export function createDefaultProgress(): StudyProgressState {
   return {
     version: 2,
+    updatedAt: "",
     completedModuleIds: [],
     bookmarkedModuleIds: [],
     moduleNotes: {},
@@ -28,6 +56,7 @@ export function createDefaultProgress(): StudyProgressState {
     checkedDocItems: [],
     mockHistory: [],
     lastReadModuleId: null,
+    quizSession: createDefaultQuizSession(),
     theme: "paper",
     fontScale: "md",
     readingMode: "textbook",
@@ -40,6 +69,64 @@ const VALID_THEMES = new Set<ReadingTheme>(["paper", "sepia", "night"]);
 const VALID_SCALES = new Set<FontScale>(["sm", "md", "lg", "xl"]);
 const VALID_RATINGS = new Set<FlashcardRating>(["mastered", "unsure", "forgot"]);
 const VALID_READING_MODES = new Set<ReadingMode>(["textbook", "visual", "horror"]);
+const VALID_QUIZ_MODES = new Set<QuizSubMode>(["drill", "cheatsheet", "mock", "mistakes"]);
+const VALID_QUIZ_FILTERS = new Set<QuizDifficultyFilter>(["all", "hard", "วิเคราะห์", "กลาง", "พื้นฐาน"]);
+const VALID_CHEAT_CATS = new Set<CheatSheetCategoryId | "all">([
+  "all",
+  "years",
+  "numbers",
+  "sections",
+  "agencies",
+  "acronyms",
+]);
+
+export function parseQuizSession(raw: unknown): QuizSessionState {
+  const base = createDefaultQuizSession();
+  if (!raw || typeof raw !== "object") return base;
+  const src = raw as Partial<QuizSessionState>;
+
+  const drillIndexByModule: Record<number, number> = {};
+  if (src.drillIndexByModule && typeof src.drillIndexByModule === "object") {
+    for (const [k, v] of Object.entries(src.drillIndexByModule)) {
+      const modId = Number(k);
+      if (Number.isInteger(modId) && modId >= 1 && modId <= 12 && typeof v === "number" && Number.isFinite(v) && v >= 0) {
+        drillIndexByModule[modId] = Math.min(600, Math.floor(v));
+      }
+    }
+  }
+
+  const drillModuleId =
+    typeof src.drillModuleId === "number" && Number.isInteger(src.drillModuleId) && src.drillModuleId >= 1 && src.drillModuleId <= 12
+      ? src.drillModuleId
+      : 1;
+
+  return {
+    mode: src.mode && VALID_QUIZ_MODES.has(src.mode) ? src.mode : "drill",
+    drillModuleId,
+    drillFilter: src.drillFilter && VALID_QUIZ_FILTERS.has(src.drillFilter) ? src.drillFilter : "all",
+    drillUnmasteredOnly: typeof src.drillUnmasteredOnly === "boolean" ? src.drillUnmasteredOnly : false,
+    drillShuffle: typeof src.drillShuffle === "boolean" ? src.drillShuffle : false,
+    drillSeed: typeof src.drillSeed === "number" && Number.isFinite(src.drillSeed) ? Math.floor(src.drillSeed) : 2569,
+    drillIndexByModule,
+    drillQuestionId: typeof src.drillQuestionId === "string" && src.drillQuestionId.length <= 32 ? src.drillQuestionId : null,
+    cheatCategory: src.cheatCategory && VALID_CHEAT_CATS.has(src.cheatCategory) ? src.cheatCategory : "all",
+    cheatDiffFilter: src.cheatDiffFilter && VALID_QUIZ_FILTERS.has(src.cheatDiffFilter) ? src.cheatDiffFilter : "all",
+    cheatTieredOrder: typeof src.cheatTieredOrder === "boolean" ? src.cheatTieredOrder : true,
+    cheatCompletedOnly: typeof src.cheatCompletedOnly === "boolean" ? src.cheatCompletedOnly : false,
+    cheatUnmasteredOnly: typeof src.cheatUnmasteredOnly === "boolean" ? src.cheatUnmasteredOnly : false,
+    cheatSeed: typeof src.cheatSeed === "number" && Number.isFinite(src.cheatSeed) ? Math.floor(src.cheatSeed) : 2570,
+    cheatIndex:
+      typeof src.cheatIndex === "number" && Number.isFinite(src.cheatIndex) && src.cheatIndex >= 0
+        ? Math.min(600, Math.floor(src.cheatIndex))
+        : 0,
+    cheatQuestionId: typeof src.cheatQuestionId === "string" && src.cheatQuestionId.length <= 32 ? src.cheatQuestionId : null,
+    mistakeIndex:
+      typeof src.mistakeIndex === "number" && Number.isFinite(src.mistakeIndex) && src.mistakeIndex >= 0
+        ? Math.min(600, Math.floor(src.mistakeIndex))
+        : 0,
+    updatedAt: typeof src.updatedAt === "string" ? src.updatedAt : "",
+  };
+}
 
 export function getEffectiveReadingMode(state: StudyProgressState, moduleId: number): ReadingMode {
   return state.moduleReadingModes[moduleId] ?? state.readingMode;
@@ -188,6 +275,7 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
 
     return {
       ...base,
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
       completedModuleIds: Array.from(new Set(completedModuleIds)),
       bookmarkedModuleIds: Array.from(new Set(bookmarkedModuleIds)),
       moduleNotes,
@@ -201,6 +289,7 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
       checkedDocItems: Array.from(new Set(checkedDocItems)),
       mockHistory: mockHistory.slice(0, 30),
       lastReadModuleId: typeof parsed.lastReadModuleId === "number" ? parsed.lastReadModuleId : null,
+      quizSession: parseQuizSession(parsed.quizSession),
       theme: parsed.theme && VALID_THEMES.has(parsed.theme) ? parsed.theme : "paper",
       fontScale: parsed.fontScale && VALID_SCALES.has(parsed.fontScale) ? parsed.fontScale : "md",
       readingMode:
@@ -211,6 +300,141 @@ export function parseProgressJson(raw: string): StudyProgressState | null {
   } catch {
     return null;
   }
+}
+
+function isoTimeMs(iso?: string): number {
+  if (!iso) return 0;
+  const parsed = Date.parse(iso);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function hasMeaningfulProgress(state: StudyProgressState): boolean {
+  return (
+    state.completedModuleIds.length > 0 ||
+    state.bookmarkedModuleIds.length > 0 ||
+    Object.keys(state.answeredQuestions).length > 0 ||
+    Object.keys(state.flashcardRatings).length > 0 ||
+    Object.keys(state.moduleNotes).some((k) => state.moduleNotes[Number(k)]?.trim().length > 0) ||
+    Object.keys(state.essayDrafts).some((k) => state.essayDrafts[k]?.trim().length > 0) ||
+    Object.keys(state.customLiveFacts).length > 0 ||
+    state.mockHistory.length > 0 ||
+    Boolean(state.quizSession.updatedAt)
+  );
+}
+
+/**
+ * Timestamp-aware merge used on initial Google sign-in so work done offline or
+ * before signing in on one device is preserved cleanly alongside cloud progress.
+ */
+export function mergeProgressStates(
+  local: StudyProgressState,
+  remote: StudyProgressState,
+): StudyProgressState {
+  const localNewer = isoTimeMs(local.updatedAt) > isoTimeMs(remote.updatedAt);
+  const primary = localNewer ? local : remote;
+  const secondary = localNewer ? remote : local;
+
+  const answeredQuestions: StudyProgressState["answeredQuestions"] = {
+    ...secondary.answeredQuestions,
+  };
+  for (const [qId, rec] of Object.entries(primary.answeredQuestions)) {
+    const prev = answeredQuestions[qId];
+    if (!prev || isoTimeMs(rec.updatedAt) >= isoTimeMs(prev.updatedAt)) {
+      answeredQuestions[qId] = rec;
+    }
+  }
+
+  const mistakeSet = new Set<string>([
+    ...secondary.mistakeQuestionIds,
+    ...primary.mistakeQuestionIds,
+  ]);
+  for (const [qId, rec] of Object.entries(answeredQuestions)) {
+    if (rec.isCorrect) mistakeSet.delete(qId);
+    else mistakeSet.add(qId);
+  }
+
+  const mockById = new Map(secondary.mockHistory.map((m) => [m.id, m]));
+  for (const m of primary.mockHistory) mockById.set(m.id, m);
+  const mockHistory = Array.from(mockById.values())
+    .sort((a, b) => isoTimeMs(b.takenAt) - isoTimeMs(a.takenAt))
+    .slice(0, 30);
+
+  const quizSession =
+    isoTimeMs(local.quizSession.updatedAt) > isoTimeMs(remote.quizSession.updatedAt)
+      ? {
+          ...local.quizSession,
+          drillIndexByModule: {
+            ...remote.quizSession.drillIndexByModule,
+            ...local.quizSession.drillIndexByModule,
+          },
+        }
+      : {
+          ...remote.quizSession,
+          drillIndexByModule: {
+            ...local.quizSession.drillIndexByModule,
+            ...remote.quizSession.drillIndexByModule,
+          },
+        };
+
+  const mergedUpdatedAt =
+    isoTimeMs(local.updatedAt) >= isoTimeMs(remote.updatedAt)
+      ? local.updatedAt || new Date().toISOString()
+      : remote.updatedAt || new Date().toISOString();
+
+  return {
+    ...primary,
+    version: 2,
+    updatedAt: mergedUpdatedAt,
+    completedModuleIds: Array.from(
+      new Set([...secondary.completedModuleIds, ...primary.completedModuleIds]),
+    ),
+    bookmarkedModuleIds: Array.from(
+      new Set([...secondary.bookmarkedModuleIds, ...primary.bookmarkedModuleIds]),
+    ),
+    moduleNotes: { ...secondary.moduleNotes, ...primary.moduleNotes },
+    answeredQuestions,
+    mistakeQuestionIds: Array.from(mistakeSet),
+    flashcardRatings: { ...secondary.flashcardRatings, ...primary.flashcardRatings },
+    essaySelfChecks: { ...secondary.essaySelfChecks, ...primary.essaySelfChecks },
+    essayDrafts: { ...secondary.essayDrafts, ...primary.essayDrafts },
+    customLiveFacts: { ...secondary.customLiveFacts, ...primary.customLiveFacts },
+    completedSprintDays: Array.from(
+      new Set([...secondary.completedSprintDays, ...primary.completedSprintDays]),
+    ),
+    checkedDocItems: Array.from(
+      new Set([...secondary.checkedDocItems, ...primary.checkedDocItems]),
+    ),
+    mockHistory,
+    lastReadModuleId: primary.lastReadModuleId ?? secondary.lastReadModuleId,
+    quizSession,
+    moduleReadingModes: {
+      ...secondary.moduleReadingModes,
+      ...primary.moduleReadingModes,
+    },
+  };
+}
+
+const CHEAT_CAT_LABELS: Record<CheatSheetCategoryId | "all", string> = {
+  all: "รวมทุกหมวด",
+  years: "ปี พ.ศ.",
+  numbers: "ตัวเลข/เวลา",
+  sections: "มาตรา",
+  agencies: "หน่วยงาน",
+  acronyms: "ชื่อย่อ",
+};
+
+export function formatQuizResumeLabel(session: QuizSessionState): string {
+  if (session.mode === "cheatsheet") {
+    return `เจาะสูตรจำ (${CHEAT_CAT_LABELS[session.cheatCategory]}) · ข้อที่ ${session.cheatIndex + 1}`;
+  }
+  if (session.mode === "mistakes") {
+    return `ล้างแค้นข้อผิด · ข้อที่ ${session.mistakeIndex + 1}`;
+  }
+  if (session.mode === "mock") {
+    return "จำลองสอบ / เลือกบทเอง";
+  }
+  const idx = session.drillIndexByModule[session.drillModuleId] ?? 0;
+  return `บทที่ ${session.drillModuleId} · ข้อที่ ${idx + 1}`;
 }
 
 export function loadProgress(): StudyProgressState {

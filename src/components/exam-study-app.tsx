@@ -1,17 +1,23 @@
 "use client";
 
+import type { User } from "firebase/auth";
 import {
   BookOpen,
   ClipboardCheck,
+  Cloud,
+  CloudOff,
+  ExternalLink,
   FileEdit,
   Layers,
+  LogOut,
   Moon,
+  RefreshCw,
   Search,
   Sun,
   UserCheck,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { CurriculumTab } from "@/components/curriculum-tab";
 import { EssayTab } from "@/components/essay-tab";
@@ -20,10 +26,24 @@ import { InterviewTab } from "@/components/interview-tab";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { QuizTab, type QuizSubMode } from "@/components/quiz-tab";
 import {
+  fetchCloudProgressOnce,
+  getOrCreateDeviceId,
+  getStandaloneBrowserUrl,
+  isEmbeddedWebview,
+  saveCloudProgress,
+  signInWithGooglePopup,
+  signOutGoogle,
+  subscribeAuthState,
+  subscribeCloudProgress,
+} from "@/lib/cloud-sync";
+import {
   STORAGE_KEY,
   computeReadinessMetrics,
   createDefaultProgress,
+  formatQuizResumeLabel,
+  hasMeaningfulProgress,
   loadProgress,
+  mergeProgressStates,
   parseProgressJson,
   saveProgress,
   searchAllContent,
@@ -36,17 +56,20 @@ import type {
   FlashcardRating,
   FontScale,
   MockExamRecord,
+  QuizSessionState,
   ReadingMode,
   ReadingTheme,
   StudyProgressState,
 } from "@/types/study";
 
 type MainTab = "curriculum" | "quiz" | "flashcards" | "essay" | "interview";
+type CloudSyncStatus = "idle" | "syncing" | "synced" | "error";
 
 const DEFAULT_SNAPSHOT = createDefaultProgress();
 let initialized = false;
 let currentProgress: StudyProgressState = DEFAULT_SNAPSHOT;
 const storeListeners = new Set<() => void>();
+const localMutationListeners = new Set<(next: StudyProgressState) => void>();
 
 function subscribeProgress(listener: () => void): () => void {
   storeListeners.add(listener);
@@ -77,12 +100,25 @@ function getServerProgressSnapshot(): StudyProgressState {
   return DEFAULT_SNAPSHOT;
 }
 
-function commitProgress(updater: (prev: StudyProgressState) => StudyProgressState): void {
-  const next = updater(getProgressSnapshot());
+function applyRemoteProgress(next: StudyProgressState): void {
   currentProgress = next;
   initialized = true;
   saveProgress(next);
   for (const listener of storeListeners) listener();
+}
+
+function commitProgress(updater: (prev: StudyProgressState) => StudyProgressState): void {
+  const prev = getProgressSnapshot();
+  const updated = updater(prev);
+  const next: StudyProgressState = {
+    ...updated,
+    updatedAt: new Date().toISOString(),
+  };
+  currentProgress = next;
+  initialized = true;
+  saveProgress(next);
+  for (const listener of storeListeners) listener();
+  for (const listener of localMutationListeners) listener(next);
 }
 
 function safeScrollTop(): void {
@@ -97,6 +133,13 @@ function safeScrollTop(): void {
   }
 }
 
+function formatSyncTime(iso: string | null): string {
+  if (!iso) return "ยังไม่เคยซิงก์";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "ล่าสุด";
+  return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
 export function ExamStudyApp() {
   const progress = useSyncExternalStore(
     subscribeProgress,
@@ -105,19 +148,212 @@ export function ExamStudyApp() {
   );
   const [activeTab, setActiveTab] = useState<MainTab>("curriculum");
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
-  const [quizMode, setQuizMode] = useState<QuizSubMode>("drill");
-  const [quizModuleId, setQuizModuleId] = useState<number>(1);
-  const [quizCheatCategory, setQuizCheatCategory] = useState<CheatSheetCategoryId | "all">("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Cloud Sync (Firebase Auth + Firestore) state
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>("idle");
+  const [cloudLastSyncIso, setCloudLastSyncIso] = useState<string | null>(null);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [cloudModalOpen, setCloudModalOpen] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [needsStandaloneBrowser, setNeedsStandaloneBrowser] = useState(false);
+
+  const cloudDocExistsRef = useRef<boolean>(false);
+  const cloudReadyRef = useRef<boolean>(false);
+  const cloudUserRef = useRef<User | null>(null);
+  const deviceIdRef = useRef<string>("server");
+  const pushTimerRef = useRef<number | null>(null);
+  const pendingStateRef = useRef<StudyProgressState | null>(null);
+
+  useEffect(() => {
+    deviceIdRef.current = getOrCreateDeviceId();
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = progress.theme;
     document.documentElement.dataset.scale = progress.fontScale;
   }, [progress.theme, progress.fontScale]);
 
+  const pushStateToCloudNow = useCallback(async (uid: string, stateToSave: StudyProgressState) => {
+    setCloudStatus("syncing");
+    setCloudError(null);
+    try {
+      await saveCloudProgress(uid, stateToSave, deviceIdRef.current, cloudDocExistsRef.current);
+      cloudDocExistsRef.current = true;
+      setCloudStatus("synced");
+      setCloudLastSyncIso(new Date().toISOString());
+    } catch (err) {
+      setCloudStatus("error");
+      setCloudError(err instanceof Error ? err.message : "ซิงก์ข้อมูลขึ้นคลาวด์ไม่สำเร็จ");
+    }
+  }, []);
+
+  const scheduleCloudPush = useCallback(
+    (nextState: StudyProgressState) => {
+      const uid = cloudUserRef.current?.uid;
+      if (!uid || !cloudReadyRef.current) return;
+      pendingStateRef.current = nextState;
+      setCloudStatus("syncing");
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
+      }
+      pushTimerRef.current = window.setTimeout(() => {
+        pushTimerRef.current = null;
+        const payload = pendingStateRef.current;
+        pendingStateRef.current = null;
+        const activeUid = cloudUserRef.current?.uid;
+        if (activeUid && payload) {
+          void pushStateToCloudNow(activeUid, payload);
+        }
+      }, 350);
+    },
+    [pushStateToCloudNow],
+  );
+
+  // Subscribe local commits -> debounced Firestore push while signed in
+  useEffect(() => {
+    localMutationListeners.add(scheduleCloudPush);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden" && pendingStateRef.current && cloudUserRef.current?.uid) {
+        if (pushTimerRef.current !== null) {
+          window.clearTimeout(pushTimerRef.current);
+          pushTimerRef.current = null;
+        }
+        const payload = pendingStateRef.current;
+        pendingStateRef.current = null;
+        void pushStateToCloudNow(cloudUserRef.current.uid, payload);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      localMutationListeners.delete(scheduleCloudPush);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [scheduleCloudPush, pushStateToCloudNow]);
+
+  // Firebase Auth listener + gated Firestore realtime listener
+  useEffect(() => {
+    let unsubSnapshot: (() => void) | null = null;
+    let cancelled = false;
+
+    const unsubAuth = subscribeAuthState((user) => {
+      unsubSnapshot?.();
+      unsubSnapshot = null;
+      cloudUserRef.current = user;
+      cloudReadyRef.current = false;
+      setCloudUser(user);
+
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
+        pushTimerRef.current = null;
+      }
+      pendingStateRef.current = null;
+
+      if (!user) {
+        cloudDocExistsRef.current = false;
+        setCloudStatus("idle");
+        setCloudLastSyncIso(null);
+        setCloudError(null);
+        return;
+      }
+
+      setCloudStatus("syncing");
+      setCloudError(null);
+
+      void (async () => {
+        try {
+          const remoteDoc = await fetchCloudProgressOnce(user.uid);
+          if (cancelled || cloudUserRef.current?.uid !== user.uid) return;
+
+          const localNow = getProgressSnapshot();
+          if (remoteDoc.exists && remoteDoc.progress) {
+            cloudDocExistsRef.current = true;
+            if (hasMeaningfulProgress(localNow) && localNow.updatedAt !== remoteDoc.progress.updatedAt) {
+              const merged = mergeProgressStates(localNow, remoteDoc.progress);
+              applyRemoteProgress(merged);
+              if (JSON.stringify(merged) !== JSON.stringify(remoteDoc.progress)) {
+                await saveCloudProgress(user.uid, merged, deviceIdRef.current, true);
+              }
+            } else {
+              applyRemoteProgress(remoteDoc.progress);
+            }
+            setCloudLastSyncIso(remoteDoc.updatedAtIso ?? new Date().toISOString());
+          } else {
+            cloudDocExistsRef.current = false;
+            const seeded: StudyProgressState = {
+              ...localNow,
+              updatedAt: localNow.updatedAt || new Date().toISOString(),
+            };
+            applyRemoteProgress(seeded);
+            await saveCloudProgress(user.uid, seeded, deviceIdRef.current, false);
+            cloudDocExistsRef.current = true;
+            setCloudLastSyncIso(new Date().toISOString());
+          }
+
+          if (cancelled || cloudUserRef.current?.uid !== user.uid) return;
+          cloudReadyRef.current = true;
+          setCloudStatus("synced");
+
+          unsubSnapshot = subscribeCloudProgress(
+            user.uid,
+            (snapData) => {
+              if (!snapData.exists || !snapData.progress) return;
+              cloudDocExistsRef.current = true;
+              const currentLocal = getProgressSnapshot();
+              const isOwnEcho =
+                snapData.lastDeviceId === deviceIdRef.current &&
+                snapData.progress.updatedAt === currentLocal.updatedAt;
+              if (isOwnEcho) return;
+
+              const remoteMs = Date.parse(snapData.progress.updatedAt || "") || 0;
+              const localMs = Date.parse(currentLocal.updatedAt || "") || 0;
+              if (snapData.lastDeviceId !== deviceIdRef.current || remoteMs > localMs) {
+                applyRemoteProgress(snapData.progress);
+                setCloudLastSyncIso(snapData.updatedAtIso ?? new Date().toISOString());
+                setCloudStatus("synced");
+              }
+            },
+            (errMsg) => {
+              setCloudStatus("error");
+              setCloudError(errMsg);
+            },
+          );
+        } catch (err) {
+          if (cancelled) return;
+          setCloudStatus("error");
+          setCloudError(err instanceof Error ? err.message : "ไม่สามารถเชื่อมต่อฐานข้อมูลคลาวด์ได้");
+        }
+      })();
+    });
+
+    return () => {
+      cancelled = true;
+      unsubSnapshot?.();
+      unsubAuth();
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
+      }
+    };
+  }, []);
+
+  const quizMode = progress.quizSession.mode;
+  const quizModuleId = progress.quizSession.drillModuleId;
+  const quizCheatCategory = progress.quizSession.cheatCategory;
+
   const metrics = useMemo(() => computeReadinessMetrics(progress), [progress]);
   const searchHits = useMemo(() => searchAllContent(searchQuery), [searchQuery]);
+
+  const updateQuizSession = useCallback(
+    (updater: (prev: QuizSessionState) => QuizSessionState) => {
+      commitProgress((prev) => ({
+        ...prev,
+        quizSession: updater(prev.quizSession),
+      }));
+    },
+    [],
+  );
 
   const openModule = (moduleId: number) => {
     setSelectedModuleId(moduleId);
@@ -127,17 +363,54 @@ export function ExamStudyApp() {
   };
 
   const openQuiz = (mode: QuizSubMode, moduleId?: number) => {
-    setQuizMode(mode);
-    if (moduleId) setQuizModuleId(moduleId);
+    updateQuizSession((prev) => ({
+      ...prev,
+      mode,
+      drillModuleId: moduleId ?? prev.drillModuleId,
+      drillQuestionId: moduleId && moduleId !== prev.drillModuleId ? null : prev.drillQuestionId,
+      updatedAt: new Date().toISOString(),
+    }));
+    setActiveTab("quiz");
+    safeScrollTop();
+  };
+
+  const resumeLastQuiz = () => {
     setActiveTab("quiz");
     safeScrollTop();
   };
 
   const openCheatSheetDrill = (category: CheatSheetCategoryId) => {
-    setQuizCheatCategory(category);
-    setQuizMode("cheatsheet");
+    updateQuizSession((prev) => ({
+      ...prev,
+      mode: "cheatsheet",
+      cheatCategory: category,
+      cheatIndex: category === prev.cheatCategory ? prev.cheatIndex : 0,
+      cheatQuestionId: category === prev.cheatCategory ? prev.cheatQuestionId : null,
+      updatedAt: new Date().toISOString(),
+    }));
     setActiveTab("quiz");
     safeScrollTop();
+  };
+
+  const handleGoogleSignIn = async () => {
+    setSigningIn(true);
+    setCloudError(null);
+    const res = await signInWithGooglePopup();
+    setSigningIn(false);
+    if (!res.ok) {
+      if (res.needsStandaloneBrowser) setNeedsStandaloneBrowser(true);
+      if (res.errorMessage) setCloudError(res.errorMessage);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    await signOutGoogle();
+    setCloudError(null);
+  };
+
+  const handleManualSyncNow = async () => {
+    if (!cloudUser) return;
+    await pushStateToCloudNow(cloudUser.uid, getProgressSnapshot());
   };
 
   const toggleModuleComplete = (moduleId: number) => {
@@ -274,7 +547,18 @@ export function ExamStudyApp() {
     if (hit.type === "module" && hit.moduleId) {
       openModule(hit.moduleId);
     } else if (hit.type === "question" && hit.moduleId) {
-      openQuiz("drill", hit.moduleId);
+      updateQuizSession((prev) => ({
+        ...prev,
+        mode: "drill",
+        drillModuleId: hit.moduleId!,
+        drillFilter: "all",
+        drillUnmasteredOnly: false,
+        drillShuffle: false,
+        drillQuestionId: hit.id,
+        updatedAt: new Date().toISOString(),
+      }));
+      setActiveTab("quiz");
+      safeScrollTop();
     } else if (hit.type === "flashcard") {
       setActiveTab("flashcards");
       safeScrollTop();
@@ -294,6 +578,8 @@ export function ExamStudyApp() {
     { id: "essay", label: "อัตนัย & โครงการ", shortLabel: "อัตนัย", Icon: FileEdit },
     { id: "interview", label: "สัมภาษณ์ 100", shortLabel: "สัมภาษณ์", Icon: UserCheck },
   ];
+
+  const standaloneBrowserUrl = getStandaloneBrowserUrl();
 
   return (
     <div className="app-shell" data-theme={progress.theme} data-scale={progress.fontScale}>
@@ -328,6 +614,40 @@ export function ExamStudyApp() {
           </nav>
 
           <div className="top-actions">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setCloudModalOpen(true)}
+              aria-label="ซิงก์ความคืบหน้าข้ามเครื่องด้วย Google"
+              title={
+                cloudUser
+                  ? `ซิงก์คลาวด์แล้ว (${cloudUser.email ?? "Google"}) · ${formatQuizResumeLabel(progress.quizSession)}`
+                  : "ล็อกอิน Google เพื่อซิงก์ตำแหน่งบท/ข้อและคำตอบข้ามเครื่องอัตโนมัติ"
+              }
+              style={{
+                borderColor: cloudUser
+                  ? cloudStatus === "error"
+                    ? "var(--danger)"
+                    : "var(--success)"
+                  : undefined,
+                color: cloudUser
+                  ? cloudStatus === "error"
+                    ? "var(--danger)"
+                    : "var(--success)"
+                  : undefined,
+                gap: "0.35rem",
+                padding: "0.42rem 0.65rem",
+              }}
+            >
+              {cloudUser ? <Cloud size={16} /> : <CloudOff size={16} />}
+              <span style={{ fontSize: "0.76rem", fontWeight: 700 }}>
+                {cloudUser
+                  ? cloudStatus === "syncing"
+                    ? "ซิงก์..."
+                    : "ซิงก์แล้ว"
+                  : "ซิงก์"}
+              </span>
+            </button>
             <button
               type="button"
               className="icon-btn"
@@ -369,6 +689,7 @@ export function ExamStudyApp() {
             onToggleBookmark={toggleModuleBookmark}
             onUpdateNote={updateModuleNote}
             onStartModuleQuiz={(id) => openQuiz("drill", id)}
+            onResumeQuiz={resumeLastQuiz}
             onPracticeCheatSheet={openCheatSheetDrill}
             onSaveLiveFact={saveLiveFact}
             onResetLiveFacts={resetLiveFacts}
@@ -388,9 +709,36 @@ export function ExamStudyApp() {
             drillModuleId={quizModuleId}
             cheatCategory={quizCheatCategory}
             progress={progress}
-            onModeChange={setQuizMode}
-            onDrillModuleChange={setQuizModuleId}
-            onCheatCategoryChange={setQuizCheatCategory}
+            cloudSyncUserEmail={cloudUser?.email ?? null}
+            cloudSyncStatus={cloudStatus}
+            onOpenCloudSync={() => setCloudModalOpen(true)}
+            onModeChange={(nextMode) =>
+              updateQuizSession((prev) => ({
+                ...prev,
+                mode: nextMode,
+                updatedAt: new Date().toISOString(),
+              }))
+            }
+            onDrillModuleChange={(nextMod) =>
+              updateQuizSession((prev) => ({
+                ...prev,
+                mode: "drill",
+                drillModuleId: nextMod,
+                drillQuestionId: null,
+                updatedAt: new Date().toISOString(),
+              }))
+            }
+            onCheatCategoryChange={(nextCat) =>
+              updateQuizSession((prev) => ({
+                ...prev,
+                mode: "cheatsheet",
+                cheatCategory: nextCat,
+                cheatIndex: 0,
+                cheatQuestionId: null,
+                updatedAt: new Date().toISOString(),
+              }))
+            }
+            onUpdateQuizSession={updateQuizSession}
             onRecordAnswer={recordAnswer}
             onSaveMockRecord={saveMockRecord}
             onOpenModule={openModule}
@@ -449,6 +797,131 @@ export function ExamStudyApp() {
           })}
         </div>
       </nav>
+
+      {/* Cloud Sync Modal (Google Sign-In + Firestore Real-time Sync) */}
+      {cloudModalOpen ? (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="ซิงก์ความคืบหน้าข้ามเครื่องอัตโนมัติ"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCloudModalOpen(false);
+          }}
+        >
+          <div className="modal-panel stack-md" style={{ maxWidth: "460px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                {cloudUser ? (
+                  <Cloud size={20} style={{ color: "var(--success)" }} />
+                ) : (
+                  <CloudOff size={20} style={{ color: "var(--primary)" }} />
+                )}
+                <h2 style={{ margin: 0, fontSize: "1.05rem" }}>ซิงก์ข้ามเครื่องอัตโนมัติ (Cloud Sync)</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setCloudModalOpen(false)}
+                aria-label="ปิดหน้าต่างซิงก์คลาวด์"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {cloudUser ? (
+              <div className="stack-sm">
+                <div className="teach-box teach-30s" style={{ margin: 0 }}>
+                  <p style={{ margin: "0 0 0.35rem", fontWeight: 700, fontSize: "0.9rem", color: "var(--success)" }}>
+                    ✓ เชื่อมต่อบัญชี Google แล้ว
+                  </p>
+                  <p style={{ margin: "0 0 0.25rem", fontSize: "0.84rem" }}>
+                    บัญชี: <strong>{cloudUser.email ?? cloudUser.displayName ?? "Google Account"}</strong>
+                  </p>
+                  <p style={{ margin: "0 0 0.25rem", fontSize: "0.82rem", color: "var(--ink-secondary)" }}>
+                    ตำแหน่งข้อสอบล่าสุด: <strong>{formatQuizResumeLabel(progress.quizSession)}</strong>
+                  </p>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)" }}>
+                    สถานะ: {cloudStatus === "syncing" ? "กำลังซิงก์..." : `ซิงก์ล่าสุดเวลา ${formatSyncTime(cloudLastSyncIso)}`} · ตอบแล้ว {metrics.questionsAnswered}/{metrics.totalQuestions} ข้อ
+                  </p>
+                </div>
+
+                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
+                  ทุกครั้งที่ตอบข้อสอบ เปลี่ยนข้อ เปลี่ยนบท ติ๊กอ่านจบ จดโน้ต หรือทำแฟลชการ์ด ระบบจะซิงก์ขึ้นคลาวด์อัตโนมัติ เพียงเปิดอีกเครื่องแล้วล็อกอินบัญชี Google เดียวกันก็ทำต่อจากข้อเดิมได้ทันทีครับ
+                </p>
+
+                {cloudError ? (
+                  <div className="teach-box teach-trap" role="alert" style={{ margin: 0 }}>
+                    <p style={{ margin: 0, fontSize: "0.8rem", wordBreak: "break-word" }}>{cloudError}</p>
+                  </div>
+                ) : null}
+
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "space-between" }}>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={cloudStatus === "syncing"}
+                    onClick={handleManualSyncNow}
+                  >
+                    <RefreshCw size={15} />
+                    {cloudStatus === "syncing" ? "กำลังซิงก์..." : "ซิงก์ตอนนี้"}
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={handleGoogleSignOut}>
+                    <LogOut size={15} />
+                    ออกจากระบบ
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="stack-sm">
+                <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.6 }}>
+                  ล็อกอินด้วยบัญชี Google เดียวกันทั้งบนมือถือและคอมพิวเตอร์ เพื่อซิงก์ <strong>ตำแหน่งบท/ข้อที่ทำค้างอยู่</strong>, ประวัติข้อสอบ {metrics.totalQuestions} ข้อ, ข้อที่เคยผิด, แฟลชการ์ด, อัตนัย และโน้ตส่วนตัวแบบเรียลไทม์อัตโนมัติ
+                </p>
+                <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+                  ข้อมูลที่ทำไว้ในเครื่องนี้ ({metrics.questionsAnswered} ข้อ · {formatQuizResumeLabel(progress.quizSession)}) จะถูกรวมขึ้นคลาวด์ให้อัตโนมัติ ไม่หายครับ
+                </p>
+
+                {cloudError ? (
+                  <div className="teach-box teach-trap" role="alert" style={{ margin: 0 }}>
+                    <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.5 }}>{cloudError}</p>
+                  </div>
+                ) : null}
+
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={signingIn}
+                  onClick={handleGoogleSignIn}
+                  style={{ width: "100%", justifyContent: "center" }}
+                >
+                  <Cloud size={16} />
+                  {signingIn ? "กำลังเปิดหน้าต่าง Google..." : "เข้าสู่ระบบด้วย Google เพื่อเปิดซิงก์อัตโนมัติ"}
+                </button>
+
+                {(needsStandaloneBrowser || isEmbeddedWebview()) && standaloneBrowserUrl ? (
+                  <a
+                    href={standaloneBrowserUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                    style={{
+                      width: "100%",
+                      justifyContent: "center",
+                      textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.4rem",
+                    }}
+                  >
+                    <ExternalLink size={15} />
+                    Open in Browser to Sign In (เปิดในเบราว์เซอร์หลัก)
+                  </a>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {/* Global Search Modal */}
       {searchOpen ? (

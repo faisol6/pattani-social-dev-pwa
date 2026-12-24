@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "StudyProgress": {
+      "title": "StudyProgress",
+      "description": "Per-user cross-device synced study progress, quiz resume position, answers, flashcards, notes, and essay drafts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (matches document ID, immutable).",
+          "maxLength": 128
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Progress schema version (currently 2)."
+        },
+        "progressJson": {
+          "type": "string",
+          "description": "Serialized StudyProgressState JSON payload including quizSession cursor, answeredQuestions, flashcards, notes, and drafts.",
+          "maxLength": 250000
+        },
+        "lastDeviceId": {
+          "type": "string",
+          "description": "Opaque random identifier of the device that last wrote this progress.",
+          "maxLength": 64
+        },
+        "lastQuizMode": {
+          "type": "string",
+          "description": "Last active quiz sub-mode (drill, cheatsheet, mock, mistakes).",
+          "maxLength": 20
+        },
+        "lastQuizModuleId": {
+          "type": "integer",
+          "description": "Last active quiz module ID (1 to 12)."
+        },
+        "lastQuizQuestionIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the last active quiz question (0 to 600)."
+        },
+        "answeredCount": {
+          "type": "integer",
+          "description": "Total number of answered quiz questions (0 to 600)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when the cloud progress document was first created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the latest sync update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "progressJson",
+        "lastDeviceId",
+        "lastQuizMode",
+        "lastQuizModuleId",
+        "lastQuizQuestionIndex",
+        "answeredCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/studyProgress/{userId}": {
+      "schema": "StudyProgress",
+      "description": "Private per-user cross-device synced study progress document keyed by Firebase Auth UID."
+    }
+  }
+}
