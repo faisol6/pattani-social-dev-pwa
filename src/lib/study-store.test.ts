@@ -121,6 +121,88 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
     }
   });
 
+  it("enforces v6 zero-duplicate questions per module and 12-module micro-detail coverage", () => {
+    const seg = new Intl.Segmenter("th", { granularity: "word" });
+    const stop = new Set([
+      "ข้อใด", "ต่อไปนี้", "กล่าว", "ถูกต้อง", "ไม่ถูกต้อง", "ตาม", "แห่ง", "ของ", "และ", "หรือ",
+      "ใน", "ที่", "เป็น", "มี", "ได้", "ไม่", "ให้", "กับ", "จาก", "โดย", "เพื่อ", "คือ", "กี่",
+      "ใด", "พ.ศ.", "ฉบับ", "เรื่อง", "การ", "ความ", "ผู้", "งาน", "แบบ", "ระดับ", "กรณี", "หาก",
+      "เมื่อ", "ส่วน", "มาก", "ที่สุด", "ไว้", "อย่าง", "ซึ่ง", "ต้อง", "ทั้ง", "ทุก", "รวม", "แต่",
+      "ว่า", "จะ", "มา", "ไป", "อยู่", "แล้ว", "นั้น", "นี้",
+    ]);
+    const norm = (s: string) => s.toLowerCase().replace(/[\s·•,.\-()[\]"'“”‘’?:\/+]/g, "");
+    const thaiTokens = (s: string) => {
+      const out = new Set<string>();
+      for (const item of seg.segment(s.toLowerCase())) {
+        if (!item.isWordLike) continue;
+        const w = item.segment.trim();
+        if (w.length < 2 || stop.has(w)) continue;
+        out.add(w);
+      }
+      return out;
+    };
+    const jaccard = (a: Set<string>, b: Set<string>) => {
+      if (a.size === 0 || b.size === 0) return 0;
+      let inter = 0;
+      for (const t of a) if (b.has(t)) inter += 1;
+      return inter / (a.size + b.size - inter);
+    };
+
+    for (let modId = 1; modId <= 12; modId += 1) {
+      const modQs = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId);
+      const seenCorrectAnswers = new Map<string, string>();
+      for (const q of modQs) {
+        const key = norm(q.choices[q.correctIndex]);
+        assert.ok(
+          !seenCorrectAnswers.has(key),
+          `Module ${modId} has exact duplicate correct answer between ${seenCorrectAnswers.get(key)} and ${q.id}`,
+        );
+        seenCorrectAnswers.set(key, q.id);
+      }
+      for (let i = 0; i < modQs.length; i += 1) {
+        for (let j = i + 1; j < modQs.length; j += 1) {
+          const a = modQs[i];
+          const b = modQs[j];
+          const qaSim = jaccard(
+            thaiTokens(`${a.question} ${a.choices[a.correctIndex]}`),
+            thaiTokens(`${b.question} ${b.choices[b.correctIndex]}`),
+          );
+          const ansSim = jaccard(
+            thaiTokens(a.choices[a.correctIndex]),
+            thaiTokens(b.choices[b.correctIndex]),
+          );
+          assert.ok(
+            !(qaSim >= 0.52 && ansSim >= 0.52),
+            `Module ${modId} high semantic overlap between ${a.id} and ${b.id} (qa=${qaSim.toFixed(2)}, ans=${ansSim.toFixed(2)})`,
+          );
+        }
+      }
+    }
+
+    const microChecks: Array<[number, string[]]> = [
+      [1, ["150 วันทำการ", "ข้อ 29", "ข้อ 30", "15,000"]],
+      [2, ["มาตรา 18", "2563", "ม.33–36", "ศูนย์รับคำขออนุญาต"]],
+      [3, ["แจ้งเวียน", "ปน 0019", "รับรองรายงาน"]],
+      [4, ["บ้านเพื่อคนไทย", "Universal Design", "1 ตำบล 1 ผู้บริบาล"]],
+      [5, ["People-Centered", "ความลับ", "Secondary Methods"]],
+      [6, ["จปฐ.", "30,000", "นันทนาการ", "6 เดือน"]],
+      [7, ["รอมฎอน", "AIC", "Control (C)"]],
+      [8, ["260", "LD", "ADL", "เศษ 50"]],
+      [9, ["ปรับเป็นพินัย", "6/1", "ผู้แสดงความสามารถ", "ม.22"]],
+      [10, ["PDCA", "Dashboard", "Formative"]],
+      [11, ["13,446", "25 ไตรมาส", "Leave No One Behind"]],
+      [12, ["XLOOKUP", "Privacy Notice", "Data Controller"]],
+    ];
+    for (const [modId, keywords] of microChecks) {
+      const blob = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId)
+        .map((q) => `${q.question} ${q.choices.join(" ")} ${q.explanation}`)
+        .join(" ");
+      for (const kw of keywords) {
+        assert.ok(blob.includes(kw), `Module ${modId} quiz bank missing micro-detail: ${kw}`);
+      }
+    }
+  });
+
   it("supports getCheatSheetDrillQuestions with tiered ordering, 5 categories (incl. acronyms), and filters", () => {
     const allTagged = getCheatSheetDrillQuestions({ category: "all", tieredOrder: true });
     assert.ok(allTagged.length >= 360, `Expected >= 360 tagged questions, got ${allTagged.length}`);

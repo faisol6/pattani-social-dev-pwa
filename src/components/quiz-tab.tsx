@@ -514,7 +514,7 @@ export function QuizTab({
             title="ซ่อนช้อยส์ ก–ง เพื่อฝึกดึงคำตอบจากความจำเองก่อนเห็นตัวเลือก (กด Space เพื่อเปิดช้อยส์ได้)"
           >
             {hideQuizChoices ? <EyeOff size={14} /> : <Eye size={14} />}
-            {hideQuizChoices ? "🙈 ซ่อนช้อยส์ก่อนคิด: เปิดอยู่" : "👁️ ซ่อนช้อยส์ก่อนคิด (ปิด)"}
+            {hideQuizChoices ? "ซ่อนช้อยส์ก่อนคิด: เปิดอยู่" : "ซ่อนช้อยส์ก่อนคิด (ปิด)"}
           </button>
         </div>
       </div>
@@ -618,7 +618,7 @@ export function QuizTab({
                   }}
                 >
                   <Target size={14} />
-                  🎯 เฉพาะข้อที่ยังไม่ผ่าน ({drillUnmasteredLiveIds.length} ข้อ)
+                  เฉพาะข้อที่ยังไม่ผ่าน ({drillUnmasteredLiveIds.length} ข้อ)
                 </button>
 
                 {drillUnmasteredOnly ? (
@@ -704,7 +704,7 @@ export function QuizTab({
                     onClick={() => setRevealedQuestionKey(drillRevealKey)}
                   >
                     <Eye size={16} />
-                    👁️ คิดในใจแล้ว — เปิดช้อยส์ ก–ง
+                    คิดในใจแล้ว — เปิดช้อยส์ ก–ง
                   </button>
                   <p style={{ margin: "0.55rem 0 0", fontSize: "0.76rem", color: "var(--ink-muted)" }}>
                     ทิปคีย์บอร์ด: กด Space เพื่อเปิดช้อยส์ได้ทันที
@@ -916,7 +916,7 @@ export function QuizTab({
                   }}
                 >
                   <Target size={13} />
-                  🎯 เฉพาะข้อที่ยังไม่ผ่าน ({cheatUnmasteredLiveIds.length} ข้อ)
+                  เฉพาะข้อที่ยังไม่ผ่าน ({cheatUnmasteredLiveIds.length} ข้อ)
                 </button>
 
                 {cheatUnmasteredOnly ? (
@@ -974,7 +974,7 @@ export function QuizTab({
                   }}
                 >
                   {cheatTieredOrder ? <TrendingUp size={14} /> : <Shuffle size={14} />}
-                  {cheatTieredOrder ? "📈 ไต่ระดับ (พื้นฐาน → กลาง → โหด)" : "🔀 สลับข้อ & ช้อยส์"}
+                  {cheatTieredOrder ? "ไต่ระดับ (พื้นฐาน → กลาง → โหด)" : "สลับข้อ & ช้อยส์"}
                 </button>
               </div>
             </div>
@@ -1023,7 +1023,7 @@ export function QuizTab({
                     onClick={() => setRevealedQuestionKey(cheatRevealKey)}
                   >
                     <Eye size={16} />
-                    👁️ คิดในใจแล้ว — เปิดช้อยส์ ก–ง
+                    คิดในใจแล้ว — เปิดช้อยส์ ก–ง
                   </button>
                   <p style={{ margin: "0.55rem 0 0", fontSize: "0.76rem", color: "var(--ink-muted)" }}>
                     ทิปคีย์บอร์ด: กด Space เพื่อเปิดช้อยส์ได้ทันที
@@ -1596,7 +1596,7 @@ export function QuizTab({
                   onClick={() => setRevealedQuestionKey(mistakeRevealKey)}
                 >
                   <Eye size={16} />
-                  👁️ คิดในใจแล้ว — เปิดช้อยส์ ก–ง
+                  คิดในใจแล้ว — เปิดช้อยส์ ก–ง
                 </button>
                 <p style={{ margin: "0.55rem 0 0", fontSize: "0.76rem", color: "var(--ink-muted)" }}>
                   ทิปคีย์บอร์ด: กด Space เพื่อเปิดช้อยส์ได้ทันที
