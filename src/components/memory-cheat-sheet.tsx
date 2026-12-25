@@ -79,7 +79,7 @@ export function MemoryCheatSheet({ open, onToggleOpen, onOpenModule, onPracticeC
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
               <strong style={{ fontSize: "0.98rem", color: "var(--ink)" }}>
-                คัมภีร์สูตรจำ มาตรา · ตัวเลข · พ.ศ. · ชื่อย่อ (รวม 12 บท)
+                คัมภีร์สูตรจำ มาตรา · ตัวเลข · พ.ศ. · ชื่อย่อ · อังกฤษ (ครบ 14 บท)
               </strong>
               <span className="badge badge-gold">{totalItems} สูตรลัด</span>
             </div>

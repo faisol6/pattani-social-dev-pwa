@@ -1,5 +1,4 @@
 import { ESSAY_PROMPTS, INTERVIEW_QAS } from "../data/essays-and-interview.ts";
-import { FLASHCARDS } from "../data/flashcards.ts";
 import { STUDY_MODULES } from "../data/modules.ts";
 import { QUIZ_QUESTIONS } from "../data/questions.ts";
 import type {
@@ -89,14 +88,24 @@ export function parseQuizSession(raw: unknown): QuizSessionState {
   if (src.drillIndexByModule && typeof src.drillIndexByModule === "object") {
     for (const [k, v] of Object.entries(src.drillIndexByModule)) {
       const modId = Number(k);
-      if (Number.isInteger(modId) && modId >= 1 && modId <= 12 && typeof v === "number" && Number.isFinite(v) && v >= 0) {
+      if (
+        Number.isInteger(modId) &&
+        modId >= 1 &&
+        modId <= STUDY_MODULES.length &&
+        typeof v === "number" &&
+        Number.isFinite(v) &&
+        v >= 0
+      ) {
         drillIndexByModule[modId] = Math.min(1000, Math.floor(v));
       }
     }
   }
 
   const drillModuleId =
-    typeof src.drillModuleId === "number" && Number.isInteger(src.drillModuleId) && src.drillModuleId >= 1 && src.drillModuleId <= 12
+    typeof src.drillModuleId === "number" &&
+    Number.isInteger(src.drillModuleId) &&
+    src.drillModuleId >= 1 &&
+    src.drillModuleId <= STUDY_MODULES.length
       ? src.drillModuleId
       : 1;
 
@@ -482,10 +491,6 @@ export interface ReadinessMetrics {
   questionsCorrect: number;
   totalQuestions: number;
   overallAccuracy: number;
-  flashcardsMastered: number;
-  flashcardsUnsure: number;
-  flashcardsForgot: number;
-  totalFlashcards: number;
   readinessScore: number;
   moduleBreakdown: ModuleReadiness[];
 }
@@ -493,7 +498,6 @@ export interface ReadinessMetrics {
 export function computeReadinessMetrics(state: StudyProgressState): ReadinessMetrics {
   const totalModules = STUDY_MODULES.length;
   const totalQuestions = QUIZ_QUESTIONS.length;
-  const totalFlashcards = FLASHCARDS.length;
 
   const modulesCompleted = state.completedModuleIds.filter((id) =>
     STUDY_MODULES.some((m) => m.id === id),
@@ -532,20 +536,9 @@ export function computeReadinessMetrics(state: StudyProgressState): ReadinessMet
   const overallAccuracy =
     questionsAnswered > 0 ? Math.round((questionsCorrect / questionsAnswered) * 100) : 0;
 
-  let flashcardsMastered = 0;
-  let flashcardsUnsure = 0;
-  let flashcardsForgot = 0;
-  for (const card of FLASHCARDS) {
-    const r = state.flashcardRatings[card.id];
-    if (r === "mastered") flashcardsMastered += 1;
-    else if (r === "unsure") flashcardsUnsure += 1;
-    else if (r === "forgot") flashcardsForgot += 1;
-  }
-
   const modRatio = totalModules > 0 ? modulesCompleted / totalModules : 0;
   const quizMasteryRatio = totalQuestions > 0 ? questionsCorrect / totalQuestions : 0;
-  const cardRatio = totalFlashcards > 0 ? flashcardsMastered / totalFlashcards : 0;
-  const readinessScore = Math.round((modRatio * 0.4 + quizMasteryRatio * 0.45 + cardRatio * 0.15) * 100);
+  const readinessScore = Math.round((modRatio * 0.4 + quizMasteryRatio * 0.6) * 100);
 
   return {
     modulesCompleted,
@@ -554,17 +547,13 @@ export function computeReadinessMetrics(state: StudyProgressState): ReadinessMet
     questionsCorrect,
     totalQuestions,
     overallAccuracy,
-    flashcardsMastered,
-    flashcardsUnsure,
-    flashcardsForgot,
-    totalFlashcards,
     readinessScore,
     moduleBreakdown,
   };
 }
 
 export interface SearchHit {
-  type: "module" | "question" | "flashcard" | "essay" | "interview";
+  type: "module" | "question" | "essay" | "interview";
   id: string;
   moduleId?: number;
   title: string;
@@ -652,6 +641,7 @@ export function searchAllContent(query: string): SearchHit[] {
     if (
       item.question.toLowerCase().includes(q) ||
       item.explanation.toLowerCase().includes(q) ||
+      item.reference.toLowerCase().includes(q) ||
       item.choices.some((c) => c.toLowerCase().includes(q))
     ) {
       hits.push({
@@ -660,19 +650,6 @@ export function searchAllContent(query: string): SearchHit[] {
         moduleId: item.moduleId,
         title: `ข้อสอบ (บทที่ ${item.moduleId})`,
         snippet: item.question,
-      });
-    }
-  }
-
-  for (const card of FLASHCARDS) {
-    const backPlain = stripHighlightMarkers(card.back);
-    if (card.front.toLowerCase().includes(q) || backPlain.toLowerCase().includes(q)) {
-      hits.push({
-        type: "flashcard",
-        id: card.id,
-        moduleId: card.moduleId,
-        title: `แฟลชการ์ด · ${card.tag} (บทที่ ${card.moduleId})`,
-        snippet: card.front,
       });
     }
   }

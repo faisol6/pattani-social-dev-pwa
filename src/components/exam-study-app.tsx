@@ -8,7 +8,6 @@ import {
   CloudOff,
   ExternalLink,
   FileEdit,
-  Layers,
   LogOut,
   Moon,
   RefreshCw,
@@ -21,7 +20,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { CurriculumTab } from "@/components/curriculum-tab";
 import { EssayTab } from "@/components/essay-tab";
-import { FlashcardsTab } from "@/components/flashcards-tab";
 import { InterviewTab } from "@/components/interview-tab";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { QuizTab, type QuizSubMode } from "@/components/quiz-tab";
@@ -53,7 +51,6 @@ import {
 } from "@/lib/study-store";
 import type {
   CheatSheetCategoryId,
-  FlashcardRating,
   FontScale,
   MockExamRecord,
   QuizSessionState,
@@ -62,7 +59,7 @@ import type {
   StudyProgressState,
 } from "@/types/study";
 
-type MainTab = "curriculum" | "quiz" | "flashcards" | "essay" | "interview";
+type MainTab = "curriculum" | "quiz" | "essay" | "interview";
 type CloudSyncStatus = "idle" | "syncing" | "synced" | "error";
 
 const DEFAULT_SNAPSHOT = createDefaultProgress();
@@ -467,13 +464,6 @@ export function ExamStudyApp() {
     }));
   };
 
-  const rateFlashcard = (cardId: string, rating: FlashcardRating) => {
-    commitProgress((prev) => ({
-      ...prev,
-      flashcardRatings: { ...prev.flashcardRatings, [cardId]: rating },
-    }));
-  };
-
   const updateEssayDraft = (essayId: string, text: string) => {
     commitProgress((prev) => ({
       ...prev,
@@ -559,9 +549,6 @@ export function ExamStudyApp() {
       }));
       setActiveTab("quiz");
       safeScrollTop();
-    } else if (hit.type === "flashcard") {
-      setActiveTab("flashcards");
-      safeScrollTop();
     } else if (hit.type === "essay") {
       setActiveTab("essay");
       safeScrollTop();
@@ -572,9 +559,8 @@ export function ExamStudyApp() {
   };
 
   const navItems: { id: MainTab; label: string; shortLabel: string; Icon: typeof BookOpen }[] = [
-    { id: "curriculum", label: "เนื้อหา 12 บท", shortLabel: "เนื้อหา", Icon: BookOpen },
+    { id: "curriculum", label: `เนื้อหา ${metrics.totalModules} บท`, shortLabel: "เนื้อหา", Icon: BookOpen },
     { id: "quiz", label: `ข้อสอบ (${metrics.totalQuestions})`, shortLabel: "ข้อสอบ", Icon: ClipboardCheck },
-    { id: "flashcards", label: `แฟลชการ์ด (${metrics.totalFlashcards})`, shortLabel: "การ์ด", Icon: Layers },
     { id: "essay", label: "อัตนัย & โครงการ", shortLabel: "อัตนัย", Icon: FileEdit },
     { id: "interview", label: "สัมภาษณ์ 100", shortLabel: "สัมภาษณ์", Icon: UserCheck },
   ];
@@ -591,7 +577,7 @@ export function ExamStudyApp() {
             </div>
             <div className="brand-text">
               <p className="brand-title">นักพัฒนาสังคม · พมจ.ปัตตานี</p>
-              <p className="brand-sub">ฉบับอันดับ 1 · 12 บท · {metrics.totalQuestions} ข้อสอบ · {metrics.totalFlashcards} การ์ด</p>
+              <p className="brand-sub">v9 ครบ 13 หัวข้อจริง · {metrics.totalModules} บท · {metrics.totalQuestions} ข้อสอบ · สอบ 16 ม.ค. 70</p>
             </div>
           </div>
 
@@ -749,10 +735,6 @@ export function ExamStudyApp() {
           />
         ) : null}
 
-        {activeTab === "flashcards" ? (
-          <FlashcardsTab progress={progress} onRateFlashcard={rateFlashcard} />
-        ) : null}
-
         {activeTab === "essay" ? (
           <EssayTab
             progress={progress}
@@ -774,7 +756,7 @@ export function ExamStudyApp() {
         ) : null}
       </main>
 
-      {/* Mobile 5-Tab Bottom Bar */}
+      {/* Mobile 4-Tab Bottom Bar */}
       <nav className="bottom-nav" aria-label="แถบนำทางมือถือ">
         <div className="bottom-nav-grid">
           {navItems.map(({ id, shortLabel, Icon }) => {
@@ -847,7 +829,7 @@ export function ExamStudyApp() {
                 </div>
 
                 <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                  ทุกครั้งที่ตอบข้อสอบ เปลี่ยนข้อ เปลี่ยนบท ติ๊กอ่านจบ จดโน้ต หรือทำแฟลชการ์ด ระบบจะซิงก์ขึ้นคลาวด์อัตโนมัติ เพียงเปิดอีกเครื่องแล้วล็อกอินบัญชี Google เดียวกันก็ทำต่อจากข้อเดิมได้ทันทีครับ
+                  ทุกครั้งที่ตอบข้อสอบ เปลี่ยนข้อ เปลี่ยนบท ติ๊กอ่านจบ จดโน้ต หรือเขียนอัตนัย ระบบจะซิงก์ขึ้นคลาวด์อัตโนมัติ เพียงเปิดอีกเครื่องแล้วล็อกอินบัญชี Google เดียวกันก็ทำต่อจากข้อเดิมได้ทันทีครับ
                 </p>
 
                 {cloudError ? (
@@ -875,7 +857,7 @@ export function ExamStudyApp() {
             ) : (
               <div className="stack-sm">
                 <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-                  ล็อกอินด้วยบัญชี Google เดียวกันทั้งบนมือถือและคอมพิวเตอร์ เพื่อซิงก์ <strong>ตำแหน่งบท/ข้อที่ทำค้างอยู่</strong>, ประวัติข้อสอบ {metrics.totalQuestions} ข้อ, ข้อที่เคยผิด, แฟลชการ์ด, อัตนัย และโน้ตส่วนตัวแบบเรียลไทม์อัตโนมัติ
+                  ล็อกอินด้วยบัญชี Google เดียวกันทั้งบนมือถือและคอมพิวเตอร์ เพื่อซิงก์ <strong>ตำแหน่งบท/ข้อที่ทำค้างอยู่</strong>, ประวัติข้อสอบ {metrics.totalQuestions} ข้อ, ข้อที่เคยผิด, อัตนัย และโน้ตส่วนตัวแบบเรียลไทม์อัตโนมัติ
                 </p>
                 <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--ink-muted)" }}>
                   ข้อมูลที่ทำไว้ในเครื่องนี้ ({metrics.questionsAnswered} ข้อ · {formatQuizResumeLabel(progress.quizSession)}) จะถูกรวมขึ้นคลาวด์ให้อัตโนมัติ ไม่หายครับ
@@ -940,7 +922,7 @@ export function ExamStudyApp() {
                 type="search"
                 autoFocus
                 className="text-input"
-                placeholder="ค้นหาคำสำคัญ เช่น เศวต, 337, PDPA, ตราครุฑ, NRM, Transect Walk, Kirkpatrick..."
+                placeholder="ค้นหาคำสำคัญ เช่น เงื่อนไขสัญลักษณ์, If-Clause, vulnerable, เศวต, 337, PDPA, ตราครุฑ..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -951,7 +933,7 @@ export function ExamStudyApp() {
 
             {searchQuery.trim().length < 2 ? (
               <p style={{ margin: "0.35rem 0", fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง 12 บท (รวมกฎสยองขวัญ), {metrics.totalQuestions} ข้อสอบ, {metrics.totalFlashcards} แฟลชการ์ด, อัตนัย 8 ข้อ และสัมภาษณ์ 15 ข้อ
+                พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นหาพร้อมกันทั้ง {metrics.totalModules} บท (รวมกฎสยองขวัญ), {metrics.totalQuestions} ข้อสอบ, อัตนัย 8 ข้อ และสัมภาษณ์ 15 ข้อ
               </p>
             ) : searchHits.length === 0 ? (
               <p style={{ margin: "0.5rem 0", fontSize: "0.86rem", color: "var(--ink-muted)" }}>

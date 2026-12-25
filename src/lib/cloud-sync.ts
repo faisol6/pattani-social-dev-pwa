@@ -135,7 +135,7 @@ function buildWritableFields(progress: StudyProgressState, deviceId: string) {
     serialized = JSON.stringify(trimmed);
   }
   const session = progress.quizSession;
-  const lastQuizModuleId = Math.min(12, Math.max(1, Math.floor(session.drillModuleId || 1)));
+  const lastQuizModuleId = Math.min(14, Math.max(1, Math.floor(session.drillModuleId || 1)));
   const rawIdx =
     session.mode === "cheatsheet"
       ? session.cheatIndex

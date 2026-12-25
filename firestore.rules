@@ -7,7 +7,7 @@ rules_version = '2';
 //     progressJson: string (required, size 2..250000)
 //     lastDeviceId: string (required, size 1..64)
 //     lastQuizMode: string (required, in ['drill', 'cheatsheet', 'mock', 'mistakes'])
-//     lastQuizModuleId: int (required, 1..12)
+//     lastQuizModuleId: int (required, 1..20)
 //     lastQuizQuestionIndex: int (required, 0..1000)
 //     answeredCount: int (required, 0..1000)
 //     createdAt: timestamp (required, immutable)
@@ -83,7 +83,7 @@ service cloud.firestore {
         && data.lastQuizMode in ['drill', 'cheatsheet', 'mock', 'mistakes']
         && data.lastQuizModuleId is int
         && data.lastQuizModuleId >= 1
-        && data.lastQuizModuleId <= 12
+        && data.lastQuizModuleId <= 20
         && data.lastQuizQuestionIndex is int
         && data.lastQuizQuestionIndex >= 0
         && data.lastQuizQuestionIndex <= 1000

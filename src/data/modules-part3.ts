@@ -197,7 +197,7 @@ export const MODULES_PART_3: StudyModule[] = [
     id: 12,
     slug: "bonus-office-info-pdpa",
     tier: "B",
-    tierLabel: "TIER B · โบนัสตามคุณสมบัติประกาศ",
+    tierLabel: "TIER B · โบนัสเสริม (ออกแทรก PDPA/ข้อมูลข่าวสาร + ใช้โชว์สัมภาษณ์)",
     shortTitle: "โบนัส: MS Office, พ.ร.บ.ข้อมูลข่าวสาร 2540 & PDPA 2562",
     officialTitle: "โบนัสตามคุณสมบัติประกาศ: MS Word/Excel/PowerPoint, พ.ร.บ.ข้อมูลข่าวสารของราชการ 2540 และ PDPA 2562",
     estimatedMinutes: 20,

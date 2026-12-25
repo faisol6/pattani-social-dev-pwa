@@ -120,7 +120,7 @@ export function CurriculumTab({
             onClick={() => onSelectModule(null)}
           >
             <ArrowLeft size={16} />
-            สารบัญ 12 บท
+            สารบัญ {STUDY_MODULES.length} บท
           </button>
           <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
             <button
@@ -206,7 +206,7 @@ export function CurriculumTab({
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.45rem", marginBottom: "0.55rem" }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
               <span className={`badge ${tierBadgeClass(activeModule.tier)}`}>{activeModule.tierLabel}</span>
-              <span className="badge badge-primary">บทที่ {activeModule.id} / 12</span>
+              <span className="badge badge-primary">บทที่ {activeModule.id} / {STUDY_MODULES.length}</span>
               <span className="badge badge-neutral">
                 <Clock size={12} /> ~{activeModule.estimatedMinutes} นาที
               </span>
@@ -500,7 +500,7 @@ export function CurriculumTab({
               className="btn-primary"
               onClick={() => onSelectModule(null)}
             >
-              ครบทั้ง 12 บทแล้ว
+              ครบทั้ง {STUDY_MODULES.length} บทแล้ว
             </button>
           )}
         </nav>
@@ -510,6 +510,15 @@ export function CurriculumTab({
 
   // ===== MODULE DIRECTORY + HERO + LIVE FACT SHEET =====
   const resumeId = progress.lastReadModuleId ?? 1;
+  const todayBangkokIso = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const examMs = Date.parse(`${EXAM_ANNOUNCEMENT.writtenExamDateIso}T00:00:00+07:00`);
+  const todayMs = Date.parse(`${todayBangkokIso}T00:00:00+07:00`);
+  const daysUntilExam = Math.max(0, Math.round((examMs - todayMs) / 86_400_000));
 
   return (
     <div className="stack-md">
@@ -518,15 +527,61 @@ export function CurriculumTab({
         <p className="hero-kicker">
           เป้าอันดับ 1 · พมจ.ปัตตานี · ตำแหน่งนักพัฒนาสังคม (เลขที่ {EXAM_ANNOUNCEMENT.positionNumber})
         </p>
-        <h1 className="hero-title">คัมภีร์เตรียมสอบครบ 12 บท (Tier S / A / B)</h1>
+        <h1 className="hero-title">คัมภีร์เตรียมสอบครบ 13 หัวข้อจริง + โบนัส ({metrics.totalModules} บท)</h1>
         <p className="hero-meta">
           เงินเดือน {EXAM_ANNOUNCEMENT.salaryBaht.toLocaleString("th-TH")} บ. · เป้าข้อเขียน 90+ และสัมภาษณ์ 90+ (เกณฑ์ผ่าน 60% ทั้ง 2 รอบ) · ตำราเต็ม + โน้ตภาพ 1 หน้า + กฎสยองขวัญ + Active Recall
         </p>
 
+        {/* Exam Countdown & Verified Seat Card */}
+        <div
+          style={{
+            marginTop: "0.85rem",
+            borderRadius: "14px",
+            background: "rgba(255,255,255,0.13)",
+            border: "1px solid rgba(255,255,255,0.28)",
+            padding: "0.75rem 0.9rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.3rem",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.45rem" }}>
+            <strong style={{ fontSize: "0.95rem", color: "#fff8d6" }}>
+              {daysUntilExam > 0 ? `นับถอยหลัง ${daysUntilExam} วัน` : "วันสอบจริงวันนี้!"} · {EXAM_ANNOUNCEMENT.writtenExamDateThai} ({EXAM_ANNOUNCEMENT.writtenExamTime})
+            </strong>
+            <span
+              style={{
+                background: "#faf6ee",
+                color: "#0b4648",
+                fontWeight: 700,
+                fontSize: "0.74rem",
+                borderRadius: "999px",
+                padding: "0.18rem 0.62rem",
+              }}
+            >
+              คู่แข่ง {EXAM_ANNOUNCEMENT.totalApplicants} คน · ปรนัย 100%
+            </span>
+          </div>
+          <div style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.94)", lineHeight: 1.5 }}>
+            {EXAM_ANNOUNCEMENT.writtenExamVenue} · เลขประจำตัวสอบ <strong>{EXAM_ANNOUNCEMENT.candidateSeatNumber}</strong> · {EXAM_ANNOUNCEMENT.candidateRoom}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem", fontSize: "0.77rem", color: "rgba(255,255,255,0.88)" }}>
+            <span>ตรวจตัวสะกดชื่อ: &ldquo;{EXAM_ANNOUNCEMENT.candidateRegisteredName}&rdquo; (แก้ภายใน {EXAM_ANNOUNCEMENT.nameCorrectionDeadline})</span>
+            <a
+              href={EXAM_ANNOUNCEMENT.announcementPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#ffe99a", fontWeight: 700, textDecoration: "underline" }}
+            >
+              เปิดประกาศ PDF ทางการ
+            </a>
+          </div>
+        </div>
+
         <div style={{ marginTop: "0.95rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem", fontWeight: 600, marginBottom: "0.35rem" }}>
             <span>
-              ความพร้อมโดยรวม ({metrics.modulesCompleted}/12 บท · ข้อสอบ {metrics.questionsAnswered}/{metrics.totalQuestions} · การ์ดจำแม่น {metrics.flashcardsMastered}/{metrics.totalFlashcards})
+              ความพร้อมโดยรวม ({metrics.modulesCompleted}/{metrics.totalModules} บท · ทำข้อสอบถูก {metrics.questionsCorrect}/{metrics.totalQuestions} ข้อ)
             </span>
             <span>{metrics.readinessScore}%</span>
           </div>
@@ -617,7 +672,7 @@ export function CurriculumTab({
             }}
           >
             <Brain size={15} />
-            สูตรจำ มาตรา·ตัวเลข·พ.ศ.
+            สูตรจำ มาตรา·ตัวเลข·อังกฤษ
           </button>
         </div>
       </section>
@@ -629,7 +684,7 @@ export function CurriculumTab({
         onResetFacts={onResetLiveFacts}
       />
 
-      {/* Interactive Memory Cheat Sheet (พ.ศ. / ตัวเลข / มาตรา / หน่วยงาน) */}
+      {/* Interactive Memory Cheat Sheet (พ.ศ. / ตัวเลข / มาตรา / หน่วยงาน / อังกฤษ) */}
       <MemoryCheatSheet
         open={cheatSheetOpen}
         onToggleOpen={() => setCheatSheetOpen((prev) => !prev)}
@@ -673,10 +728,10 @@ export function CurriculumTab({
 
         <div className="chip-row">
           <button type="button" className={`chip ${tierFilter === "all" ? "active" : ""}`} onClick={() => setTierFilter("all")}>
-            ทั้งหมด (12 บท)
+            ทั้งหมด ({STUDY_MODULES.length} บท)
           </button>
           <button type="button" className={`chip ${tierFilter === "S" ? "active" : ""}`} onClick={() => setTierFilter("S")}>
-            🔥 Tier S เก็บเต็ม (1–4)
+            🔥 Tier S เก็บเต็ม+ตัดเชือก (1–4, 13–14)
           </button>
           <button type="button" className={`chip ${tierFilter === "A" ? "active" : ""}`} onClick={() => setTierFilter("A")}>
             ⚡ Tier A งานสังคม & กฎหมาย (5–10)
@@ -691,13 +746,13 @@ export function CurriculumTab({
         <input
           type="search"
           className="text-input"
-          placeholder="กรองชื่อบทหรือคำสำคัญ เช่น สารบรรณ, มาตรา 33, PDPA, PRA, บ้านเมืองที่ดี..."
+          placeholder="กรองชื่อบทหรือคำสำคัญ เช่น เงื่อนไขสัญลักษณ์, If-Clause, สารบรรณ, มาตรา 33, PDPA..."
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
         />
       </section>
 
-      {/* 12 Module Cards */}
+      {/* Module Cards */}
       <div className="stack-sm">
         {filteredModules.map((mod) => {
           const done = progress.completedModuleIds.includes(mod.id);

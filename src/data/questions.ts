@@ -2,11 +2,13 @@ import type { CheatSheetCategoryId, QuizQuestion } from "../types/study.ts";
 import { QUESTIONS_PART_1 } from "./questions-part1.ts";
 import { QUESTIONS_PART_2 } from "./questions-part2.ts";
 import { QUESTIONS_PART_3 } from "./questions-part3.ts";
+import { QUESTIONS_PART_4 } from "./questions-part4.ts";
 
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   ...QUESTIONS_PART_1,
   ...QUESTIONS_PART_2,
   ...QUESTIONS_PART_3,
+  ...QUESTIONS_PART_4,
 ];
 
 export function getQuestionsByModule(moduleId: number): QuizQuestion[] {

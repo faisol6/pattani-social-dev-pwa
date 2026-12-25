@@ -1,6 +1,8 @@
 :root,
 [data-theme="paper"] {
   color-scheme: light;
+  --font-body: "Sarabun";
+  --font-heading: "Prompt";
   --bg: #f8f5ef;
   --bg-subtle: #eee8dc;
   --surface: #ffffff;
@@ -346,7 +348,7 @@ a:focus-visible {
   max-width: 600px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.15rem;
 }
 

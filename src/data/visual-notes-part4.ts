@@ -1,0 +1,139 @@
+import type { VisualNotePage } from "../types/study.ts";
+
+export const VISUAL_NOTES_PART_4: Record<number, VisualNotePage> = {
+  13: {
+    moduleId: 13,
+    tagline: "==อนุกรม 6 สเต็ป== · ==เงื่อนไขสัญลักษณ์== · ==p→q ≡ ~q→~p== · ==ลดซ้อน ≠ บวกตรง==",
+    metaRightTop: "TIER S · วิชาใหม่ 25 ธ.ค. 69 (ข้อ 12)",
+    metaRightBottom: "อ่าน ==55 นาที== · ตัวตัดเชือก ==660 คน==",
+    diagramTitle: "4 เสาหลักคิดวิเคราะห์ (ฉบับภาค ก. ก.พ. ปราบ 660 คน)",
+    diagramCards: [
+      {
+        badge: "① อนุกรม & สูตรคำนวณไว",
+        subtitle: "ไล่ 6 สเต็ป: แฉก·เว้น·สะสม·กำลัง·คูณ·เศษ",
+        bullets: [
+          "ลดราคาซ้อน ==20% + 10%== → จ่าย ==0.8×0.9 = 0.72== = ==ลดจริง 28%== (ไม่ใช่ 30%!)",
+          "แรงงานผกผัน: ==คน₁ × วัน₁ = คน₂ × วัน₂== · ทำงานร่วม: ==(A×B)/(A+B)==",
+          "ความเร็วเฉลี่ยไป–กลับเท่ากัน: ==2v₁v₂ / (v₁+v₂)== · ทวนน้ำ ==เรือ−น้ำ==",
+          "เสาไฟแนวตรง: ==(ระยะ÷ช่อง)+1== · หัว–ขา 4 ขา = ==(ขา − 2×หัว) ÷ 2==",
+        ],
+      },
+      {
+        badge: "② ตารางข้อมูล & สถิติ",
+        subtitle: "ฐานเก่า · จุดร้อยละ · ค่ากลาง",
+        bullets: [
+          "อัตราเปลี่ยนแปลง = ==((ใหม่ − เก่า) ÷ เก่า) × 100== (ตัวส่วน==ค่าเก่า==เสมอ!)",
+          "==60% → 75%== = เพิ่ม ==15 จุดร้อยละ== แต่เพิ่มขึ้น ==25%== (15/60×100)",
+          "==20 → 60== = 'เป็น ==3 เท่า==' แต่ 'เพิ่มขึ้น ==2 เท่า=='",
+          "==Mean== (อ่อนไหวค่าโดด) · ==Median== (เรียงแล้วตัวกลาง) · ==Mode== (ซ้ำสุด)",
+        ],
+      },
+      {
+        badge: "③ เงื่อนไขสัญลักษณ์ & ตรรกศาสตร์",
+        subtitle: "Boolean Logic สาย ICT เก็บเต็ม!",
+        bullets: [
+          "แปลงปฏิเสธก่อนเสมอ: ==≱ → <== · ==≰ → >== · ==≠ → < หรือ >==",
+          "ลำดับพลังทิศเดียวกัน: ==> ชนะ ≥ ชนะ === · ชนกันสวนทาง = ==ไม่แน่ชัด==",
+          "==A ≥ B== แล้วถาม ==A > B== → ตอบ =='ไม่แน่ชัด'== (ห้ามตอบจริง/เท็จ!)",
+          "สมมูลทองคำ: ==p → q ≡ ~q → ~p== (รู้แค่ q หรือ ~p ==สรุปไม่ได้!==)",
+        ],
+      },
+      {
+        badge: "④ เชิงภาษา & เงื่อนไขภาษา",
+        subtitle: "จับใจความ · ล็อก Anchor · ดี/ร้าย",
+        bullets: [
+          "อ่านจับใจความ: ==ตอบตามบทความ 100%== · ระวังคำสุดโต่ง (`ทั้งหมด/เท่านั้น`)",
+          "เงื่อนไขภาษา: ==ล็อกข้อมูลตายตัว (Anchor)== ลงตารางก่อน แล้วกา × ช่องห้าม",
+          "เรียงประโยค: ==เปิดไม่มีคำเชื่อม== → จับคู่สรรพนาม → ปิด `ดังนั้น/จึงควร`",
+          "ภาษาไทยราชการ: =='ถูก' = เรื่องร้าย== · =='ได้รับ' = เรื่องดี== (ตัดคำฟุ่มเฟือย `ทำการ`)",
+        ],
+      },
+    ],
+    graphTitle: "บันไดกับดักคำนวณไว (จำผลลัพธ์จริง vs ค่าหลอก!)",
+    graphKind: "bar",
+    graphXAxisLabel: "โจทย์กับดักยอดฮิต",
+    graphYAxisLabel: "ค่าจริงที่ถูกต้อง",
+    graphPoints: [
+      { label: "ลด 20%+10%", sublabel: "ไม่ใช่ 30%", value: 28, displayValue: "ลด 28%" },
+      { label: "ไป60 กลับ40", sublabel: "ไม่ใช่ 50", value: 48, displayValue: "48 km/h" },
+      { label: "60%→75%", sublabel: "ไม่ใช่ 15%", value: 25, displayValue: "+25%" },
+      { label: "20→60", sublabel: "เป็น 3 เท่า", value: 2, displayValue: "เพิ่ม 2 เท่า" },
+    ],
+    exampleTitle: "แปลงร่างโหมด Dev: คิดวิเคราะห์ = ตรรกะโค้ดในห้องสอบ P305",
+    exampleBullets: [
+      "เงื่อนไขสัญลักษณ์ `≱` = `!(a >= b)` = `a < b` · เครื่องหมายสวนทาง = ==Indeterminate (ไม่แน่ชัด)==",
+      "ตรรกศาสตร์ `if (p) q;` ⇒ รู้ `!q` สรุป `!p` ได้ แต่รู้ `q` หรือ `!p` ==ห้ามสรุปย้อนกลับ!==",
+      "อุปมาอุปไมย: ==ล็อกทิศซ้าย→ขวา== เสมอ เช่น `หมอ : รพ.` ≠ `โรงเรียน : ครู`",
+    ],
+    trapOneLiner:
+      "==ลดซ้อน 20%+10% = ลด 28%== · ==A ≥ B ถาม A > B = ไม่แน่ชัด== · ==P→Q ห้ามสรุป Q→P== · ==ถูก = เรื่องร้าย / ได้รับ = เรื่องดี==",
+  },
+
+  14: {
+    moduleId: 14,
+    tagline: "==SVA ตัวหลอก== · ==Although vs Despite== · ==If-Clause 4 แบบ== · ==Reading Scan==",
+    metaRightTop: "TIER S · วิชาใหม่ 25 ธ.ค. 69 (ข้อ 13)",
+    metaRightBottom: "อ่าน ==55 นาที== · ตัวตัดเชือก ==660 คน==",
+    diagramTitle: "4 เสาหลักภาษาอังกฤษ (สูตรตอบใน 10 วิ)",
+    diagramCards: [
+      {
+        badge: "① ศัพท์ราชการ & ศัพท์ พม.",
+        subtitle: "High-Yield Vocabulary & คู่สับสน",
+        bullets: [
+          "ราชการ: ==implement== (ปฏิบัติ) · ==allocate== (จัดสรร) · ==eligible== (มีสิทธิ) · ==comply with== (ปฏิบัติตาม) · ==mandatory== (บังคับ)",
+          "พม./สังคม: ==vulnerable== (เปราะบาง) · ==empowerment== (เสริมพลัง) · ==rehabilitation== (ฟื้นฟู) · ==accessibility== (เข้าถึง) · ==subsidy== (อุดหนุน)",
+          "Phrasal Verbs: ==carry out== (ดำเนินการ) · ==put off== (เลื่อน) · ==look into== (ตรวจ) · ==turn down== (ปฏิเสธ) · ==call off== (ยกเลิก)",
+          "คู่สับสน: ==affect(V)/effect(N)== · ==fewer(นับได้)/less(นับไม่ได้)== · ==adapt(ปรับ)/adopt(นำมาใช้)==",
+        ],
+      },
+      {
+        badge: "② Tenses & S-V Agreement",
+        subtitle: "ดูคำใบ้เวลา + เช็กประธานตัวจริง",
+        bullets: [
+          "==since/for/so far== → `has/have + V.3` · ==yesterday/ago/last== → `V.2` · ==by the time+V.2== → `had + V.3`",
+          "==along with / as well as== → ยึด==ประธานตัวหน้าสุด== · ==Neither..nor== → ยึด==ตัวใกล้กริยา==",
+          "==The number of== → ==V.เอกพจน์== (`is`) · ==A number of== → ==V.พหูพจน์== (`are`)",
+          "==information / equipment / advice / news== → นับไม่ได้ + ==V.เอกพจน์== (ห้ามเติม s!) · Passive = ==be + V.3==",
+        ],
+      },
+      {
+        badge: "③ If-Clause & คู่คำเชื่อมดัก",
+        subtitle: "S+V vs Noun/V-ing · Relative",
+        bullets: [
+          "==Although / Because / While== + ==S + V== ↔ ==Despite / Because of / During== + ==N / V-ing==",
+          "If-Clause: ==0== (V.1, V.1) · ==1== (V.1, will+V.1) · ==2== (V.2/were, would+V.1) · ==3== (had V.3, would have V.3)",
+          "Inversion: ==Should you...== (T1) · ==Were I...== (T2) · ==Had I known...== (T3)",
+          "==look forward to / be used to== + ==V-ing== · ห้ามใช้ ==that== หลังเครื่องหมาย `,`!",
+        ],
+      },
+      {
+        badge: "④ Reading Comprehension (2 นาที)",
+        subtitle: "อ่านคำถามก่อน → Scan Keyword",
+        bullets: [
+          "==Main Idea==: ประโยคแรก + ท้าย + ชื่อเรื่อง (ตัดช้อยส์แคบเกิน/สุดโต่ง)",
+          "==Specific Detail==: Scan ตัวเลข/ชื่อเฉพาะ → ระวังคำ Paraphrase",
+          "==NOT / EXCEPT==: ตัดช้อยส์ที่ตรงกับเรื่อง 3 ข้อ เหลือข้อไม่มี/ขัดแย้ง",
+          "==Reference (it/they)==: ย้อนประโยคก่อนหน้า + เช็กเอกพจน์/พหูพจน์",
+        ],
+      },
+    ],
+    graphTitle: "4 โครงสร้าง If-Clause (เช็กฝั่ง If vs ฝั่งผลลัพธ์)",
+    graphKind: "ladder",
+    graphXAxisLabel: "ประเภท If-Clause",
+    graphYAxisLabel: "ระดับความสมมติ",
+    graphPoints: [
+      { label: "Type 0", sublabel: "Fact จริง", value: 25, displayValue: "V.1 → V.1" },
+      { label: "Type 1", sublabel: "เป็นไปได้", value: 50, displayValue: "V.1 → will" },
+      { label: "Type 2", sublabel: "ฝันปัจจุบัน", value: 75, displayValue: "were → would" },
+      { label: "Type 3", sublabel: "สายอดีต", value: 100, displayValue: "had V.3 → w.have V.3" },
+    ],
+    exampleTitle: "สูตรตัดช้อยส์อังกฤษ 10 วินาที (เทียบสายอ่าน Doc Dev)",
+    exampleBullets: [
+      "เจอ ==Despite of== → กาทิ้งทันที! (ใช้ `Despite` หรือ `In spite of` + ==N/V-ing== เท่านั้น)",
+      "เจอ ==If it will rain== → กาทิ้งทันที! (ฝั่ง If ของ Type 1 ใช้ `rains`)",
+      "เจอ ==, that== หลังลูกน้ำ หรือ ==look forward to hear== → กาทิ้งทันที! (ต้อง `which/who` และ `hearing`)",
+    ],
+    trapOneLiner:
+      "==The number of = เอกพจน์== ≠ ==A number of = พหูพจน์== · ==Despite (ไม่มี of!) + N/V-ing== · ==information/equipment ห้ามเติม s== · ==to + V-ing (look forward to / be used to)==",
+  },
+};

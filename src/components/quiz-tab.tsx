@@ -296,7 +296,7 @@ export function QuizTab({
     });
     const modSummary =
       sortedMods.length === STUDY_MODULES.length
-        ? "ครบ 12 บท"
+        ? `ครบ ${STUDY_MODULES.length} บท`
         : sortedMods.length <= 4
           ? `บท ${sortedMods.join(", ")}`
           : `เลือกเอง ${sortedMods.length} บท`;
@@ -1358,7 +1358,7 @@ export function QuizTab({
                   <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.25rem", flexWrap: "wrap" }}>
                     <SlidersHorizontal size={18} style={{ color: "var(--primary)" }} />
                     <h1 style={{ margin: 0, fontSize: "1.14rem" }}>จำลองสอบเลือกบทเอง / เฉพาะบทที่อ่านจบแล้ว</h1>
-                    <span className="badge badge-primary">ไม่ต้องรออ่านครบ 12 บท!</span>
+                    <span className="badge badge-primary">ไม่ต้องรออ่านครบ {STUDY_MODULES.length} บท!</span>
                   </div>
                   <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
                     อ่านจบไปกี่บทก็จับเวลาสอบรวมเฉพาะบทเหล่านั้นได้ทันที พร้อมสลับลำดับข้อและสลับช้อยส์ทุกครั้ง
@@ -1381,9 +1381,25 @@ export function QuizTab({
                     type="button"
                     className="btn-ghost"
                     style={{ fontSize: "0.8rem" }}
-                    onClick={() => setCustomSelectedModules([1, 2, 3, 4])}
+                    onClick={() => setCustomSelectedModules([13, 14])}
                   >
-                    Tier S (บท 1–4)
+                    🔥 วิชาใหม่ 25 ธ.ค. (บท 13–14)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14])}
+                  >
+                    🎯 13 หัวข้อสอบจริง (ไม่รวมบท 12)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: "0.8rem" }}
+                    onClick={() => setCustomSelectedModules([1, 2, 3, 4, 13, 14])}
+                  >
+                    Tier S (บท 1–4, 13–14)
                   </button>
                   <button
                     type="button"
@@ -1399,7 +1415,7 @@ export function QuizTab({
                     style={{ fontSize: "0.8rem" }}
                     onClick={() => setCustomSelectedModules(STUDY_MODULES.map((m) => m.id))}
                   >
-                    เลือกทั้งหมด 12 บท
+                    เลือกทั้งหมด {STUDY_MODULES.length} บท
                   </button>
                   <button
                     type="button"
@@ -1500,12 +1516,12 @@ export function QuizTab({
                 </div>
               </section>
 
-              {/* Full 12-Chapter Presets */}
+              {/* Full Syllabus Presets */}
               <section className="card stack-md">
                 <div>
-                  <h2 style={{ margin: "0 0 0.3rem", fontSize: "1.06rem" }}>จำลองสอบสนามจริงครบทั้ง 12 บท (สลับช้อยส์อัตโนมัติ)</h2>
+                  <h2 style={{ margin: "0 0 0.3rem", fontSize: "1.06rem" }}>จำลองสอบสนามจริงครบ {STUDY_MODULES.length} บท / 13 หัวข้อประกาศแก้ไข (สลับช้อยส์อัตโนมัติ)</h2>
                   <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                    สุ่มสมดุลครบทุกบททั้ง 12 หมวดจากคลัง {totalQuestionCount} ข้อ เมื่อส่งกระดาษคำตอบจะคำนวณเกณฑ์ผ่าน 60% พร้อมกราฟชี้เป้าจุดอ่อนรายบท
+                    สุ่มสมดุลจากคลัง {totalQuestionCount} ข้อ เมื่อส่งกระดาษคำตอบจะคำนวณเกณฑ์ผ่าน 60% พร้อมกราฟชี้เป้าจุดอ่อนรายบท (ชุด 100 ข้อเน้น 13 หัวข้อสอบจริงตามประกาศ 25 ธ.ค. 69)
                   </p>
                 </div>
                 <div className="grid-3">
@@ -1513,31 +1529,39 @@ export function QuizTab({
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startPresetMock(36, 40, "ชุดอุ่นเครื่อง 36 ข้อ (ครบ 12 บท)")}
+                    onClick={() => startPresetMock(42, 45, "ชุดอุ่นเครื่อง 42 ข้อ (ครบ 14 บท)")}
                   >
-                    <span className="badge badge-primary">40 นาที</span>
-                    <strong>ชุดอุ่นเครื่อง 36 ข้อ</strong>
-                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>ครบทั้ง 12 บท (บทละ 3 ข้อ) เหมาะทวนไว</span>
+                    <span className="badge badge-primary">45 นาที</span>
+                    <strong>ชุดอุ่นเครื่อง 42 ข้อ</strong>
+                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>ครบทั้ง 14 บท (บทละ 3 ข้อ) เหมาะทวนไว</span>
                   </button>
                   <button
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startPresetMock(60, 70, "ชุดเข้มข้น 60 ข้อ (ครบ 12 บท)")}
+                    onClick={() => startPresetMock(70, 80, "ชุดเข้มข้น 70 ข้อ (ครบ 14 บท)")}
                   >
-                    <span className="badge badge-gold">70 นาที</span>
-                    <strong>ชุดเข้มข้น 60 ข้อ</strong>
-                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>ครบ 12 บท (บทละ 5 ข้อ) วัดความแม่น</span>
+                    <span className="badge badge-gold">80 นาที</span>
+                    <strong>ชุดเข้มข้น 70 ข้อ</strong>
+                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>ครบ 14 บท (บทละ 5 ข้อ) วัดความแม่น</span>
                   </button>
                   <button
                     type="button"
                     className="module-card"
                     style={{ flexDirection: "column", gap: "0.4rem" }}
-                    onClick={() => startPresetMock(100, 120, "Mock Exam เต็มสนาม 100 ข้อ (120 นาที)")}
+                    onClick={() => {
+                      const qs = buildCustomMockQuestions({
+                        moduleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14],
+                        count: 100,
+                        shuffleChoices: true,
+                        seed: Date.now() + mockRunCounter * 131,
+                      });
+                      launchMockSession(qs, 120, "Mock Exam สนามจริง 100 ข้อ (13 หัวข้อ 25 ธ.ค. 69)");
+                    }}
                   >
                     <span className="badge badge-tier-s">120 นาที · สนามจริง</span>
                     <strong>ชุดเต็ม 100 ข้อ</strong>
-                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>จำลองสอบ 100 คะแนนเต็ม เป้าหมาย 90+</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>13 หัวข้อสอบจริง (รวมคิดวิเคราะห์+อังกฤษ) เป้า 90+</span>
                   </button>
                 </div>
               </section>

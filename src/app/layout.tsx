@@ -1,27 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Prompt, Sarabun } from "next/font/google";
 import type { ReactNode } from "react";
 
+import "@fontsource/sarabun/400.css";
+import "@fontsource/sarabun/500.css";
+import "@fontsource/sarabun/600.css";
+import "@fontsource/sarabun/700.css";
+import "@fontsource/prompt/500.css";
+import "@fontsource/prompt/600.css";
+import "@fontsource/prompt/700.css";
 import "./globals.css";
-
-const sarabunFont = Sarabun({
-  subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-body",
-});
-
-const promptFont = Prompt({
-  subsets: ["thai", "latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-  variable: "--font-heading",
-});
 
 export const metadata: Metadata = {
   title: "เตรียมสอบ นักพัฒนาสังคม · พมจ.ปัตตานี (PWA ฉบับอันดับ 1)",
   description:
-    "คู่มือเตรียมสอบพนักงานราชการ ตำแหน่งนักพัฒนาสังคม สนง.พมจ.ปัตตานี ครบ 12 บท (Tier S/A/B) ตำราเต็ม + โน้ตภาพ 1 หน้า + กฎสยองขวัญ + 605 ข้อสอบ (พร้อมโหมดซ่อนช้อยส์ + เจาะสูตรจำ 5 หมวด) + 84 แฟลชการ์ด + อัตนัย 8 ข้อ (ติว 5 แนว) + สัมภาษณ์ 100 คะแนน",
+    "คู่มือเตรียมสอบพนักงานราชการ ตำแหน่งนักพัฒนาสังคม สนง.พมจ.ปัตตานี v9 ครบ 13 หัวข้อประกาศแก้ไข 25 ธ.ค. 69 + โบนัส (14 บท Tier S/A/B) ตำราเต็ม + โน้ตภาพ 1 หน้า + กฎสยองขวัญ + 705 ข้อสอบ (คิดวิเคราะห์ & อังกฤษ) + อัตนัย 8 ข้อ + สัมภาษณ์ 100 คะแนน · สอบจริง เสาร์ 16 ม.ค. 2570",
   applicationName: "สอบ พมจ.ปัตตานี",
   appleWebApp: {
     capable: true,
@@ -48,7 +40,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="th" className={`${sarabunFont.variable} ${promptFont.variable}`} suppressHydrationWarning>
+    <html lang="th" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
