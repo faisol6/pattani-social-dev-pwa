@@ -35,11 +35,11 @@
         },
         "lastQuizQuestionIndex": {
           "type": "integer",
-          "description": "Zero-based index of the last active quiz question (0 to 600)."
+          "description": "Zero-based index of the last active quiz question (0 to 1000)."
         },
         "answeredCount": {
           "type": "integer",
-          "description": "Total number of answered quiz questions (0 to 600)."
+          "description": "Total number of answered quiz questions (0 to 1000)."
         },
         "createdAt": {
           "type": "string",

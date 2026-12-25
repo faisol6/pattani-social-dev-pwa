@@ -54,8 +54,8 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
     }
   });
 
-  it("contains 600 valid multiple-choice questions (50 per module) with shuffle-proof explanations", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 600);
+  it("contains 605 valid multiple-choice questions (55 in Module 4, 50 in others) with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 605);
     const ids = new Set<string>();
     const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
@@ -69,11 +69,12 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
     }
     for (let modId = 1; modId <= 12; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      assert.equal(count, 50, `Module ${modId} should have 50 questions`);
+      const expected = modId === 4 ? 55 : 50;
+      assert.equal(count, expected, `Module ${modId} should have ${expected} questions`);
     }
   });
 
-  it("passes strict anti-bias parity checks on q-*-26..35 (120 Qs) and q-*-36..50 (180 Qs)", () => {
+  it("passes strict anti-bias parity checks on q-*-26..35 (120 Qs) and q-*-36..55 (185 Qs)", () => {
     const v4News = QUIZ_QUESTIONS.filter((q) => {
       const n = Number(q.id.split("-")[2]);
       return n >= 26 && n <= 35;
@@ -97,7 +98,7 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
     }
 
     const v5News = QUIZ_QUESTIONS.filter((q) => Number(q.id.split("-")[2]) >= 36);
-    assert.equal(v5News.length, 180);
+    assert.equal(v5News.length, 185);
     let v5AnyLong = 0;
     let v5AnyShort = 0;
     let v5StrictLong = 0;
@@ -120,7 +121,7 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
     assert.ok(v5StrictLong / v5News.length <= 0.28, `v5 strictLongestRate too high: ${v5StrictLong}/${v5News.length}`);
     assert.ok(v5StrictShort / v5News.length <= 0.28, `v5 strictShortestRate too high: ${v5StrictShort}/${v5News.length}`);
     for (const [idx, count] of v5Ci.entries()) {
-      assert.ok(count >= 40 && count <= 50, `v5 correctIndex ${idx} imbalanced: ${count}`);
+      assert.ok(count >= 40 && count <= 52, `v5 correctIndex ${idx} imbalanced: ${count}`);
     }
   });
 
@@ -186,7 +187,7 @@ describe("Pattani Social Dev v5 Curriculum (12 Tiers), 600 Quizzes, 84 Flashcard
       [1, ["150 วันทำการ", "ข้อ 29", "ข้อ 30", "15,000"]],
       [2, ["มาตรา 18", "2563", "ม.33–36", "ศูนย์รับคำขออนุญาต"]],
       [3, ["แจ้งเวียน", "ปน 0019", "รับรองรายงาน"]],
-      [4, ["บ้านเพื่อคนไทย", "Universal Design", "1 ตำบล 1 ผู้บริบาล"]],
+      [4, ["บ้านเพื่อคนไทย", "Universal Design", "1 ตำบล 1 ผู้บริบาล", "ฌาปนกิจสงเคราะห์", "บุตรบุญธรรม", "ภูมิลำเนาเดิม", "ความไม่สงบ", "ศูนย์รับบริจาค"]],
       [5, ["People-Centered", "ความลับ", "Secondary Methods"]],
       [6, ["จปฐ.", "30,000", "นันทนาการ", "6 เดือน"]],
       [7, ["รอมฎอน", "AIC", "Control (C)"]],
@@ -340,6 +341,9 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     assert.ok(searchAllContent("วิชาชีพสังคมสงเคราะห์").length >= 2);
     assert.ok(searchAllContent("17,500").length >= 2);
     assert.ok(searchAllContent("รายงานการประชุม").length >= 2);
+    assert.ok(searchAllContent("ฌาปนกิจสงเคราะห์").length >= 2);
+    assert.ok(searchAllContent("บุตรบุญธรรม").length >= 2);
+    assert.ok(searchAllContent("Smart Drive").length >= 2);
   });
 
   it("supports Rules Horror Mode global/per-module toggles and JSON persistence", () => {

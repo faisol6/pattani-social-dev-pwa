@@ -8,8 +8,8 @@ rules_version = '2';
 //     lastDeviceId: string (required, size 1..64)
 //     lastQuizMode: string (required, in ['drill', 'cheatsheet', 'mock', 'mistakes'])
 //     lastQuizModuleId: int (required, 1..12)
-//     lastQuizQuestionIndex: int (required, 0..600)
-//     answeredCount: int (required, 0..600)
+//     lastQuizQuestionIndex: int (required, 0..1000)
+//     answeredCount: int (required, 0..1000)
 //     createdAt: timestamp (required, immutable)
 //     updatedAt: timestamp (required)
 //
@@ -86,10 +86,10 @@ service cloud.firestore {
         && data.lastQuizModuleId <= 12
         && data.lastQuizQuestionIndex is int
         && data.lastQuizQuestionIndex >= 0
-        && data.lastQuizQuestionIndex <= 600
+        && data.lastQuizQuestionIndex <= 1000
         && data.answeredCount is int
         && data.answeredCount >= 0
-        && data.answeredCount <= 600
+        && data.answeredCount <= 1000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

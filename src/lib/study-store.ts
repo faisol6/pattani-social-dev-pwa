@@ -90,7 +90,7 @@ export function parseQuizSession(raw: unknown): QuizSessionState {
     for (const [k, v] of Object.entries(src.drillIndexByModule)) {
       const modId = Number(k);
       if (Number.isInteger(modId) && modId >= 1 && modId <= 12 && typeof v === "number" && Number.isFinite(v) && v >= 0) {
-        drillIndexByModule[modId] = Math.min(600, Math.floor(v));
+        drillIndexByModule[modId] = Math.min(1000, Math.floor(v));
       }
     }
   }
@@ -117,12 +117,12 @@ export function parseQuizSession(raw: unknown): QuizSessionState {
     cheatSeed: typeof src.cheatSeed === "number" && Number.isFinite(src.cheatSeed) ? Math.floor(src.cheatSeed) : 2570,
     cheatIndex:
       typeof src.cheatIndex === "number" && Number.isFinite(src.cheatIndex) && src.cheatIndex >= 0
-        ? Math.min(600, Math.floor(src.cheatIndex))
+        ? Math.min(1000, Math.floor(src.cheatIndex))
         : 0,
     cheatQuestionId: typeof src.cheatQuestionId === "string" && src.cheatQuestionId.length <= 32 ? src.cheatQuestionId : null,
     mistakeIndex:
       typeof src.mistakeIndex === "number" && Number.isFinite(src.mistakeIndex) && src.mistakeIndex >= 0
-        ? Math.min(600, Math.floor(src.mistakeIndex))
+        ? Math.min(1000, Math.floor(src.mistakeIndex))
         : 0,
     updatedAt: typeof src.updatedAt === "string" ? src.updatedAt : "",
   };
@@ -599,7 +599,11 @@ export function searchAllContent(query: string): SearchHit[] {
         ...mod.memoryTricks,
         ...mod.examTraps,
         mod.pattaniContext,
-        ...mod.sections.flatMap((s) => [s.heading, ...s.points]),
+        ...mod.sections.flatMap((s) => [
+          s.heading,
+          ...s.points,
+          ...(s.table ? [s.table.title, ...s.table.headers, ...s.table.rows.flat()] : []),
+        ]),
         ...horrorEpisodes.flatMap((ep) => [ep.title, ...ep.paragraphs, ...ep.coverageItems]),
         ...visualStrings,
       ].join(" "),
@@ -609,7 +613,13 @@ export function searchAllContent(query: string): SearchHit[] {
       const matchSection = mod.sections.find(
         (s) =>
           s.heading.toLowerCase().includes(q) ||
-          s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)),
+          s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)) ||
+          Boolean(
+            s.table &&
+              [s.table.title, ...s.table.headers, ...s.table.rows.flat()].some((cell) =>
+                stripHighlightMarkers(cell).toLowerCase().includes(q),
+              ),
+          ),
       );
       const matchHorror = !matchSection
         ? horrorEpisodes.find(

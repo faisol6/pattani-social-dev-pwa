@@ -609,7 +609,7 @@ export function QuizTab({
                 htmlFor="quiz-mod-select"
                 style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--ink-muted)" }}
               >
-                เลือกบทฝึกทำข้อสอบ (บทละ {perModuleCount} ข้อ · รวม {totalQuestionCount} ข้อระดับดักหลอกสนามจริง)
+                เลือกบทฝึกทำข้อสอบ (บทนี้มี {perModuleCount} ข้อ · รวม {totalQuestionCount} ข้อระดับดักหลอกสนามจริง)
               </label>
               <span className={`badge ${drillMasteredCount === drillBaseList.length && drillBaseList.length > 0 ? "badge-success" : "badge-primary"}`}>
                 ผ่านแล้ว {drillMasteredCount} / {drillBaseList.length} ข้อ

@@ -142,8 +142,8 @@ function buildWritableFields(progress: StudyProgressState, deviceId: string) {
       : session.mode === "mistakes"
         ? session.mistakeIndex
         : (session.drillIndexByModule[lastQuizModuleId] ?? 0);
-  const lastQuizQuestionIndex = Math.min(600, Math.max(0, Math.floor(rawIdx || 0)));
-  const answeredCount = Math.min(600, Math.max(0, Object.keys(progress.answeredQuestions).length));
+  const lastQuizQuestionIndex = Math.min(1000, Math.max(0, Math.floor(rawIdx || 0)));
+  const answeredCount = Math.min(1000, Math.max(0, Object.keys(progress.answeredQuestions).length));
 
   return {
     schemaVersion: 2 as const,
