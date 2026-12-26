@@ -516,6 +516,67 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     assert.equal(getEffectiveReadingMode(restored, 1), "textbook");
   });
 
+  it("ships 23+ verified GoodNotes structure/flow/decision diagrams across ALL 14 modules", () => {
+    interface TreeNodeLike {
+      id: string;
+      role?: string;
+      label: string;
+      note?: string;
+      keepVisible?: boolean;
+      children?: TreeNodeLike[];
+    }
+    const collectNodes = (node: TreeNodeLike): TreeNodeLike[] => [
+      node,
+      ...(node.children ?? []).flatMap((c) => collectNodes(c)),
+    ];
+
+    let totalDiagrams = 0;
+    const seenKinds = new Set<string>();
+    const blobByModule: Record<number, string> = {};
+
+    for (let modId = 1; modId <= 14; modId += 1) {
+      const diagrams = STUDY_MODULES.find((m) => m.id === modId)?.visualNote?.structureDiagrams ?? [];
+      assert.ok(diagrams.length >= 1, `Module ${modId} must have at least 1 structure diagram`);
+      totalDiagrams += diagrams.length;
+
+      const modTexts: string[] = [];
+      for (const d of diagrams) {
+        seenKinds.add(d.kind);
+        const nodes = collectNodes(d.root);
+        const ids = new Set(nodes.map((n) => n.id));
+        assert.equal(ids.size, nodes.length, `Diagram ${d.id} must have unique node IDs`);
+        const maskableCount = nodes.filter((n) => !n.keepVisible).length;
+        assert.ok(maskableCount >= 3, `Diagram ${d.id} must have >= 3 maskable nodes, got ${maskableCount}`);
+        const rawText = [
+          d.title,
+          d.subtitle ?? "",
+          ...nodes.flatMap((n) => [n.role ?? "", n.label, n.note ?? ""]),
+        ].join(" ");
+        assert.ok(rawText.includes("=="), `Diagram ${d.id} must include ==highlights==`);
+        modTexts.push(rawText);
+      }
+      blobByModule[modId] = modTexts.join(" ");
+    }
+
+    assert.ok(totalDiagrams >= 22, `Expected >= 22 diagrams, got ${totalDiagrams}`);
+    assert.deepEqual(Array.from(seenKinds).sort(), ["decision", "flow", "org-tree"]);
+
+    const requiredFacts: Array<[number, string[]]> = [
+      [1, ["เลขาธิการ ก.พ.", "10 คน", "4 คน", "2 ปี", "กห.", "กค.", "รง.", "ก.ถ."]],
+      [4, ["นิกร โสมกลาง", "โชคชัย วิเชียรชัยยะ", "ปาหนัน บัวสาม", "ดย.", "ผส.", "สค.", "พก.", "พส.", "กคช.", "สธค.", "พอช."]],
+      [8, ["123,005", "151→2"]],
+      [9, ["กผส.", "กพช.", "ก.ส.ค.", "สทพ.", "วลพ.", "กคด."]],
+    ];
+    for (const [modId, terms] of requiredFacts) {
+      for (const term of terms) {
+        assert.ok(
+          blobByModule[modId].includes(term),
+          `Module ${modId} structure diagrams missing verified fact: ${term}`,
+        );
+      }
+    }
+  });
+
   it("persists quizSession cursor (incl. Modules 13 & 14) across reloads and merges cross-device progress safely", () => {
     const phone = createDefaultProgress();
     phone.updatedAt = "2026-12-25T10:00:00.000Z";

@@ -11,6 +11,7 @@ import type {
   ReadingMode,
   ReadingTheme,
   StudyProgressState,
+  VisualTreeNode,
 } from "../types/study.ts";
 
 export const STORAGE_KEY = "pattani-social-dev-pwa:progress:v2";
@@ -560,6 +561,16 @@ export interface SearchHit {
   snippet: string;
 }
 
+function collectVisualTreeStrings(node: VisualTreeNode): string[] {
+  const out = [node.role ?? "", node.label, node.note ?? ""];
+  if (node.children) {
+    for (const child of node.children) {
+      out.push(...collectVisualTreeStrings(child));
+    }
+  }
+  return out;
+}
+
 export function searchAllContent(query: string): SearchHit[] {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
@@ -575,6 +586,11 @@ export function searchAllContent(query: string): SearchHit[] {
           visualNote.diagramTitle,
           ...visualNote.diagramCards.flatMap((c) => [c.badge, c.subtitle ?? "", ...c.bullets]),
           ...(visualNote.secondaryDiagramCards ?? []).flatMap((c) => [c.badge, c.subtitle ?? "", ...c.bullets]),
+          ...(visualNote.structureDiagrams ?? []).flatMap((d) => [
+            d.title,
+            d.subtitle ?? "",
+            ...collectVisualTreeStrings(d.root),
+          ]),
           visualNote.exampleTitle,
           ...visualNote.exampleBullets,
           visualNote.trapOneLiner,

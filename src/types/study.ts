@@ -36,6 +36,28 @@ export interface VisualChartPoint {
   displayValue: string;
 }
 
+export type VisualTreeKind = "org-tree" | "flow" | "decision";
+
+export type VisualTreeNodeTone = "root" | "branch" | "leaf" | "accent" | "trap";
+
+export interface VisualTreeNode {
+  id: string;
+  role?: string;
+  label: string;
+  note?: string;
+  tone?: VisualTreeNodeTone;
+  keepVisible?: boolean;
+  children?: VisualTreeNode[];
+}
+
+export interface VisualStructureDiagram {
+  id: string;
+  kind: VisualTreeKind;
+  title: string;
+  subtitle?: string;
+  root: VisualTreeNode;
+}
+
 export interface VisualNotePage {
   moduleId: number;
   tagline: string;
@@ -45,6 +67,7 @@ export interface VisualNotePage {
   diagramCards: VisualDiagramCard[];
   secondaryDiagramTitle?: string;
   secondaryDiagramCards?: VisualDiagramCard[];
+  structureDiagrams?: VisualStructureDiagram[];
   graphTitle: string;
   graphKind: "bar" | "ladder";
   graphXAxisLabel: string;

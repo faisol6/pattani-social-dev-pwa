@@ -1,10 +1,18 @@
 "use client";
 
-import { BookOpen, Eye, MapPin, AlertTriangle } from "lucide-react";
+import { AlertTriangle, BookOpen, Brain, Check, Eye, EyeOff, MapPin, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { HighlightText } from "@/components/highlight-text";
-import type { StudyModule, VisualChartPoint, VisualDiagramCard, VisualNotePage } from "@/types/study";
+import type {
+  StudyModule,
+  VisualChartPoint,
+  VisualDiagramCard,
+  VisualNotePage,
+  VisualStructureDiagram,
+  VisualTreeKind,
+  VisualTreeNode,
+} from "@/types/study";
 
 interface VisualNoteViewProps {
   module: StudyModule;
@@ -21,6 +29,225 @@ const CHART_COLORS = [
   "var(--success)",
   "var(--danger)",
 ];
+
+const KIND_META: Record<VisualTreeKind, { pill: string; badgeClass: string }> = {
+  "org-tree": { pill: "🌳 ผังโครงสร้าง", badgeClass: "vtree-kind-org" },
+  flow: { pill: "🔄 ผังลำดับขั้น", badgeClass: "vtree-kind-flow" },
+  decision: { pill: "🔀 ผังตัดสินใจ", badgeClass: "vtree-kind-decision" },
+};
+
+function collectMaskableIds(node: VisualTreeNode): string[] {
+  const ids: string[] = [];
+  if (!node.keepVisible) {
+    ids.push(node.id);
+  }
+  if (node.children) {
+    for (const child of node.children) {
+      ids.push(...collectMaskableIds(child));
+    }
+  }
+  return ids;
+}
+
+function VisualTreeNodeItem({
+  node,
+  effectiveRecall,
+  revealedIds,
+  onToggleReveal,
+}: {
+  node: VisualTreeNode;
+  effectiveRecall: boolean;
+  revealedIds: Record<string, boolean>;
+  onToggleReveal: (id: string) => void;
+}) {
+  const toneClass = `vtree-tone-${node.tone ?? "leaf"}`;
+  const isMaskable = effectiveRecall && !node.keepVisible;
+  const isRevealed = Boolean(revealedIds[node.id]);
+
+  return (
+    <div className="vtree-node-wrap">
+      {isMaskable ? (
+        <button
+          type="button"
+          className={`vtree-node vtree-node-btn ${toneClass} ${isRevealed ? "is-revealed" : "is-masked"}`}
+          onClick={() => onToggleReveal(node.id)}
+          aria-expanded={isRevealed}
+        >
+          <div className="vtree-node-top">
+            {node.role ? <span className="vtree-role-pill">{node.role}</span> : null}
+            {isRevealed ? (
+              <span className="vtree-revealed-tag">
+                <Check size={11} /> เฉลยแล้ว
+              </span>
+            ) : null}
+          </div>
+          {!isRevealed ? (
+            <span className="vtree-masked-pill">
+              <Eye size={13} /> แตะเพื่อเฉลยกิ่งนี้
+            </span>
+          ) : (
+            <>
+              <span className="vtree-label">
+                <HighlightText text={node.label} activeRecall={false} />
+              </span>
+              {node.note ? (
+                <span className="vtree-note">
+                  <HighlightText text={node.note} activeRecall={false} />
+                </span>
+              ) : null}
+            </>
+          )}
+        </button>
+      ) : (
+        <div className={`vtree-node ${toneClass}`}>
+          {node.role ? <div className="vtree-role-pill">{node.role}</div> : null}
+          <div className="vtree-label">
+            <HighlightText text={node.label} activeRecall={false} />
+          </div>
+          {node.note ? (
+            <div className="vtree-note">
+              <HighlightText text={node.note} activeRecall={false} />
+            </div>
+          ) : null}
+        </div>
+      )}
+
+      {node.children && node.children.length === 1 ? (
+        <>
+          <div className="vtree-arrow-down" aria-hidden="true">
+            <span className="vtree-arrow-stem" />
+            <span className="vtree-arrow-head">↓</span>
+          </div>
+          <VisualTreeNodeItem
+            node={node.children[0]}
+            effectiveRecall={effectiveRecall}
+            revealedIds={revealedIds}
+            onToggleReveal={onToggleReveal}
+          />
+        </>
+      ) : null}
+
+      {node.children && node.children.length > 1 ? (
+        <div className="vtree-children-branch">
+          {node.children.map((child) => (
+            <div key={child.id} className="vtree-branch-item">
+              <VisualTreeNodeItem
+                node={child}
+                effectiveRecall={effectiveRecall}
+                revealedIds={revealedIds}
+                onToggleReveal={onToggleReveal}
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function VisualStructureCard({
+  diagram,
+  activeRecall,
+  revealAll,
+}: {
+  diagram: VisualStructureDiagram;
+  activeRecall: boolean;
+  revealAll: boolean;
+}) {
+  const [localRecall, setLocalRecall] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+
+  const maskableIds = collectMaskableIds(diagram.root);
+  const globalForcedRecall = activeRecall && !revealAll;
+  const effectiveRecall = localRecall || globalForcedRecall;
+  const revealedCount = maskableIds.filter((id) => revealedIds[id]).length;
+  const allRevealed = maskableIds.length > 0 && revealedCount === maskableIds.length;
+  const meta = KIND_META[diagram.kind];
+
+  const handleToggleReveal = (id: string) => {
+    setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleRevealAll = () => {
+    const next: Record<string, boolean> = {};
+    for (const id of maskableIds) next[id] = true;
+    setRevealedIds(next);
+  };
+
+  const handleResetMask = () => {
+    setRevealedIds({});
+  };
+
+  return (
+    <article className="vtree-card">
+      <div className="vtree-card-head">
+        <div className="vtree-head-info">
+          <div className="vtree-head-meta">
+            <span className={`vtree-kind-pill ${meta.badgeClass}`}>{meta.pill}</span>
+          </div>
+          <h4 className="vtree-title">{diagram.title}</h4>
+          {diagram.subtitle ? <p className="vtree-subtitle">{diagram.subtitle}</p> : null}
+        </div>
+        <div className="vtree-head-controls">
+          {!effectiveRecall ? (
+            <button
+              type="button"
+              className="vtree-ctrl-btn vtree-ctrl-primary"
+              onClick={() => {
+                setLocalRecall(true);
+                setRevealedIds({});
+              }}
+            >
+              <Brain size={14} /> 🧠 ปิดทายทีละกิ่ง
+            </button>
+          ) : (
+            <>
+              <span className="vtree-progress-chip">
+                เฉลยแล้ว {revealedCount}/{maskableIds.length}
+              </span>
+              {!allRevealed ? (
+                <button type="button" className="vtree-ctrl-btn" onClick={handleRevealAll}>
+                  <Eye size={13} /> เฉลยทั้งหมด
+                </button>
+              ) : (
+                <button type="button" className="vtree-ctrl-btn" onClick={handleResetMask}>
+                  <RotateCcw size={13} /> ซ่อนทายใหม่
+                </button>
+              )}
+              {localRecall && !globalForcedRecall ? (
+                <button
+                  type="button"
+                  className="vtree-ctrl-btn"
+                  onClick={() => {
+                    setLocalRecall(false);
+                    setRevealedIds({});
+                  }}
+                >
+                  <EyeOff size={13} /> ปิดโหมดทาย
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      </div>
+
+      {effectiveRecall && !allRevealed ? (
+        <div className="vtree-hint-strip">
+          <Eye size={13} /> แตะทีละกล่องจากบนลงล่างเพื่อเปิดเฉลย (โครงตำแหน่งยังอยู่ช่วยจำ!)
+        </div>
+      ) : null}
+
+      <div className="vtree-body">
+        <VisualTreeNodeItem
+          node={diagram.root}
+          effectiveRecall={effectiveRecall}
+          revealedIds={revealedIds}
+          onToggleReveal={handleToggleReveal}
+        />
+      </div>
+    </article>
+  );
+}
 
 function DiagramGrid({
   cards,
@@ -272,6 +499,33 @@ export function VisualNoteView({
             </button>
           </div>
         </div>
+
+        {/* GOODNOTES STRUCTURE / FLOW / DECISION DIAGRAMS */}
+        {note.structureDiagrams && note.structureDiagrams.length > 0 ? (
+          <div className="visual-section stack-sm">
+            <div className="vtree-section-head-wrap">
+              <div className="visual-section-head">
+                <span className="visual-step-dot vtree-step-pill">ผัง</span>
+                <h3 className="visual-section-title">ผังโครงสร้าง &amp; ลำดับความเชื่อมโยง (GoodNotes Mode)</h3>
+              </div>
+              <span className="vtree-legend">
+                <span><i className="dot-blue" /> หัวข้อ/ตำแหน่ง</span>
+                <span><i className="dot-green" /> หน่วย/กิ่งย่อย</span>
+                <span><i className="dot-red" /> ตัวเลข/กับดัก</span>
+              </span>
+            </div>
+            <div className="vtree-list">
+              {note.structureDiagrams.map((diagram) => (
+                <VisualStructureCard
+                  key={`${diagram.id}-${activeRecall}-${revealAll}`}
+                  diagram={diagram}
+                  activeRecall={activeRecall}
+                  revealAll={revealAll}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {/* SECTION 1: DIAGRAM */}
         <div className="visual-section stack-sm">
