@@ -577,7 +577,7 @@ export function ExamStudyApp() {
             </div>
             <div className="brand-text">
               <p className="brand-title">นักพัฒนาสังคม · พมจ.ปัตตานี</p>
-              <p className="brand-sub">v9 ครบ 13 หัวข้อจริง · {metrics.totalModules} บท · {metrics.totalQuestions} ข้อสอบ · สอบ 16 ม.ค. 70</p>
+              <p className="brand-sub">v10 ครบ 13 หัวข้อจริง · {metrics.totalModules} บท · {metrics.totalQuestions} ข้อสอบ · สอบ 16 ม.ค. 70</p>
             </div>
           </div>
 

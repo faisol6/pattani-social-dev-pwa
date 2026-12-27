@@ -129,14 +129,14 @@ export function QuizTab({
   const [drillSnapshot, setDrillSnapshot] = useState<{ scopeKey: string; ids: string[] } | null>(null);
   const [drillSelection, setDrillSelection] = useState<{
     key: string;
-    questionId: string;
+    question: QuizQuestion;
     selected: number;
   } | null>(null);
 
   const [cheatSnapshot, setCheatSnapshot] = useState<{ scopeKey: string; ids: string[] } | null>(null);
   const [cheatSelection, setCheatSelection] = useState<{
     key: string;
-    questionId: string;
+    question: QuizQuestion;
     selected: number;
   } | null>(null);
 
@@ -237,10 +237,10 @@ export function QuizTab({
 
   const safeDrillIdx = drillList.length > 0 ? Math.min(drillIdx, drillList.length - 1) : 0;
   const currentDrill = drillList[safeDrillIdx];
-  const drillSelected =
-    currentDrill && drillSelection?.key === drillKey && drillSelection.questionId === currentDrill.id
-      ? drillSelection.selected
-      : null;
+  const activeDrillSelection =
+    drillSelection && drillSelection.key === drillKey ? drillSelection : null;
+  const activeDrill = activeDrillSelection?.question ?? currentDrill;
+  const drillSelected = activeDrillSelection ? activeDrillSelection.selected : null;
 
   const customAvailableCount = useMemo(() => {
     if (customSelectedModules.length === 0) return 0;
@@ -442,14 +442,14 @@ export function QuizTab({
 
   const safeCheatIdx = cheatList.length > 0 ? Math.min(cheatIdx, cheatList.length - 1) : 0;
   const currentCheat = cheatList[safeCheatIdx];
-  const cheatSelected =
-    currentCheat && cheatSelection?.key === cheatKey && cheatSelection.questionId === currentCheat.id
-      ? cheatSelection.selected
-      : null;
+  const activeCheatSelection =
+    cheatSelection && cheatSelection.key === cheatKey ? cheatSelection : null;
+  const activeCheat = activeCheatSelection?.question ?? currentCheat;
+  const cheatSelected = activeCheatSelection ? activeCheatSelection.selected : null;
 
   // Active Recall key for the currently visible question across drill / cheatsheet / mistakes
-  const drillRevealKey = currentDrill ? `drill-${drillKey}-${currentDrill.id}` : null;
-  const cheatRevealKey = currentCheat ? `cheat-${cheatKey}-${currentCheat.id}` : null;
+  const drillRevealKey = activeDrill ? `drill-${drillKey}-${activeDrill.id}` : null;
+  const cheatRevealKey = activeCheat ? `cheat-${cheatKey}-${activeCheat.id}` : null;
   const mistakeRevealKey = activeMistake ? `mistake-${activeMistake.id}-${safeMistakeIdx}` : null;
 
   const drillChoicesHidden =
@@ -757,35 +757,35 @@ export function QuizTab({
             </div>
           </div>
 
-          {currentDrill ? (
+          {activeDrill ? (
             <section className="card stack-md">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
                   <span className="badge badge-primary">ข้อที่ {safeDrillIdx + 1} / {drillList.length}</span>
                   <span
                     className={`badge ${
-                      currentDrill.difficulty === "วิเคราะห์"
+                      activeDrill.difficulty === "วิเคราะห์"
                         ? "badge-danger"
-                        : currentDrill.difficulty === "กลาง"
+                        : activeDrill.difficulty === "กลาง"
                           ? "badge-gold"
                           : "badge-neutral"
                     }`}
                   >
-                    ระดับ: {currentDrill.difficulty}
+                    ระดับ: {activeDrill.difficulty}
                   </span>
-                  {currentDrill.drillCategory ? (
-                    <span className="badge badge-gold">{getCheatCatBadge(currentDrill.drillCategory)}</span>
+                  {activeDrill.drillCategory ? (
+                    <span className="badge badge-gold">{getCheatCatBadge(activeDrill.drillCategory)}</span>
                   ) : null}
-                  {isMastered(currentDrill.id) ? (
+                  {isMastered(activeDrill.id) ? (
                     <span className="badge badge-success">✓ เคยตอบถูกแล้ว</span>
                   ) : null}
                 </div>
-                <button type="button" className="btn-ghost" onClick={() => onOpenModule(currentDrill.moduleId)}>
-                  เปิดอ่านเนื้อหาบทที่ {currentDrill.moduleId}
+                <button type="button" className="btn-ghost" onClick={() => onOpenModule(activeDrill.moduleId)}>
+                  เปิดอ่านเนื้อหาบทที่ {activeDrill.moduleId}
                 </button>
               </div>
 
-              <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{currentDrill.question}</h2>
+              <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{activeDrill.question}</h2>
 
               {drillChoicesHidden ? (
                 <div className="teach-box teach-30s" style={{ textAlign: "center", padding: "1.35rem 1rem" }}>
@@ -809,10 +809,10 @@ export function QuizTab({
                 </div>
               ) : (
                 <div className="stack-sm">
-                  {currentDrill.choices.map((choice, cIdx) => {
+                  {activeDrill.choices.map((choice, cIdx) => {
                     const answered = drillSelected !== null;
                     const isSelected = drillSelected === cIdx;
-                    const isCorrect = cIdx === currentDrill.correctIndex;
+                    const isCorrect = cIdx === activeDrill.correctIndex;
                     let cls = "choice-btn";
                     if (answered) {
                       if (isCorrect) cls += " correct";
@@ -825,14 +825,17 @@ export function QuizTab({
                         disabled={answered}
                         className={cls}
                         onClick={() => {
-                          setDrillSelection({ key: drillKey, questionId: currentDrill.id, selected: cIdx });
-                          onRecordAnswer(currentDrill.id, cIdx, cIdx === currentDrill.correctIndex);
+                          if (drillUnmasteredOnly && (!drillSnapshot || drillSnapshot.scopeKey !== drillScopeKey)) {
+                            setDrillSnapshot({ scopeKey: drillScopeKey, ids: drillUnmasteredLiveIds });
+                          }
+                          setDrillSelection({ key: drillKey, question: activeDrill, selected: cIdx });
+                          onRecordAnswer(activeDrill.id, cIdx, cIdx === activeDrill.correctIndex);
                           onUpdateQuizSession((prev) => ({
                             ...prev,
                             mode: "drill",
                             drillModuleId,
                             drillIndexByModule: { ...prev.drillIndexByModule, [drillModuleId]: safeDrillIdx },
-                            drillQuestionId: currentDrill.id,
+                            drillQuestionId: activeDrill.id,
                             updatedAt: new Date().toISOString(),
                           }));
                         }}
@@ -848,15 +851,15 @@ export function QuizTab({
               )}
 
               {drillSelected !== null ? (
-                <div className={`teach-box ${drillSelected === currentDrill.correctIndex ? "teach-30s" : "teach-trap"}`}>
-                  <p className="teach-title" style={{ color: drillSelected === currentDrill.correctIndex ? "var(--success)" : "var(--danger)" }}>
-                    {drillSelected === currentDrill.correctIndex
+                <div className={`teach-box ${drillSelected === activeDrill.correctIndex ? "teach-30s" : "teach-trap"}`}>
+                  <p className="teach-title" style={{ color: drillSelected === activeDrill.correctIndex ? "var(--success)" : "var(--danger)" }}>
+                    {drillSelected === activeDrill.correctIndex
                       ? "ตอบถูกต้อง! เก็บคะแนนแม่น"
-                      : `เฉลยที่ถูกต้องคือข้อ ${CHOICE_LABELS[currentDrill.correctIndex]}`}
+                      : `เฉลยที่ถูกต้องคือข้อ ${CHOICE_LABELS[activeDrill.correctIndex]}`}
                   </p>
-                  <p style={{ margin: "0 0 0.4rem", fontSize: "0.92rem", lineHeight: 1.68 }}>{currentDrill.explanation}</p>
+                  <p style={{ margin: "0 0 0.4rem", fontSize: "0.92rem", lineHeight: 1.68 }}>{activeDrill.explanation}</p>
                   <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
-                    อ้างอิง: {currentDrill.reference}
+                    อ้างอิง: {activeDrill.reference}
                   </p>
                 </div>
               ) : null}
@@ -927,14 +930,14 @@ export function QuizTab({
                     type="button"
                     className="btn-primary"
                     onClick={() => {
-                      const nextMod = drillModuleId < 12 ? drillModuleId + 1 : 1;
+                      const nextMod = drillModuleId < STUDY_MODULES.length ? drillModuleId + 1 : 1;
                       onDrillModuleChange(nextMod);
                       setRevealedQuestionKey(null);
                       setDrillSnapshot(null);
                       setDrillSelection(null);
                     }}
                   >
-                    ฝึกต่อบทที่ {drillModuleId < 12 ? drillModuleId + 1 : 1}
+                    ฝึกต่อบทที่ {drillModuleId < STUDY_MODULES.length ? drillModuleId + 1 : 1}
                   </button>
                 )}
               </div>
@@ -1148,34 +1151,34 @@ export function QuizTab({
             </div>
           </div>
 
-          {currentCheat ? (
+          {activeCheat ? (
             <section className="card stack-md">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
                   <span className="badge badge-primary">ข้อที่ {safeCheatIdx + 1} / {cheatList.length}</span>
                   <span
                     className={`badge ${
-                      currentCheat.difficulty === "วิเคราะห์"
+                      activeCheat.difficulty === "วิเคราะห์"
                         ? "badge-danger"
-                        : currentCheat.difficulty === "กลาง"
+                        : activeCheat.difficulty === "กลาง"
                           ? "badge-gold"
                           : "badge-neutral"
                     }`}
                   >
-                    ระดับ: {currentCheat.difficulty}
+                    ระดับ: {activeCheat.difficulty}
                   </span>
-                  <span className="badge badge-gold">{getCheatCatBadge(currentCheat.drillCategory)}</span>
-                  <span className="badge badge-neutral">บทที่ {currentCheat.moduleId}</span>
-                  {isMastered(currentCheat.id) ? (
+                  <span className="badge badge-gold">{getCheatCatBadge(activeCheat.drillCategory)}</span>
+                  <span className="badge badge-neutral">บทที่ {activeCheat.moduleId}</span>
+                  {isMastered(activeCheat.id) ? (
                     <span className="badge badge-success">✓ เคยตอบถูกแล้ว</span>
                   ) : null}
                 </div>
-                <button type="button" className="btn-ghost" onClick={() => onOpenModule(currentCheat.moduleId)}>
-                  เปิดอ่านเนื้อหาบทที่ {currentCheat.moduleId}
+                <button type="button" className="btn-ghost" onClick={() => onOpenModule(activeCheat.moduleId)}>
+                  เปิดอ่านเนื้อหาบทที่ {activeCheat.moduleId}
                 </button>
               </div>
 
-              <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{currentCheat.question}</h2>
+              <h2 style={{ margin: 0, fontSize: "1.06rem", lineHeight: 1.58 }}>{activeCheat.question}</h2>
 
               {cheatChoicesHidden ? (
                 <div className="teach-box teach-30s" style={{ textAlign: "center", padding: "1.35rem 1rem" }}>
@@ -1199,10 +1202,10 @@ export function QuizTab({
                 </div>
               ) : (
                 <div className="stack-sm">
-                  {currentCheat.choices.map((choice, cIdx) => {
+                  {activeCheat.choices.map((choice, cIdx) => {
                     const answered = cheatSelected !== null;
                     const isSelected = cheatSelected === cIdx;
-                    const isCorrect = cIdx === currentCheat.correctIndex;
+                    const isCorrect = cIdx === activeCheat.correctIndex;
                     let cls = "choice-btn";
                     if (answered) {
                       if (isCorrect) cls += " correct";
@@ -1215,14 +1218,17 @@ export function QuizTab({
                         disabled={answered}
                         className={cls}
                         onClick={() => {
-                          setCheatSelection({ key: cheatKey, questionId: currentCheat.id, selected: cIdx });
-                          onRecordAnswer(currentCheat.id, cIdx, cIdx === currentCheat.correctIndex);
+                          if (cheatUnmasteredOnly && (!cheatSnapshot || cheatSnapshot.scopeKey !== cheatScopeKey)) {
+                            setCheatSnapshot({ scopeKey: cheatScopeKey, ids: cheatUnmasteredLiveIds });
+                          }
+                          setCheatSelection({ key: cheatKey, question: activeCheat, selected: cIdx });
+                          onRecordAnswer(activeCheat.id, cIdx, cIdx === activeCheat.correctIndex);
                           onUpdateQuizSession((prev) => ({
                             ...prev,
                             mode: "cheatsheet",
                             cheatCategory,
                             cheatIndex: safeCheatIdx,
-                            cheatQuestionId: currentCheat.id,
+                            cheatQuestionId: activeCheat.id,
                             updatedAt: new Date().toISOString(),
                           }));
                         }}
@@ -1238,15 +1244,15 @@ export function QuizTab({
               )}
 
               {cheatSelected !== null ? (
-                <div className={`teach-box ${cheatSelected === currentCheat.correctIndex ? "teach-30s" : "teach-trap"}`}>
-                  <p className="teach-title" style={{ color: cheatSelected === currentCheat.correctIndex ? "var(--success)" : "var(--danger)" }}>
-                    {cheatSelected === currentCheat.correctIndex
+                <div className={`teach-box ${cheatSelected === activeCheat.correctIndex ? "teach-30s" : "teach-trap"}`}>
+                  <p className="teach-title" style={{ color: cheatSelected === activeCheat.correctIndex ? "var(--success)" : "var(--danger)" }}>
+                    {cheatSelected === activeCheat.correctIndex
                       ? "ตอบถูกต้อง! เก็บสูตรจำแม่นเป๊ะ"
-                      : `เฉลยที่ถูกต้องคือข้อ ${CHOICE_LABELS[currentCheat.correctIndex]}`}
+                      : `เฉลยที่ถูกต้องคือข้อ ${CHOICE_LABELS[activeCheat.correctIndex]}`}
                   </p>
-                  <p style={{ margin: "0 0 0.4rem", fontSize: "0.92rem", lineHeight: 1.68 }}>{currentCheat.explanation}</p>
+                  <p style={{ margin: "0 0 0.4rem", fontSize: "0.92rem", lineHeight: 1.68 }}>{activeCheat.explanation}</p>
                   <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)", fontWeight: 700 }}>
-                    อ้างอิง: {currentCheat.reference}
+                    อ้างอิง: {activeCheat.reference}
                   </p>
                 </div>
               ) : null}
