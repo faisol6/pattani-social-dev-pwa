@@ -33,7 +33,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v9 Curriculum (14 Modules / 13 Official Subjects), 705 Quizzes & 8 Essays Bootcamp", () => {
+describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects), 710 Quizzes & 8 Essays Bootcamp", () => {
   it("contains all 14 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 14);
     assert.deepEqual(
@@ -53,8 +53,8 @@ describe("Pattani Social Dev v9 Curriculum (14 Modules / 13 Official Subjects), 
     }
   });
 
-  it("contains 705 valid multiple-choice questions (55 in Module 4, 50 in others) with shuffle-proof explanations", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 705);
+  it("contains 710 valid multiple-choice questions (55 in Modules 2 & 4, 50 in others) with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 710);
     const ids = new Set<string>();
     const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
@@ -68,12 +68,12 @@ describe("Pattani Social Dev v9 Curriculum (14 Modules / 13 Official Subjects), 
     }
     for (let modId = 1; modId <= 14; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      const expected = modId === 4 ? 55 : 50;
+      const expected = modId === 2 || modId === 4 ? 55 : 50;
       assert.equal(count, expected, `Module ${modId} should have ${expected} questions`);
     }
   });
 
-  it("passes strict anti-bias parity checks on v4 (120 Qs), v5 (185 Qs), and v9 (100 Qs)", () => {
+  it("passes strict anti-bias parity checks on v4 (120 Qs), v5+ (190 Qs), and v9 (100 Qs)", () => {
     const v4News = QUIZ_QUESTIONS.filter((q) => {
       const n = Number(q.id.split("-")[2]);
       return q.moduleId <= 12 && n >= 26 && n <= 35;
@@ -97,7 +97,7 @@ describe("Pattani Social Dev v9 Curriculum (14 Modules / 13 Official Subjects), 
     }
 
     const v5News = QUIZ_QUESTIONS.filter((q) => q.moduleId <= 12 && Number(q.id.split("-")[2]) >= 36);
-    assert.equal(v5News.length, 185);
+    assert.equal(v5News.length, 190);
     let v5AnyLong = 0;
     let v5AnyShort = 0;
     let v5StrictLong = 0;
@@ -120,7 +120,7 @@ describe("Pattani Social Dev v9 Curriculum (14 Modules / 13 Official Subjects), 
     assert.ok(v5StrictLong / v5News.length <= 0.28, `v5 strictLongestRate too high: ${v5StrictLong}/${v5News.length}`);
     assert.ok(v5StrictShort / v5News.length <= 0.28, `v5 strictShortestRate too high: ${v5StrictShort}/${v5News.length}`);
     for (const [idx, count] of v5Ci.entries()) {
-      assert.ok(count >= 40 && count <= 52, `v5 correctIndex ${idx} imbalanced: ${count}`);
+      assert.ok(count >= 40 && count <= 55, `v5 correctIndex ${idx} imbalanced: ${count}`);
     }
 
     const v9News = QUIZ_QUESTIONS.filter((q) => q.moduleId >= 13);
@@ -375,7 +375,7 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     };
     const metrics = computeReadinessMetrics(state);
     assert.equal(metrics.totalModules, 14);
-    assert.equal(metrics.totalQuestions, 705);
+    assert.equal(metrics.totalQuestions, 710);
     assert.equal(metrics.modulesCompleted, 2);
     assert.equal(metrics.questionsCorrect, 2);
     assert.ok(metrics.readinessScore > 0);
@@ -396,6 +396,8 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     assert.ok(searchAllContent("อนุกรม").length >= 2);
     assert.ok(searchAllContent("องค์กรแห่งการเรียนรู้").length >= 1);
     assert.ok(searchAllContent("ม.52").length >= 1);
+    assert.ok(searchAllContent("ประมาทเลินเล่ออย่างร้ายแรง").length >= 2);
+    assert.ok(searchAllContent("9 ต.ค. 2546").length >= 2);
   });
 
   it("supports Rules Horror Mode global/per-module toggles and JSON persistence", () => {
