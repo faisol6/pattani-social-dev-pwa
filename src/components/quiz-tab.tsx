@@ -488,6 +488,16 @@ export function QuizTab({
   const getCheatCatBadge = (cat?: CheatSheetCategoryId) =>
     CHEAT_CATEGORY_META.find((m) => m.id === cat)?.badge ?? "สูตรจำ";
 
+  const switchSubMode = (nextMode: QuizSubMode) => {
+    setDrillSelection(null);
+    setDrillSnapshot(null);
+    setCheatSelection(null);
+    setCheatSnapshot(null);
+    setMistakeReview(null);
+    setRevealedQuestionKey(null);
+    onModeChange(nextMode);
+  };
+
   return (
     <div className="stack-md">
       {/* Sub-mode switcher + global Active Recall toggle + Cross-Device Cloud Sync strip */}
@@ -497,43 +507,28 @@ export function QuizTab({
             <button
               type="button"
               className={`chip ${mode === "drill" ? "active" : ""}`}
-              onClick={() => {
-                setMistakeReview(null);
-                setRevealedQuestionKey(null);
-                onModeChange("drill");
-              }}
+              onClick={() => switchSubMode("drill")}
             >
               ฝึกทำทีละบท ({totalQuestionCount} ข้อ)
             </button>
             <button
               type="button"
               className={`chip ${mode === "cheatsheet" ? "active" : ""}`}
-              onClick={() => {
-                setMistakeReview(null);
-                setRevealedQuestionKey(null);
-                onModeChange("cheatsheet");
-              }}
+              onClick={() => switchSubMode("cheatsheet")}
             >
               ⚡ เจาะสูตรจำ ({cheatCategoryCounts.all} ข้อ)
             </button>
             <button
               type="button"
               className={`chip ${mode === "mock" ? "active" : ""}`}
-              onClick={() => {
-                setMistakeReview(null);
-                setRevealedQuestionKey(null);
-                onModeChange("mock");
-              }}
+              onClick={() => switchSubMode("mock")}
             >
               จำลองสอบ / เลือกบทเอง
             </button>
             <button
               type="button"
               className={`chip ${mode === "mistakes" ? "active" : ""}`}
-              onClick={() => {
-                setRevealedQuestionKey(null);
-                onModeChange("mistakes");
-              }}
+              onClick={() => switchSubMode("mistakes")}
             >
               ล้างแค้นข้อที่เคยผิด ({progress.mistakeQuestionIds.length})
             </button>
@@ -1794,7 +1789,7 @@ export function QuizTab({
             <p style={{ margin: "0 0 1rem", fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
               ทุกข้อที่คุณตอบผิดจะถูกรวมไว้ที่นี่อัตโนมัติ และหายไปเมื่อคุณกลับมาล้างแค้นตอบถูก!
             </p>
-            <button type="button" className="btn-primary" onClick={() => onModeChange("drill")}>
+            <button type="button" className="btn-primary" onClick={() => switchSubMode("drill")}>
               ไปลุยข้อสอบ {totalQuestionCount} ข้อ
             </button>
           </section>
