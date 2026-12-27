@@ -394,6 +394,8 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     assert.ok(searchAllContent("If-Clause").length >= 2);
     assert.ok(searchAllContent("vulnerable").length >= 2);
     assert.ok(searchAllContent("อนุกรม").length >= 2);
+    assert.ok(searchAllContent("องค์กรแห่งการเรียนรู้").length >= 1);
+    assert.ok(searchAllContent("ม.52").length >= 1);
   });
 
   it("supports Rules Horror Mode global/per-module toggles and JSON persistence", () => {
