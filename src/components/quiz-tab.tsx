@@ -238,7 +238,11 @@ export function QuizTab({
   const safeDrillIdx = drillList.length > 0 ? Math.min(drillIdx, drillList.length - 1) : 0;
   const currentDrill = drillList[safeDrillIdx];
   const activeDrillSelection =
-    drillSelection && drillSelection.key === drillKey ? drillSelection : null;
+    drillSelection &&
+    drillSelection.key === drillKey &&
+    (!session.drillQuestionId || drillSelection.question.id === session.drillQuestionId)
+      ? drillSelection
+      : null;
   const activeDrill = activeDrillSelection?.question ?? currentDrill;
   const drillSelected = activeDrillSelection ? activeDrillSelection.selected : null;
 
@@ -443,7 +447,11 @@ export function QuizTab({
   const safeCheatIdx = cheatList.length > 0 ? Math.min(cheatIdx, cheatList.length - 1) : 0;
   const currentCheat = cheatList[safeCheatIdx];
   const activeCheatSelection =
-    cheatSelection && cheatSelection.key === cheatKey ? cheatSelection : null;
+    cheatSelection &&
+    cheatSelection.key === cheatKey &&
+    (!session.cheatQuestionId || cheatSelection.question.id === session.cheatQuestionId)
+      ? cheatSelection
+      : null;
   const activeCheat = activeCheatSelection?.question ?? currentCheat;
   const cheatSelected = activeCheatSelection ? activeCheatSelection.selected : null;
 
