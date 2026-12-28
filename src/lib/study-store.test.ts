@@ -33,7 +33,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects), 710 Quizzes & 8 Essays Bootcamp", () => {
+describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects), 750 Quizzes & 8 Essays Bootcamp", () => {
   it("contains all 14 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 14);
     assert.deepEqual(
@@ -53,8 +53,8 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
   });
 
-  it("contains 710 valid multiple-choice questions (55 in Modules 2 & 4, 50 in others) with shuffle-proof explanations", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 710);
+  it("contains 750 valid multiple-choice questions (70 in Modules 13 & 14, 55 in 2 & 4, 50 in others) with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 750);
     const ids = new Set<string>();
     const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
@@ -68,7 +68,7 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
     for (let modId = 1; modId <= 14; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      const expected = modId === 2 || modId === 4 ? 55 : 50;
+      const expected = modId === 13 || modId === 14 ? 70 : modId === 2 || modId === 4 ? 55 : 50;
       assert.equal(count, expected, `Module ${modId} should have ${expected} questions`);
     }
   });
@@ -124,7 +124,7 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
 
     const v9News = QUIZ_QUESTIONS.filter((q) => q.moduleId >= 13);
-    assert.equal(v9News.length, 100);
+    assert.equal(v9News.length, 140);
     let v9NonEqCount = 0;
     let v9NonEqLong = 0;
     let v9NonEqShort = 0;
@@ -150,7 +150,7 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     assert.ok(v9StrictLong / v9News.length <= 0.28, `v9 strictLongestRate too high: ${v9StrictLong}/${v9News.length}`);
     assert.ok(v9StrictShort / v9News.length <= 0.28, `v9 strictShortestRate too high: ${v9StrictShort}/${v9News.length}`);
     for (const [idx, count] of v9Ci.entries()) {
-      assert.ok(count >= 22 && count <= 28, `v9 correctIndex ${idx} imbalanced: ${count}`);
+      assert.ok(count >= 31 && count <= 39, `v9 correctIndex ${idx} imbalanced: ${count}`);
     }
   });
 
@@ -225,8 +225,8 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
       [10, ["PDCA", "Dashboard", "Formative"]],
       [11, ["13,446", "25 ไตรมาส", "Leave No One Behind"]],
       [12, ["XLOOKUP", "Privacy Notice", "Data Controller"]],
-      [13, ["จุดร้อยละ", "Contrapositive", "บูรณาการ", "เวนน์-ออยเลอร์", "ฮาร์มอนิก"]],
-      [14, ["vulnerable", "empowerment", "Despite", "Neither", "silver economy", "digital divide"]],
+      [13, ["จุดร้อยละ", "Contrapositive", "บูรณาการ", "เวนน์-ออยเลอร์", "ฮาร์มอนิก", "โอเปอเรชัน", "สดมภ์", "ผสม", "จับมือ"]],
+      [14, ["vulnerable", "empowerment", "Despite", "Neither", "silver economy", "digital divide", "Would you mind", "under the weather", "February", "the largest"]],
     ];
     for (const [modId, keywords] of microChecks) {
       const blob = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId)
@@ -375,7 +375,7 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     };
     const metrics = computeReadinessMetrics(state);
     assert.equal(metrics.totalModules, 14);
-    assert.equal(metrics.totalQuestions, 710);
+    assert.equal(metrics.totalQuestions, 750);
     assert.equal(metrics.modulesCompleted, 2);
     assert.equal(metrics.questionsCorrect, 2);
     assert.ok(metrics.readinessScore > 0);
