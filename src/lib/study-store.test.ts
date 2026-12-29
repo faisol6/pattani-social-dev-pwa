@@ -33,7 +33,7 @@ import {
   toggleModuleReadingMode,
 } from "./study-store.ts";
 
-describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects), 770 Quizzes & 8 Essays Bootcamp", () => {
+describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects), 790 Quizzes & 8 Essays Bootcamp", () => {
   it("contains all 14 Tier S/A/B modules with 5 teaching sections and keyword highlights", () => {
     assert.equal(STUDY_MODULES.length, 14);
     assert.deepEqual(
@@ -53,8 +53,8 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
   });
 
-  it("contains 770 valid multiple-choice questions (80 in Modules 13 & 14, 55 in 2 & 4, 50 in others) with shuffle-proof explanations", () => {
-    assert.equal(QUIZ_QUESTIONS.length, 770);
+  it("contains 790 valid multiple-choice questions across all 14 modules with shuffle-proof explanations", () => {
+    assert.equal(QUIZ_QUESTIONS.length, 790);
     const ids = new Set<string>();
     const letterRefPattern = /ข้อ [กขคง]\.|ช้อยส์ [กขคง]|ตัวเลือก [กขคง]/;
     for (const q of QUIZ_QUESTIONS) {
@@ -66,14 +66,18 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
       assert.ok(q.explanation.length > 15);
       assert.ok(!letterRefPattern.test(q.explanation), `Question ${q.id} explanation must be shuffle-proof`);
     }
+    const expectedByModule: Record<number, number> = {
+      1: 53, 2: 55, 3: 53, 4: 55, 5: 53, 6: 51, 7: 52,
+      8: 50, 9: 53, 10: 52, 11: 53, 12: 50, 13: 80, 14: 80,
+    };
     for (let modId = 1; modId <= 14; modId += 1) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === modId).length;
-      const expected = modId === 13 || modId === 14 ? 80 : modId === 2 || modId === 4 ? 55 : 50;
+      const expected = expectedByModule[modId];
       assert.equal(count, expected, `Module ${modId} should have ${expected} questions`);
     }
   });
 
-  it("passes strict anti-bias parity checks on v4 (120 Qs), v5+ (190 Qs), and v9 (100 Qs)", () => {
+  it("passes strict anti-bias parity checks on v4 (120 Qs), v5+ (210 Qs), and v9 (160 Qs)", () => {
     const v4News = QUIZ_QUESTIONS.filter((q) => {
       const n = Number(q.id.split("-")[2]);
       return q.moduleId <= 12 && n >= 26 && n <= 35;
@@ -97,7 +101,7 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
 
     const v5News = QUIZ_QUESTIONS.filter((q) => q.moduleId <= 12 && Number(q.id.split("-")[2]) >= 36);
-    assert.equal(v5News.length, 190);
+    assert.equal(v5News.length, 210);
     let v5AnyLong = 0;
     let v5AnyShort = 0;
     let v5StrictLong = 0;
@@ -120,7 +124,7 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     assert.ok(v5StrictLong / v5News.length <= 0.28, `v5 strictLongestRate too high: ${v5StrictLong}/${v5News.length}`);
     assert.ok(v5StrictShort / v5News.length <= 0.28, `v5 strictShortestRate too high: ${v5StrictShort}/${v5News.length}`);
     for (const [idx, count] of v5Ci.entries()) {
-      assert.ok(count >= 40 && count <= 55, `v5 correctIndex ${idx} imbalanced: ${count}`);
+      assert.ok(count >= 45 && count <= 60, `v5 correctIndex ${idx} imbalanced: ${count}`);
     }
 
     const v9News = QUIZ_QUESTIONS.filter((q) => q.moduleId >= 13);
@@ -213,17 +217,17 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
     }
 
     const microChecks: Array<[number, string[]]> = [
-      [1, ["150 วันทำการ", "ข้อ 29", "ข้อ 30", "15,000"]],
+      [1, ["150 วันทำการ", "ข้อ 29", "ข้อ 30", "15,000", "เกินกว่า 7 วัน", "ร้อยละ 6"]],
       [2, ["มาตรา 18", "2563", "ม.33–36", "ศูนย์รับคำขออนุญาต"]],
-      [3, ["แจ้งเวียน", "ปน 0019", "รับรองรายงาน"]],
+      [3, ["แจ้งเวียน", "ปน 0019", "รับรองรายงาน", "มุมบนด้านขวา", "ระดับกองขึ้นไป"]],
       [4, ["บ้านเพื่อคนไทย", "Universal Design", "1 ตำบล 1 ผู้บริบาล", "ฌาปนกิจสงเคราะห์", "บุตรบุญธรรม", "ภูมิลำเนาเดิม", "ความไม่สงบ", "ศูนย์รับบริจาค"]],
-      [5, ["People-Centered", "ความลับ", "Secondary Methods"]],
+      [5, ["People-Centered", "ความลับ", "Secondary Methods", "Bronfenbrenner", "Biestek"]],
       [6, ["จปฐ.", "30,000", "นันทนาการ", "6 เดือน"]],
-      [7, ["รอมฎอน", "AIC", "Control (C)"]],
+      [7, ["รอมฎอน", "AIC", "Control (C)", "Arnstein"]],
       [8, ["260", "LD", "ADL", "เศษ 50"]],
-      [9, ["ปรับเป็นพินัย", "6/1", "ผู้แสดงความสามารถ", "ม.22"]],
-      [10, ["PDCA", "Dashboard", "Formative"]],
-      [11, ["13,446", "25 ไตรมาส", "Leave No One Behind"]],
+      [9, ["ปรับเป็นพินัย", "6/1", "ผู้แสดงความสามารถ", "ม.22", "1598/19", "2539"]],
+      [10, ["PDCA", "Dashboard", "Formative", "ค่าครุภัณฑ์", "RBM"]],
+      [11, ["13,446", "25 ไตรมาส", "Leave No One Behind", "Gini", "279 มาตรา", "BCG"]],
       [12, ["XLOOKUP", "Privacy Notice", "Data Controller"]],
       [13, ["จุดร้อยละ", "Contrapositive", "บูรณาการ", "เวนน์-ออยเลอร์", "ฮาร์มอนิก", "โอเปอเรชัน", "สดมภ์", "ผสม", "จับมือ", "89/144", "1,250", "1,080"]],
       [14, ["vulnerable", "empowerment", "Despite", "Neither", "silver economy", "digital divide", "Would you mind", "under the weather", "February", "the largest", "exacerbate", "disparity", "did they launch", "submitted"]],
@@ -375,7 +379,7 @@ describe("Study Store v5 Persistence, Highlights, Readiness & Verified Dec 2569 
     };
     const metrics = computeReadinessMetrics(state);
     assert.equal(metrics.totalModules, 14);
-    assert.equal(metrics.totalQuestions, 770);
+    assert.equal(metrics.totalQuestions, 790);
     assert.equal(metrics.modulesCompleted, 2);
     assert.equal(metrics.questionsCorrect, 2);
     assert.ok(metrics.readinessScore > 0);
