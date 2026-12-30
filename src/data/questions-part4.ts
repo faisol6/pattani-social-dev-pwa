@@ -905,7 +905,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The province plans to ______ a new digital registry to improve services for elderly residents. Which verb best fits the blank?",
     choices: ["implement", "abandon", "postpone", "violate"],
     correctIndex: 0,
-    explanation: "implement แปลว่า 'นำไปปฏิบัติ/จัดทำขึ้นใช้จริง' เหมาะกับบริบทสร้างระบบทะเบียนดิจิทัล ส่วน abandon (ละทิ้ง), postpone (เลื่อนออกไป), violate (ฝ่าฝืน) ขัดความหมายทั้งหมด",
+    explanation: "implement แปลว่า 'นำไปปฏิบัติ/จัดทำขึ้นใช้จริง' เหมาะกับบริบทสร้างระบบทะเบียนดิจิทัล ส่วน abandon (ละทิ้ง), postpone (เลื่อนออกไป), violate (ฝ่าฝืน) ขัดความหมายทั้งหมด | 📖 ศัพท์ข้อนี้: registry = ทะเบียน/ฐานข้อมูล · elderly residents = ผู้สูงอายุในพื้นที่ · improve = ปรับปรุง",
     reference: "บทที่ 14 · Civil Service Vocabulary",
   },
   {
@@ -916,7 +916,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The ministry decided to ______ additional funds to support flood-affected families in Pattani.",
     choices: ["suspend", "prohibit", "allocate", "reject"],
     correctIndex: 2,
-    explanation: "allocate funds แปลว่า 'จัดสรรงบประมาณ' ซึ่งเป็นคำคู่ (collocation) ออกสอบราชการบ่อยมาก ส่วน suspend (ระงับ), prohibit (ห้าม), reject (ปฏิเสธ) ไม่ตรงบริบทช่วยเหลือ",
+    explanation: "allocate funds แปลว่า 'จัดสรรงบประมาณ' ซึ่งเป็นคำคู่ (collocation) ออกสอบราชการบ่อยมาก ส่วน suspend (ระงับ), prohibit (ห้าม), reject (ปฏิเสธ) ไม่ตรงบริบทช่วยเหลือ | 📖 ศัพท์ข้อนี้: ministry = กระทรวง · additional funds = งบประมาณเพิ่มเติม · flood-affected = ผู้ประสบภัยน้ำท่วม",
     reference: "บทที่ 14 · Civil Service Vocabulary",
   },
   {
@@ -927,7 +927,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Social workers prioritize ______ groups, such as bedridden elders and people with disabilities, during emergencies.",
     choices: ["mandatory", "vulnerable", "temporary", "optional"],
     correctIndex: 1,
-    explanation: "vulnerable groups คือ 'กลุ่มเปราะบาง' ซึ่งเป็นคำศัพท์หัวใจของกระทรวง พม. โดยตรง ส่วน mandatory (ภาคบังคับ), temporary (ชั่วคราว), optional (ไม่บังคับ) ไม่สื่อถึงกลุ่มผู้สูงอายุติดเตียงหรือคนพิการ",
+    explanation: "vulnerable groups คือ 'กลุ่มเปราะบาง' ซึ่งเป็นคำศัพท์หัวใจของกระทรวง พม. โดยตรง ส่วน mandatory (ภาคบังคับ), temporary (ชั่วคราว), optional (ไม่บังคับ) ไม่สื่อถึงกลุ่มผู้สูงอายุติดเตียงหรือคนพิการ | 📖 ศัพท์ข้อนี้: prioritize = จัดลำดับความสำคัญก่อน · bedridden elders = ผู้สูงอายุติดเตียง · emergencies = ภาวะฉุกเฉิน",
     reference: "บทที่ 14 · MSDHS Social Work Vocabulary",
   },
   {
@@ -938,7 +938,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Only applicants who hold a bachelor's degree are ______ to apply for this position.",
     choices: ["transparent", "fragile", "remote", "eligible"],
     correctIndex: 3,
-    explanation: "eligible to + V.1 แปลว่า 'มีสิทธิ/มีคุณสมบัติครบเกณฑ์' ส่วน transparent (โปร่งใส), fragile (เปราะบาง), remote (ห่างไกล) ไม่เข้ากับโครงสร้างและบริบทการสมัครงาน",
+    explanation: "eligible to + V.1 แปลว่า 'มีสิทธิ/มีคุณสมบัติครบเกณฑ์' ส่วน transparent (โปร่งใส), fragile (เปราะบาง), remote (ห่างไกล) ไม่เข้ากับโครงสร้างและบริบทการสมัครงาน | 📖 ศัพท์ข้อนี้: applicants = ผู้สมัคร · hold a bachelor's degree = จบปริญญาตรี · position = ตำแหน่งงาน",
     reference: "บทที่ 14 · Civil Service Vocabulary",
   },
   {
@@ -949,7 +949,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "All officers must ______ with the Personal Data Protection Act when handling citizens' records.",
     choices: ["comply", "exempt", "divide", "ignore"],
     correctIndex: 0,
-    explanation: "comply with แปลว่า 'ปฏิบัติตามกฎ/กฎหมาย' ส่วน exempt (ยกเว้น), divide (แบ่งแยก), ignore (เพิกเฉย) ไม่ใช้คู่กับ with หรือความหมายตรงข้าม",
+    explanation: "comply with แปลว่า 'ปฏิบัติตามกฎ/กฎหมาย' ส่วน exempt (ยกเว้น), divide (แบ่งแยก), ignore (เพิกเฉย) ไม่ใช้คู่กับ with หรือความหมายตรงข้าม | 📖 ศัพท์ข้อนี้: officers = เจ้าหน้าที่ · handle records = จัดการข้อมูลทะเบียน · citizens = ประชาชน",
     reference: "บทที่ 14 · Collocation & Legal Vocabulary",
   },
   {
@@ -960,7 +960,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The community center aims to move from short-term charity toward long-term ______ so families can support themselves.",
     choices: ["discrimination", "suspension", "empowerment", "limitation"],
     correctIndex: 2,
-    explanation: "empowerment แปลว่า 'การเสริมพลังให้พึ่งพาตนเองได้' ตรงกับคำว่า support themselves ส่วน discrimination (การเลือกปฏิบัติ), suspension (การพักใช้), limitation (ข้อจำกัด) ความหมายเชิงลบ",
+    explanation: "empowerment แปลว่า 'การเสริมพลังให้พึ่งพาตนเองได้' ตรงกับคำว่า support themselves ส่วน discrimination (การเลือกปฏิบัติ), suspension (การพักใช้), limitation (ข้อจำกัด) ความหมายเชิงลบ | 📖 ศัพท์ข้อนี้: short-term charity = การสงเคราะห์ระยะสั้น · long-term = ระยะยาว · support themselves = พึ่งพาตนเองได้",
     reference: "บทที่ 14 · MSDHS Vocabulary",
   },
   {
@@ -971,7 +971,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Installing wheelchair ramps in public buildings improves ______ for persons with disabilities.",
     choices: ["penalty", "accessibility", "poverty", "complaint"],
     correctIndex: 1,
-    explanation: "accessibility คือ 'การเข้าถึงและใช้ประโยชน์ได้' (สอดคล้อง Universal Design และ ม.20 พ.ร.บ.คนพิการ) ส่วน penalty (โทษ), poverty (ความยากจน), complaint (คำร้องเรียน) ไม่ตรง",
+    explanation: "accessibility คือ 'การเข้าถึงและใช้ประโยชน์ได้' (สอดคล้อง Universal Design และ ม.20 พ.ร.บ.คนพิการ) ส่วน penalty (โทษ), poverty (ความยากจน), complaint (คำร้องเรียน) ไม่ตรง | 📖 ศัพท์ข้อนี้: installing = การติดตั้ง · wheelchair ramps = ทางลาดรถเข็น · public buildings = อาคารสาธารณะ",
     reference: "บทที่ 14 · MSDHS Vocabulary",
   },
   {
@@ -982,7 +982,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The government provides a monthly ______ of 600 baht for newborn children in low-income households.",
     choices: ["deadline", "criteria", "threat", "subsidy"],
     correctIndex: 3,
-    explanation: "subsidy แปลว่า 'เงินอุดหนุน/เงินช่วยเหลือจากภาครัฐ' ส่วน deadline (กำหนดเวลาส่ง), criteria (เกณฑ์), threat (ภัยคุกคาม) ไม่เข้ากับ 600 baht",
+    explanation: "subsidy แปลว่า 'เงินอุดหนุน/เงินช่วยเหลือจากภาครัฐ' ส่วน deadline (กำหนดเวลาส่ง), criteria (เกณฑ์), threat (ภัยคุกคาม) ไม่เข้ากับ 600 baht | 📖 ศัพท์ข้อนี้: provides = จัดสรรให้ · monthly = รายเดือน · newborn = แรกเกิด · low-income households = ครัวเรือนรายได้น้อย",
     reference: "บทที่ 14 · MSDHS Vocabulary",
   },
   {
@@ -993,7 +993,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Heavy monsoon rains can seriously ______ low-lying communities along the Pattani River.",
     choices: ["affect", "effect", "affection", "effective"],
     correctIndex: 0,
-    explanation: "หลังกริยาช่วย can ต้องตามด้วย 'คำกริยาช่อง 1 (V.inf)' ซึ่งคือ affect (ส่งผลกระทบ) ส่วน effect เป็นคำนาม, affection (ความรักใคร่) และ effective (มีประสิทธิภาพ) เป็น Adj",
+    explanation: "หลังกริยาช่วย can ต้องตามด้วย 'คำกริยาช่อง 1 (V.inf)' ซึ่งคือ affect (ส่งผลกระทบ) ส่วน effect เป็นคำนาม, affection (ความรักใคร่) และ effective (มีประสิทธิภาพ) เป็น Adj | 📖 ศัพท์ข้อนี้: monsoon rains = ฝนตกลมมรสุม · seriously = อย่างรุนแรง · low-lying communities = ชุมชนพื้นที่ลุ่มต่ำ",
     reference: "บทที่ 14 · Confusing Word Pairs",
   },
   {
@@ -1004,7 +1004,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Switching to solar lamps is an ______ solution because it saves electricity costs every month.",
     choices: ["economic", "economy", "economical", "economist"],
     correctIndex: 2,
-    explanation: "economical (Adj) แปลว่า 'ประหยัด คุ้มค่า' ตรงกับ saves electricity costs ส่วน economic (เกี่ยวกับระบบเศรษฐกิจ), economy (คำนาม: เศรษฐกิจ), economist (นักเศรษฐศาสตร์)",
+    explanation: "economical (Adj) แปลว่า 'ประหยัด คุ้มค่า' ตรงกับ saves electricity costs ส่วน economic (เกี่ยวกับระบบเศรษฐกิจ), economy (คำนาม: เศรษฐกิจ), economist (นักเศรษฐศาสตร์) | 📖 ศัพท์ข้อนี้: switching to = การเปลี่ยนมาใช้ · solution = แนวทางแก้ไข · saves costs = ประหยัดค่าใช้จ่าย",
     reference: "บทที่ 14 · Confusing Word Pairs",
   },
   {
@@ -1015,7 +1015,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Because of the improved digital form, there were ______ errors in this year's survey report.",
     choices: ["less", "fewer", "little", "much"],
     correctIndex: 1,
-    explanation: "errors เป็นคำนามนับได้พหูพจน์ (เติม s) จึงต้องใช้ fewer (น้อยกว่าสำหรับนามนับได้) ส่วน less, little, much ใช้กับคำนามนับไม่ได้เท่านั้น",
+    explanation: "errors เป็นคำนามนับได้พหูพจน์ (เติม s) จึงต้องใช้ fewer (น้อยกว่าสำหรับนามนับได้) ส่วน less, little, much ใช้กับคำนามนับไม่ได้เท่านั้น | 📖 ศัพท์ข้อนี้: improved = ที่ปรับปรุงแล้ว · digital form = แบบฟอร์มดิจิทัล · errors = ข้อผิดพลาด · survey = แบบสำรวจ",
     reference: "บทที่ 14 · Fewer vs Less",
   },
   {
@@ -1026,7 +1026,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The office had to ______ the outdoor workshop until next week due to the storm warning.",
     choices: ["call off", "carry out", "look into", "put off"],
     correctIndex: 3,
-    explanation: "บริบท until next week ชี้ชัดว่า 'เลื่อนออกไป' = put off (postpone) ส่วน call off = ยกเลิก (cancel), carry out = ดำเนินการ, look into = ตรวจสอบ/สืบสวน",
+    explanation: "บริบท until next week ชี้ชัดว่า 'เลื่อนออกไป' = put off (postpone) ส่วน call off = ยกเลิก (cancel), carry out = ดำเนินการ, look into = ตรวจสอบ/สืบสวน | 📖 ศัพท์ข้อนี้: outdoor workshop = การอบรมกลางแจ้ง · due to = เนื่องจาก · storm warning = คำเตือนพายุ",
     reference: "บทที่ 14 · Phrasal Verbs",
   },
   {
@@ -1037,7 +1037,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "A special committee was formed to ______ complaints regarding unfair welfare distribution.",
     choices: ["look into", "turn down", "give up", "run out of"],
     correctIndex: 0,
-    explanation: "look into = investigate (ตรวจสอบ/สอบสวน) เหมาะกับคำว่า complaints (คำร้องเรียน) ส่วน turn down (ปฏิเสธ), give up (ยอมแพ้), run out of (หมดเกลี้ยง) ไม่เข้าบริบท",
+    explanation: "look into = investigate (ตรวจสอบ/สอบสวน) เหมาะกับคำว่า complaints (คำร้องเรียน) ส่วน turn down (ปฏิเสธ), give up (ยอมแพ้), run out of (หมดเกลี้ยง) ไม่เข้าบริบท | 📖 ศัพท์ข้อนี้: special committee = คณะกรรมการเฉพาะกิจ · unfair = ไม่เป็นธรรม · welfare distribution = การแจกจ่ายสวัสดิการ",
     reference: "บทที่ 14 · Phrasal Verbs",
   },
   {
@@ -1048,7 +1048,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Choose the best synonym for the underlined word: 'The agency must ensure that the selection process is _transparent_ and fair.'",
     choices: ["secretive", "ambiguous", "open and clear", "complicated"],
     correctIndex: 2,
-    explanation: "transparent แปลว่า 'โปร่งใส เปิดเผย และตรวจสอบได้' (open and clear) ส่วน secretive (ลับ), ambiguous (กำกวม), complicated (ซับซ้อน) ล้วนเป็นความหมายตรงข้าม",
+    explanation: "transparent แปลว่า 'โปร่งใส เปิดเผย และตรวจสอบได้' (open and clear) ส่วน secretive (ลับ), ambiguous (กำกวม), complicated (ซับซ้อน) ล้วนเป็นความหมายตรงข้าม | 📖 ศัพท์ข้อนี้: synonym = คำพ้องความหมาย · ensure = ทำให้มั่นใจ · selection process = กระบวนการคัดเลือก · fair = เป็นธรรม",
     reference: "บทที่ 14 · Context Clues & Synonyms",
   },
   {
@@ -1059,7 +1059,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Unlike her predecessor, who resisted modern software, the new manager eagerly decided to ______ automated databases.",
     choices: ["adapt", "adopt", "except", "suspend"],
     correctIndex: 1,
-    explanation: "คำใบ้ Unlike (ตรงข้ามกับ resisted) จึงต้องการคำว่า 'นำมาใช้' = adopt (a new system/policy) ส่วน adapt แปลว่าปรับตัวให้เข้ากับสถานการณ์ (adapt to) และ except แปลว่ายกเว้น",
+    explanation: "คำใบ้ Unlike (ตรงข้ามกับ resisted) จึงต้องการคำว่า 'นำมาใช้' = adopt (a new system/policy) ส่วน adapt แปลว่าปรับตัวให้เข้ากับสถานการณ์ (adapt to) และ except แปลว่ายกเว้น | 📖 ศัพท์ข้อนี้: predecessor = ผู้ดำรงตำแหน่งคนก่อน · resisted = ต่อต้าน · eagerly = อย่างกระตือรือร้น · automated = อัตโนมัติ",
     reference: "บทที่ 14 · Adapt vs Adopt",
   },
   {
@@ -1070,7 +1070,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Physical and mental ______ programs help victims of human trafficking recover and return to normal life.",
     choices: ["amendment", "penalty", "postponement", "rehabilitation"],
     correctIndex: 3,
-    explanation: "rehabilitation แปลว่า 'การฟื้นฟูสมรรถภาพ/จิตใจ' ตรงกับ recover and return to normal life ส่วน amendment (การแก้ไขกฎหมาย), penalty (บทลงโทษ), postponement (การเลื่อน)",
+    explanation: "rehabilitation แปลว่า 'การฟื้นฟูสมรรถภาพ/จิตใจ' ตรงกับ recover and return to normal life ส่วน amendment (การแก้ไขกฎหมาย), penalty (บทลงโทษ), postponement (การเลื่อน) | 📖 ศัพท์ข้อนี้: physical and mental = ร่างกายและจิตใจ · victims = ผู้เสียหาย/เหยื่อ · human trafficking = การค้ามนุษย์ · recover = ฟื้นตัว",
     reference: "บทที่ 14 · MSDHS Vocabulary",
   },
   {
@@ -1081,7 +1081,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The Pattani social development office ______ over 500 household surveys since January 2026.",
     choices: ["has completed", "completed", "completes", "will complete"],
     correctIndex: 0,
-    explanation: "มีคำใบ้เวลา 'since January 2026' (ดำเนินต่อเนื่องจากอดีตจนถึงปัจจุบัน) ต้องใช้ Present Perfect Tense: has / have + V.3 → has completed",
+    explanation: "มีคำใบ้เวลา 'since January 2026' (ดำเนินต่อเนื่องจากอดีตจนถึงปัจจุบัน) ต้องใช้ Present Perfect Tense: has / have + V.3 → has completed | 📖 ศัพท์ข้อนี้: completed = ดำเนินการเสร็จสิ้น · household surveys = การสำรวจครัวเรือน · since = ตั้งแต่",
     reference: "บทที่ 14 · Tenses (Signal Words)",
   },
   {
@@ -1092,7 +1092,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "By the time the provincial governor arrived at the shelter, volunteers ______ all relief bags.",
     choices: ["have distributed", "distribute", "had distributed", "will distribute"],
     correctIndex: 2,
-    explanation: "โครงสร้าง 'By the time + S + V.2' แสดง 2 เหตุการณ์ในอดีต: เหตุการณ์ที่เกิดจบก่อนหน้าต้องใช้ Past Perfect (had + V.3) → had distributed",
+    explanation: "โครงสร้าง 'By the time + S + V.2' แสดง 2 เหตุการณ์ในอดีต: เหตุการณ์ที่เกิดจบก่อนหน้าต้องใช้ Past Perfect (had + V.3) → had distributed | 📖 ศัพท์ข้อนี้: provincial governor = ผู้ว่าราชการจังหวัด · shelter = ศูนย์พักพิง · volunteers = อาสาสมัคร · relief bags = ถุงยังชีพ · distribute = แจกจ่าย",
     reference: "บทที่ 14 · Past Perfect Tense",
   },
   {
@@ -1103,7 +1103,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The agency ______ the updated exam guidelines on its official page yesterday afternoon.",
     choices: ["has published", "published", "is publishing", "had published"],
     correctIndex: 1,
-    explanation: "คำใบ้ 'yesterday afternoon' เป็นเวลาอดีตที่ระบุชัดเจนและจบลงแล้ว ต้องใช้ Past Simple (V.2) เท่านั้น ห้ามใช้ Present Perfect (has published)!",
+    explanation: "คำใบ้ 'yesterday afternoon' เป็นเวลาอดีตที่ระบุชัดเจนและจบลงแล้ว ต้องใช้ Past Simple (V.2) เท่านั้น ห้ามใช้ Present Perfect (has published)! | 📖 ศัพท์ข้อนี้: agency = หน่วยงาน · published = เผยแพร่/ประกาศ · updated guidelines = แนวทางที่อัปเดต · official = เป็นทางการ",
     reference: "บทที่ 14 · Past Simple Tense",
   },
   {
@@ -1114,7 +1114,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "By December 2027, the department ______ the electronic family logbook across all twelve districts.",
     choices: ["has launched", "launched", "launches", "will have launched"],
     correctIndex: 3,
-    explanation: "คำใบ้ 'By + เวลาในอนาคต (December 2027)' สื่อถึงเหตุการณ์ที่จะทำสำเร็จก่อนถึงจุดเวลานั้นในอนาคต ต้องใช้ Future Perfect: will have + V.3",
+    explanation: "คำใบ้ 'By + เวลาในอนาคต (December 2027)' สื่อถึงเหตุการณ์ที่จะทำสำเร็จก่อนถึงจุดเวลานั้นในอนาคต ต้องใช้ Future Perfect: will have + V.3 | 📖 ศัพท์ข้อนี้: department = กรม · launched = เปิดตัว/เริ่มใช้งาน · electronic family logbook = สมุดพกครอบครัวอิเล็กทรอนิกส์ · districts = อำเภอ",
     reference: "บทที่ 14 · Future Perfect Tense",
   },
   {
@@ -1125,7 +1125,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The number of eligible applicants for this position ______ 660 this year.",
     choices: ["is", "are", "were", "have been"],
     correctIndex: 0,
-    explanation: "กฎทอง S-V Agreement: 'The number of + N.พหูพจน์' หมายถึง 'จำนวน (ค่าตัวเลขเดียว)' จึงต้องใช้กริยาเอกพจน์ → is (ต่างจาก A number of ที่แปลว่าจำนวนมากและใช้ are)",
+    explanation: "กฎทอง S-V Agreement: 'The number of + N.พหูพจน์' หมายถึง 'จำนวน (ค่าตัวเลขเดียว)' จึงต้องใช้กริยาเอกพจน์ → is (ต่างจาก A number of ที่แปลว่าจำนวนมากและใช้ are) | 📖 ศัพท์ข้อนี้: eligible applicants = ผู้สมัครที่มีสิทธิสอบ · position = ตำแหน่ง · the number of = จำนวนของ...",
     reference: "บทที่ 14 · S-V Agreement (The number of)",
   },
   {
@@ -1136,7 +1136,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The director, along with three senior social workers, ______ the district meeting every Monday.",
     choices: ["attend", "are attending", "attends", "have attended"],
     correctIndex: 2,
-    explanation: "คำเชื่อมขยายอย่าง along with / together with / as well as ให้ยึด 'ประธานตัวหน้าสุด' (The director = เอกพจน์) จึงต้องเติม -s → attends",
+    explanation: "คำเชื่อมขยายอย่าง along with / together with / as well as ให้ยึด 'ประธานตัวหน้าสุด' (The director = เอกพจน์) จึงต้องเติม -s → attends | 📖 ศัพท์ข้อนี้: director = ผู้อำนวยการ · along with = ร่วมกับ · senior = อาวุโส · attend = เข้าร่วม · district meeting = ประชุมอำเภอ",
     reference: "บทที่ 14 · S-V Agreement (along with)",
   },
   {
@@ -1147,7 +1147,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Neither the volunteer leaders nor the project coordinator ______ received the final budget approval yet.",
     choices: ["have", "has", "are", "were"],
     correctIndex: 1,
-    explanation: "โครงสร้าง Neither...nor / Either...or ให้ผันกริยาตาม 'ประธานตัวที่อยู่ใกล้กริยาที่สุด' (the project coordinator = เอกพจน์) จึงเลือก has",
+    explanation: "โครงสร้าง Neither...nor / Either...or ให้ผันกริยาตาม 'ประธานตัวที่อยู่ใกล้กริยาที่สุด' (the project coordinator = เอกพจน์) จึงเลือก has | 📖 ศัพท์ข้อนี้: volunteer leaders = แกนนำอาสาสมัคร · coordinator = ผู้ประสานงาน · budget approval = การอนุมัติงบประมาณ · yet = ยัง (ใช้ในปฏิเสธ)",
     reference: "บทที่ 14 · S-V Agreement (Neither...nor)",
   },
   {
@@ -1158,7 +1158,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Each of the required documents ______ a valid official stamp before submission.",
     choices: ["require", "requiring", "were required", "requires"],
     correctIndex: 3,
-    explanation: "Each of + นามพหูพจน์ ถือว่าประธานคือ Each (แต่ละฉบับ = เอกพจน์) เสมอ ดังนั้นกริยาต้องผันเป็นเอกพจน์ → requires",
+    explanation: "Each of + นามพหูพจน์ ถือว่าประธานคือ Each (แต่ละฉบับ = เอกพจน์) เสมอ ดังนั้นกริยาต้องผันเป็นเอกพจน์ → requires | 📖 ศัพท์ข้อนี้: each of = แต่ละ... · required documents = เอกสารที่กำหนด · valid = ใช้ได้ตามกฎหมาย · official stamp = ตราประทับราชการ · submission = การยื่นส่ง",
     reference: "บทที่ 14 · S-V Agreement (Each of)",
   },
   {
@@ -1169,7 +1169,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "All confidential citizen records ______ securely in an encrypted database.",
     choices: ["must be stored", "must store", "must storing", "must have store"],
     correctIndex: 0,
-    explanation: "ประธานคือ records (เอกสารข้อมูล) ซึ่ง 'ถูกจัดเก็บ' จึงต้องใช้ Passive Voice รูป Modal: must + be + V.3 → must be stored",
+    explanation: "ประธานคือ records (เอกสารข้อมูล) ซึ่ง 'ถูกจัดเก็บ' จึงต้องใช้ Passive Voice รูป Modal: must + be + V.3 → must be stored | 📖 ศัพท์ข้อนี้: confidential = เป็นความลับ · citizen records = ข้อมูลประชาชน · securely = อย่างปลอดภัย · encrypted = ที่เข้ารหัสแล้ว",
     reference: "บทที่ 14 · Passive Voice",
   },
   {
@@ -1180,7 +1180,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The office had its old computers ______ by the IT technician before the training began.",
     choices: ["upgrade", "to upgrade", "upgraded", "upgrading"],
     correctIndex: 2,
-    explanation: "โครงสร้าง Causative เมื่อตามด้วย 'สิ่งของ (its old computers)' ซึ่งถูกกระทำ ต้องใช้ have/get + something + V.3 → upgraded",
+    explanation: "โครงสร้าง Causative เมื่อตามด้วย 'สิ่งของ (its old computers)' ซึ่งถูกกระทำ ต้องใช้ have/get + something + V.3 → upgraded | 📖 ศัพท์ข้อนี้: upgrade = อัปเกรด/ปรับปรุง · IT technician = ช่างเทคนิคไอที · training = การฝึกอบรม",
     reference: "บทที่ 14 · Causative Structure",
   },
   {
@@ -1191,7 +1191,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "If a candidate ______ more than 30 minutes late, the committee will not permit entry.",
     choices: ["will arrive", "arrives", "arrived", "had arrived"],
     correctIndex: 1,
-    explanation: "เป็น If-Clause Type 1 (เงื่อนไขเป็นไปได้จริง ฝั่งหลังมี will not permit) ฝั่งหลัง If ห้ามใส่ will เด็ดขาด ต้องใช้ Present Simple → arrives",
+    explanation: "เป็น If-Clause Type 1 (เงื่อนไขเป็นไปได้จริง ฝั่งหลังมี will not permit) ฝั่งหลัง If ห้ามใส่ will เด็ดขาด ต้องใช้ Present Simple → arrives | 📖 ศัพท์ข้อนี้: candidate = ผู้เข้าสอบ · committee = คณะกรรมการ · permit entry = อนุญาตให้เข้าห้องสอบ",
     reference: "บทที่ 14 · If-Clause Type 1",
   },
   {
@@ -1202,7 +1202,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "If I ______ the project manager, I would deploy a bilingual Thai–Malay mobile form.",
     choices: ["am", "will be", "had been", "were"],
     correctIndex: 3,
-    explanation: "เป็น If-Clause Type 2 (สมมติสิ่งที่ไม่เป็นจริงในปัจจุบัน ฝั่งหลังมี would deploy) ในภาษามาตรฐานต้องใช้ were กับทุกประธาน รวมถึง I!",
+    explanation: "เป็น If-Clause Type 2 (สมมติสิ่งที่ไม่เป็นจริงในปัจจุบัน ฝั่งหลังมี would deploy) ในภาษามาตรฐานต้องใช้ were กับทุกประธาน รวมถึง I! | 📖 ศัพท์ข้อนี้: project manager = ผู้จัดการโครงการ · deploy = นำระบบไปใช้งานจริง · bilingual = สองภาษา",
     reference: "บทที่ 14 · If-Clause Type 2",
   },
   {
@@ -1213,7 +1213,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "______ you have any questions about your exam seat, please contact the office before December 30.",
     choices: ["Should", "Had", "Were", "Did"],
     correctIndex: 0,
-    explanation: "เป็น If-Clause Inversion แบบ Type 1 (ละ If จาก If you should have...) ใช้ Should + S + V.inf ส่วน Had ใช้กับ Type 3 (would have V.3) และ Were ใช้กับ Type 2",
+    explanation: "เป็น If-Clause Inversion แบบ Type 1 (ละ If จาก If you should have...) ใช้ Should + S + V.inf ส่วน Had ใช้กับ Type 3 (would have V.3) และ Were ใช้กับ Type 2 | 📖 ศัพท์ข้อนี้: exam seat = เลขที่นั่งสอบ · contact = ติดต่อ · should you have = หากคุณมี (รูปทางการของ If you have)",
     reference: "บทที่ 14 · If-Clause Inversion",
   },
   {
@@ -1224,7 +1224,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "______ the heavy rain, all 660 candidates arrived at the exam venue on time.",
     choices: ["Although", "Even though", "Despite", "Because"],
     correctIndex: 2,
-    explanation: "หลังช่องว่างเป็นกลุ่มคำนาม 'the heavy rain' (ไม่มีกริยา S+V) จึงต้องใช้ Preposition 'Despite' (ห้ามมี of!) ส่วน Although / Even though / Because ต้องตามด้วยประโยค S+V",
+    explanation: "หลังช่องว่างเป็นกลุ่มคำนาม 'the heavy rain' (ไม่มีกริยา S+V) จึงต้องใช้ Preposition 'Despite' (ห้ามมี of!) ส่วน Although / Even though / Because ต้องตามด้วยประโยค S+V | 📖 ศัพท์ข้อนี้: heavy rain = ฝนตกหนัก · candidates = ผู้สมัครสอบ · exam venue = สถานที่สอบ · on time = ตรงเวลา",
     reference: "บทที่ 14 · Despite vs Although",
   },
   {
@@ -1235,7 +1235,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The training was delayed ______ the main auditorium was still under renovation.",
     choices: ["because of", "because", "due to", "despite"],
     correctIndex: 1,
-    explanation: "หลังช่องว่างเป็นประโยคสมบูรณ์ (S + V: the main auditorium was...) จึงต้องใช้ Conjunction 'because' ส่วน because of และ due to ตามด้วยนาม/V-ing เท่านั้น",
+    explanation: "หลังช่องว่างเป็นประโยคสมบูรณ์ (S + V: the main auditorium was...) จึงต้องใช้ Conjunction 'because' ส่วน because of และ due to ตามด้วยนาม/V-ing เท่านั้น | 📖 ศัพท์ข้อนี้: delayed = ล่าช้า/เลื่อนออกไป · auditorium = หอประชุม · under renovation = อยู่ระหว่างปรับปรุงซ่อมแซม",
     reference: "บทที่ 14 · Because vs Because of",
   },
   {
@@ -1246,7 +1246,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Candidates must keep their phones switched off ______ the three-and-a-half-hour examination.",
     choices: ["while", "although", "unless", "during"],
     correctIndex: 3,
-    explanation: "หลังช่องว่างเป็นกลุ่มคำนาม (the three-and-a-half-hour examination) จึงต้องใช้ Preposition 'during' ส่วน while, although, unless เป็น Conjunction ที่ตามด้วยประโยค",
+    explanation: "หลังช่องว่างเป็นกลุ่มคำนาม (the three-and-a-half-hour examination) จึงต้องใช้ Preposition 'during' ส่วน while, although, unless เป็น Conjunction ที่ตามด้วยประโยค | 📖 ศัพท์ข้อนี้: switched off = ปิดเครื่อง · examination = การสอบ · during = ในระหว่าง (ตามด้วยนาม)",
     reference: "บทที่ 14 · During vs While",
   },
   {
@@ -1257,7 +1257,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The new reporting system significantly increased the ______ of welfare case tracking.",
     choices: ["efficiency", "efficient", "efficiently", "inefficient"],
     correctIndex: 0,
-    explanation: "ตำแหน่งหลัง 'the ___ of' ต้องเป็นคำนาม (Noun) ซึ่งคือ efficiency (ลงท้าย -cy) ส่วน efficient (Adj), efficiently (Adv) และ inefficient (Adj ความหมายตรงข้าม)",
+    explanation: "ตำแหน่งหลัง 'the ___ of' ต้องเป็นคำนาม (Noun) ซึ่งคือ efficiency (ลงท้าย -cy) ส่วน efficient (Adj), efficiently (Adv) และ inefficient (Adj ความหมายตรงข้าม) | 📖 ศัพท์ข้อนี้: significantly = อย่างมีนัยสำคัญ · increased = เพิ่มขึ้น · efficiency = ประสิทธิภาพ · case tracking = การติดตามเคส",
     reference: "บทที่ 14 · Word Form (Suffixes)",
   },
   {
@@ -1268,7 +1268,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Social workers must act ______ when responding to domestic violence reports.",
     choices: ["prompt", "promptness", "promptly", "prompter"],
     correctIndex: 2,
-    explanation: "ต้องใช้ Adverb (ลงท้าย -ly) เพื่อขยายคำกริยา act → promptly (อย่างทันท่วงที) ส่วน prompt (Adj/V), promptness (N) และ prompter (ขั้นกว่า/ผู้บอกบท) ไม่ตรงหน้าที่",
+    explanation: "ต้องใช้ Adverb (ลงท้าย -ly) เพื่อขยายคำกริยา act → promptly (อย่างทันท่วงที) ส่วน prompt (Adj/V), promptness (N) และ prompter (ขั้นกว่า/ผู้บอกบท) ไม่ตรงหน้าที่ | 📖 ศัพท์ข้อนี้: act promptly = ดำเนินการอย่างทันท่วงที · responding to = การตอบสนองต่อ · domestic violence = ความรุนแรงในครอบครัว",
     reference: "บทที่ 14 · Word Form (Adverb)",
   },
   {
@@ -1279,7 +1279,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Pattani, ______ is well known for its multicultural heritage, welcomes visitors from across the region.",
     choices: ["that", "which", "where", "whose"],
     correctIndex: 1,
-    explanation: "เป็น Non-defining Relative Clause (มีเครื่องหมายจุลภาคคั่น!) กฎเหล็กคือห้ามใช้ that หลังลูกน้ำ ต้องใช้ which แทนสิ่งของ/สถานที่ในฐานะประธาน (is) ส่วน where ใช้เมื่อตามด้วย S+V",
+    explanation: "เป็น Non-defining Relative Clause (มีเครื่องหมายจุลภาคคั่น!) กฎเหล็กคือห้ามใช้ that หลังลูกน้ำ ต้องใช้ which แทนสิ่งของ/สถานที่ในฐานะประธาน (is) ส่วน where ใช้เมื่อตามด้วย S+V | 📖 ศัพท์ข้อนี้: well known = เป็นที่รู้จักดี · multicultural heritage = มรดกพหุวัฒนธรรม · region = ภูมิภาค",
     reference: "บทที่ 14 · Relative Clauses (Comma Rule)",
   },
   {
@@ -1290,7 +1290,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "We look forward to ______ your completed application dossier before the deadline.",
     choices: ["receive", "received", "to receive", "receiving"],
     correctIndex: 3,
-    explanation: "ในสำนวน look forward to / be used to / object to คำว่า to ทำหน้าที่เป็น Preposition จึงต้องตามด้วย Gerund (V-ing) เสมอ → receiving",
+    explanation: "ในสำนวน look forward to / be used to / object to คำว่า to ทำหน้าที่เป็น Preposition จึงต้องตามด้วย Gerund (V-ing) เสมอ → receiving | 📖 ศัพท์ข้อนี้: look forward to = ตั้งตารอคอย (+ V-ing) · completed = ที่กรอกครบถ้วน · dossier = แฟ้มเอกสาร · deadline = กำหนดส่ง",
     reference: "บทที่ 14 · Gerund (to + V-ing)",
   },
   // Reading Passage 1 (Official Notice: q-14-37..41)
@@ -1301,7 +1301,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 1: 'MEMO — All new officers are required to attend the Data Privacy Workshop on Jan 28, 2027, from 09:00 to 12:00 at Conference Room B. Please bring your staff ID badge. Phones must be muted during the session. Register by Jan 24 via the intranet; those unable to attend must notify HR in writing two days prior.'] What is the main purpose of this memo?",
     choices: ["To inform staff about a mandatory privacy workshop", "To cancel the scheduled meeting on January 24", "To announce a change in office working hours", "To recruit new IT trainers for Conference Room B"],
     correctIndex: 0,
-    explanation: "คำใบ้ประโยคแรก 'All new officers are required to attend the Data Privacy Workshop' บอกวัตถุประสงค์ชัดเจนว่าแจ้งกำหนดการอบรมภาคบังคับเรื่องความเป็นส่วนตัวของข้อมูล",
+    explanation: "คำใบ้ประโยคแรก 'All new officers are required to attend the Data Privacy Workshop' บอกวัตถุประสงค์ชัดเจนว่าแจ้งกำหนดการอบรมภาคบังคับเรื่องความเป็นส่วนตัวของข้อมูล | 📖 ศัพท์ข้อนี้: required to attend = จำเป็นต้องเข้าร่วม · mandatory = ภาคบังคับ · badge = บัตรประจำตัว · muted = ปิดเสียง · notify = แจ้ง · prior = ล่วงหน้า",
     reference: "บทที่ 14 · Reading 1 (Main Idea)",
   },
   {
@@ -1311,7 +1311,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 1] What is the deadline for registering for the workshop?",
     choices: ["January 28, 2027", "January 26, 2027", "January 24, 2027", "Two days after the workshop"],
     correctIndex: 2,
-    explanation: "ระบุชัดเจนในประโยค 'Register by Jan 24 via the intranet' (Jan 28 คือวันจัดอบรมจริง ไม่ใช่วันปิดลงทะเบียน)",
+    explanation: "ระบุชัดเจนในประโยค 'Register by Jan 24 via the intranet' (Jan 28 คือวันจัดอบรมจริง ไม่ใช่วันปิดลงทะเบียน) | 📖 ศัพท์ข้อนี้: deadline = วันปิดรับ/เส้นตาย · register by = ลงทะเบียนภายในวันที่ · intranet = เครือข่ายภายในหน่วยงาน",
     reference: "บทที่ 14 · Reading 1 (Specific Detail)",
   },
   {
@@ -1321,7 +1321,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 1] Which of the following is NOT required according to the memo?",
     choices: ["Bringing a staff ID badge", "Bringing a printed laptop invoice", "Muting mobile phones in the room", "Notifying HR in writing if absent"],
     correctIndex: 1,
-    explanation: "ในบันทึกข้อความระบุครบ 3 ข้อคือ พกบัตรพนักงาน, ปิดเสียงโทรศัพท์, และแจ้งฝ่ายบุคคลเป็นลายลักษณ์อักษรหากเข้าไม่ได้ แต่ไม่มีการกล่าวถึงใบเสร็จแล็ปท็อปเลย",
+    explanation: "ในบันทึกข้อความระบุครบ 3 ข้อคือ พกบัตรพนักงาน, ปิดเสียงโทรศัพท์, และแจ้งฝ่ายบุคคลเป็นลายลักษณ์อักษรหากเข้าไม่ได้ แต่ไม่มีการกล่าวถึงใบเสร็จแล็ปท็อปเลย | 📖 ศัพท์ข้อนี้: printed invoice = ใบเสร็จที่พิมพ์ออกมา · muting = การปิดเสียง · absent = ขาด/ไม่เข้าร่วม · in writing = เป็นลายลักษณ์อักษร",
     reference: "บทที่ 14 · Reading 1 (NOT/EXCEPT)",
   },
   {
@@ -1331,7 +1331,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 1] What does the phrase 'in writing' most likely mean in this context?",
     choices: ["By calling a colleague", "Through a private verbal chat", "By posting on social media", "Via a formal written message or email"],
     correctIndex: 3,
-    explanation: "notify HR in writing หมายถึงแจ้งอย่างเป็นทางการเป็นลายลักษณ์อักษร (อีเมลหรือบันทึกข้อความ) ไม่ใช่แค่การโทรศัพท์หรือบอกด้วยปากเปล่า",
+    explanation: "notify HR in writing หมายถึงแจ้งอย่างเป็นทางการเป็นลายลักษณ์อักษร (อีเมลหรือบันทึกข้อความ) ไม่ใช่แค่การโทรศัพท์หรือบอกด้วยปากเปล่า | 📖 ศัพท์ข้อนี้: colleague = เพื่อนร่วมงาน · verbal chat = การคุยด้วยวาจา · formal written message = ข้อความลายลักษณ์อักษรที่เป็นทางการ",
     reference: "บทที่ 14 · Reading 1 (Vocabulary in Context)",
   },
   {
@@ -1341,7 +1341,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 1] If an officer cannot attend the Jan 28 workshop, by what date must they inform HR?",
     choices: ["January 26, 2027", "January 28, 2027", "January 30, 2027", "January 24, 2027"],
     correctIndex: 0,
-    explanation: "ระบุว่า 'two days prior' (ล่วงหน้า 2 วันก่อนวันอบรม) เมื่อวันอบรมคือ 28 ม.ค. 2027 ดังนั้นต้องแจ้งภายใน 28 − 2 = 26 ม.ค. 2027",
+    explanation: "ระบุว่า 'two days prior' (ล่วงหน้า 2 วันก่อนวันอบรม) เมื่อวันอบรมคือ 28 ม.ค. 2027 ดังนั้นต้องแจ้งภายใน 28 − 2 = 26 ม.ค. 2027 | 📖 ศัพท์ข้อนี้: two days prior = ล่วงหน้า 2 วันก่อนถึงวันงาน · inform = แจ้งให้ทราบ · unable to attend = ไม่สามารถเข้าร่วมได้",
     reference: "บทที่ 14 · Reading 1 (Inference)",
   },
   // Reading Passage 2 (Aging Society: q-14-42..46)
@@ -1352,7 +1352,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 2: 'Thailand has officially entered a complete aged society, with citizens aged 60 and over exceeding 20% of the population. As the workforce shrinks, policymakers are turning to the silver economy—products and services designed for older adults. Training local caregivers not only improves senior quality of life but also creates new jobs in rural provinces.'] What is the best title for this passage?",
     choices: ["Why Rural Hospitals Are Closing Down Quickly", "Declining Birth Rates Across Western Europe", "Thailand's Aging Trend as Economic Opportunity", "How Factory Workers Can Retire Before Age 50"],
     correctIndex: 2,
-    explanation: "บทความเน้นการเปลี่ยนโจทย์สังคมสูงวัยสมบูรณ์ให้เป็นโอกาสผ่าน silver economy และการสร้างงานผู้บริบาลในต่างจังหวัด จึงตรงกับชื่อเรื่องมากที่สุด",
+    explanation: "บทความเน้นการเปลี่ยนโจทย์สังคมสูงวัยสมบูรณ์ให้เป็นโอกาสผ่าน silver economy และการสร้างงานผู้บริบาลในต่างจังหวัด จึงตรงกับชื่อเรื่องมากที่สุด | 📖 ศัพท์ข้อนี้: officially = อย่างเป็นทางการ · complete aged society = สังคมสูงวัยอย่างสมบูรณ์ · exceeding = เกินกว่า · policymakers = ผู้กำหนดนโยบาย · opportunity = โอกาส",
     reference: "บทที่ 14 · Reading 2 (Best Title)",
   },
   {
@@ -1362,7 +1362,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 2] According to the passage, what defines Thailand's complete aged society?",
     choices: ["Citizens aged 65+ exceeding 14%", "Citizens aged 60+ exceeding 20%", "Citizens aged 60+ exceeding 28%", "Over half the workforce retiring early"],
     correctIndex: 1,
-    explanation: "เนื้อความระบุชัดเจนว่า 'citizens aged 60 and over exceeding 20% of the population' (ส่วน 65+ เกิน 14% เป็นเกณฑ์ Aged Society ของ UN และ 28% เป็นระดับสุดยอดของไทย)",
+    explanation: "เนื้อความระบุชัดเจนว่า 'citizens aged 60 and over exceeding 20% of the population' (ส่วน 65+ เกิน 14% เป็นเกณฑ์ Aged Society ของ UN และ 28% เป็นระดับสุดยอดของไทย) | 📖 ศัพท์ข้อนี้: according to = ตามที่ระบุใน · defines = นิยาม/กำหนด · exceeding = เกินกว่า · workforce = แรงงาน · retiring = เกษียณอายุ",
     reference: "บทที่ 14 · Reading 2 (Specific Detail)",
   },
   {
@@ -1372,7 +1372,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 2] The word 'shrinks' in 'As the workforce shrinks' is closest in meaning to:",
     choices: ["expands rapidly", "remains unchanged", "becomes louder", "decreases in size"],
     correctIndex: 3,
-    explanation: "ในบริบทสังคมสูงวัยที่คนเกษียณมากขึ้น วัยแรงงานย่อมลดจำนวนลง shrink จึงมีความหมายใกล้เคียงกับ decreases in size (ตรงข้ามกับ expands)",
+    explanation: "ในบริบทสังคมสูงวัยที่คนเกษียณมากขึ้น วัยแรงงานย่อมลดจำนวนลง shrink จึงมีความหมายใกล้เคียงกับ decreases in size (ตรงข้ามกับ expands) | 📖 ศัพท์ข้อนี้: shrinks = หดตัว/ลดลง · expands rapidly = ขยายตัวอย่างรวดเร็ว · remains unchanged = คงเดิม · decreases in size = ลดขนาดลง",
     reference: "บทที่ 14 · Reading 2 (Vocabulary in Context)",
   },
   {
@@ -1382,7 +1382,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 2] What dual benefit of training local caregivers is mentioned in the passage?",
     choices: ["Better senior quality of life and new rural jobs", "Lower taxes and free air travel for seniors", "Replacing all nurses and cutting school budgets", "Automatic retirement pensions for trainees"],
     correctIndex: 0,
-    explanation: "โครงสร้าง 'not only...but also...' ในประโยคสุดท้ายระบุ 2 ประโยชน์ชัดเจนคือ improves senior quality of life และ creates new jobs in rural provinces",
+    explanation: "โครงสร้าง 'not only...but also...' ในประโยคสุดท้ายระบุ 2 ประโยชน์ชัดเจนคือ improves senior quality of life และ creates new jobs in rural provinces | 📖 ศัพท์ข้อนี้: dual benefit = ประโยชน์สองต่อ · caregivers = ผู้บริบาลผู้สูงอายุ · quality of life = คุณภาพชีวิต · rural provinces = จังหวัดในชนบท",
     reference: "บทที่ 14 · Reading 2 (Detail & Structure)",
   },
   {
@@ -1392,7 +1392,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 2] What is the tone of the author toward the silver economy?",
     choices: ["Strongly pessimistic", "Angry and critical", "Constructive and optimistic", "Indifferent and sarcastic"],
     correctIndex: 2,
-    explanation: "ผู้เขียนมองอย่างสร้างสรรค์และมีมุมมองเชิงบวกต่อโอกาสทางเศรษฐกิจและการจ้างงานในต่างจังหวัด (ไม่ใช่มองแง่ร้าย โกรธ หรือประชดประชัน)",
+    explanation: "ผู้เขียนมองอย่างสร้างสรรค์และมีมุมมองเชิงบวกต่อโอกาสทางเศรษฐกิจและการจ้างงานในต่างจังหวัด (ไม่ใช่มองแง่ร้าย โกรธ หรือประชดประชัน) | 📖 ศัพท์ข้อนี้: tone = น้ำเสียงผู้เขียน · pessimistic = มองโลกแง่ร้าย · critical = ตำหนิวิจารณ์ · constructive & optimistic = สร้างสรรค์และมองแง่บวก · indifferent = เฉยเมย · sarcastic = ประชดประชัน",
     reference: "บทที่ 14 · Reading 2 (Tone)",
   },
   // Reading Passage 3 (Digital Literacy & Vulnerable Care: q-14-47..50)
@@ -1403,7 +1403,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 3: 'In southern border provinces, community volunteers play a vital role in bridging the digital divide. Many low-income families lack stable internet or face language barriers when applying for state welfare online. By visiting homes with simple bilingual guides, they help ensure that no vulnerable household is excluded from essential benefits.'] What does the pronoun 'they' refer to?",
     choices: ["Essential benefits", "Community volunteers", "Language barriers", "Low-income families"],
     correctIndex: 1,
-    explanation: "ดูประโยคก่อนหน้า 'community volunteers play a vital role...' ผู้ที่ลงเยี่ยมบ้านพร้อมคู่มือสองภาษา (visiting homes with simple bilingual guides) จึงหมายถึง community volunteers",
+    explanation: "ดูประโยคก่อนหน้า 'community volunteers play a vital role...' ผู้ที่ลงเยี่ยมบ้านพร้อมคู่มือสองภาษา (visiting homes with simple bilingual guides) จึงหมายถึง community volunteers | 📖 ศัพท์ข้อนี้: southern border provinces = จังหวัดชายแดนภาคใต้ · vital role = บทบาทสำคัญยิ่ง · bilingual guides = คู่มือสองภาษา · excluded = ถูกกีดกัน/ตกหล่น",
     reference: "บทที่ 14 · Reading 3 (Pronoun Reference)",
   },
   {
@@ -1413,7 +1413,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 3] Which problem is NOT mentioned as a barrier for low-income families?",
     choices: ["Lack of stable internet", "Language barriers", "High bank transfer fees", "Difficulty applying online"],
     correctIndex: 2,
-    explanation: "บทความระบุชัดเรื่อง lack stable internet, language barriers และปัญหาการสมัครสวัสดิการออนไลน์ แต่ไม่ได้กล่าวถึงค่าธรรมเนียมโอนเงินธนาคารเลย",
+    explanation: "บทความระบุชัดเรื่อง lack stable internet, language barriers และปัญหาการสมัครสวัสดิการออนไลน์ แต่ไม่ได้กล่าวถึงค่าธรรมเนียมโอนเงินธนาคารเลย | 📖 ศัพท์ข้อนี้: barrier = อุปสรรค · lack = ขาดแคลน · stable internet = อินเทอร์เน็ตที่เสถียร · transfer fees = ค่าธรรมเนียมโอนเงิน",
     reference: "บทที่ 14 · Reading 3 (NOT/EXCEPT)",
   },
   {
@@ -1423,7 +1423,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 3] What does the phrase 'bridging the digital divide' mean?",
     choices: ["Building concrete bridges between villages", "Banning older people from using smartphones", "Collecting extra fees for online forms", "Reducing the gap in technology access and skills"],
     correctIndex: 3,
-    explanation: "digital divide คือช่องว่างการเข้าถึงและทักษะเทคโนโลยี ดังนั้น bridging the digital divide จึงแปลว่าลดช่องว่างดังกล่าวให้ทุกกลุ่มเข้าถึงสิทธิได้อย่างเท่าเทียม",
+    explanation: "digital divide คือช่องว่างการเข้าถึงและทักษะเทคโนโลยี ดังนั้น bridging the digital divide จึงแปลว่าลดช่องว่างดังกล่าวให้ทุกกลุ่มเข้าถึงสิทธิได้อย่างเท่าเทียม | 📖 ศัพท์ข้อนี้: bridging = การเชื่อมประสาน/ลดช่องว่าง · digital divide = ความเหลื่อมล้ำทางดิจิทัล · banning = สั่งห้าม · access = การเข้าถึง",
     reference: "บทที่ 14 · Reading 3 (Idiomatic Phrase)",
   },
   {
@@ -1433,7 +1433,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 3] What can be reasonably inferred from this passage?",
     choices: ["Technology alone cannot ensure equal access without human help", "All online welfare applications should be permanently eliminated", "Only volunteers fluent in English are allowed to assist families", "All southern households already use high-speed fiber internet"],
     correctIndex: 0,
-    explanation: "อนุมานอย่างเป็นกลางได้ว่าแม้จะมีระบบออนไลน์ แต่หากขาดการสนับสนุนจากอาสาสมัครและการสื่อสารที่เหมาะกับพื้นที่ก็อาจเกิดการตกหล่นสิทธิได้ ส่วนช้อยส์อื่นสุดโต่งและขัดกับบทความ",
+    explanation: "อนุมานอย่างเป็นกลางได้ว่าแม้จะมีระบบออนไลน์ แต่หากขาดการสนับสนุนจากอาสาสมัครและการสื่อสารที่เหมาะกับพื้นที่ก็อาจเกิดการตกหล่นสิทธิได้ ส่วนช้อยส์อื่นสุดโต่งและขัดกับบทความ | 📖 ศัพท์ข้อนี้: reasonably inferred = อนุมานได้อย่างสมเหตุสมผล · permanently eliminated = ยกเลิกถาวร · fluent = คล่องแคล่ว · equal access = การเข้าถึงเท่าเทียม",
     reference: "บทที่ 14 · Reading 3 (Inference)",
   },
   {
@@ -1448,7 +1448,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "Sorry, I never open windows.",
     ],
     correctIndex: 1,
-    explanation: "คำถาม 'Would you mind...?' แปลว่า 'คุณจะรังเกียจไหม...' ถ้าอนุญาตต้องตอบเชิงปฏิเสธว่า 'Not at all. Please go ahead.' (ไม่รังเกียจเลย เชิญเลย) ห้ามตอบ 'Yes' เพราะจะสื่อว่ารังเกียจ/ไม่อนุญาต",
+    explanation: "คำถาม 'Would you mind...?' แปลว่า 'คุณจะรังเกียจไหม...' ถ้าอนุญาตต้องตอบเชิงปฏิเสธว่า 'Not at all. Please go ahead.' (ไม่รังเกียจเลย เชิญเลย) ห้ามตอบ 'Yes' เพราะจะสื่อว่ารังเกียจ/ไม่อนุญาต | 📖 ศัพท์ข้อนี้: Would you mind...? = คุณจะรังเกียจไหมถ้า... · Not at all = ไม่เลย · Please go ahead = เชิญทำได้เลย · warm = ร้อน/อบอ้าว",
     reference: "บทที่ 14 · Conversation (Would you mind)",
   },
   {
@@ -1463,7 +1463,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "Please carry them more slowly.",
     ],
     correctIndex: 0,
-    explanation: "สำนวน 'give someone a hand' แปลว่า 'ช่วยยื่นมือช่วยหน่อย' เป็นการเสนอตัวช่วยเหลือเพื่อนร่วมงานที่สุภาพและตรงบริบทสำนักงานมากที่สุด",
+    explanation: "สำนวน 'give someone a hand' แปลว่า 'ช่วยยื่นมือช่วยหน่อย' เป็นการเสนอตัวช่วยเหลือเพื่อนร่วมงานที่สุภาพและตรงบริบทสำนักงานมากที่สุด | 📖 ศัพท์ข้อนี้: welfare files = แฟ้มเอกสารสวัสดิการ · carry alone = ถือคนเดียว · give someone a hand = ยื่นมือช่วย",
     reference: "บทที่ 14 · Conversation (Offering Help)",
   },
   {
@@ -1478,7 +1478,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "on cloud nine",
     ],
     correctIndex: 2,
-    explanation: "'under the weather' เป็นสำนวนออกสอบ ก.พ. บ่อยมาก แปลว่า 'รู้สึกไม่สบาย/ครั่นเนื้อครั่นตัว' จึงสอดคล้องกับการลาป่วย (sick leave) ส่วน over the moon / on cloud nine แปลว่าดีใจมาก และ out of the blue แปลว่าไม่คาดฝัน",
+    explanation: "'under the weather' เป็นสำนวนออกสอบ ก.พ. บ่อยมาก แปลว่า 'รู้สึกไม่สบาย/ครั่นเนื้อครั่นตัว' จึงสอดคล้องกับการลาป่วย (sick leave) ส่วน over the moon / on cloud nine แปลว่าดีใจมาก และ out of the blue แปลว่าไม่คาดฝัน | 📖 ศัพท์ข้อนี้: morning briefing = ประชุมสรุปงานเช้า · sick leave = ลาป่วย · under the weather = ไม่สบาย · over the moon = ดีใจสุด ๆ · out of the blue = กะทันหัน",
     reference: "บทที่ 14 · Conversation (Idioms)",
   },
   {
@@ -1493,7 +1493,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "call it a day",
     ],
     correctIndex: 3,
-    explanation: "'call it a day' แปลว่า 'พอแค่นี้สำหรับวันนี้/เลิกงานวันนี้' ตรงกับบริบททำงานครบแล้ว 6 โมงเย็นและจะต่อพรุ่งนี้ ส่วน break the ice (ละลายพฤติกรรม), spill the beans (เผลอเผยความลับ), miss the boat (พลาดโอกาส)",
+    explanation: "'call it a day' แปลว่า 'พอแค่นี้สำหรับวันนี้/เลิกงานวันนี้' ตรงกับบริบททำงานครบแล้ว 6 โมงเย็นและจะต่อพรุ่งนี้ ส่วน break the ice (ละลายพฤติกรรม), spill the beans (เผลอเผยความลับ), miss the boat (พลาดโอกาส) | 📖 ศัพท์ข้อนี้: entering forms = คีย์ข้อมูลแบบฟอร์ม · call it a day = เลิกงานวันนี้ · break the ice = ละลายพฤติกรรม · spill the beans = หลุดปากความลับ · miss the boat = พลาดโอกาส",
     reference: "บทที่ 14 · Conversation (Workplace Idioms)",
   },
   {
@@ -1508,7 +1508,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "Please stop asking for reports.",
     ],
     correctIndex: 1,
-    explanation: "การปฏิเสธอย่างสุภาพในที่ทำงานใช้ 'I'm afraid I won't be able to.' (เกรงว่าจะทำให้ไม่ทัน) แล้วตามด้วยเหตุผลและทางออกที่ชัดเจน (ส่งให้ได้ภายในบ่าย 3 โมง)",
+    explanation: "การปฏิเสธอย่างสุภาพในที่ทำงานใช้ 'I'm afraid I won't be able to.' (เกรงว่าจะทำให้ไม่ทัน) แล้วตามด้วยเหตุผลและทางออกที่ชัดเจน (ส่งให้ได้ภายในบ่าย 3 โมง) | 📖 ศัพท์ข้อนี้: draft report = ร่างรายงาน · before noon = ก่อนเที่ยง · field visit = ลงพื้นที่ · I'm afraid = เกรงว่า (ใช้ปฏิเสธสุภาพ)",
     reference: "บทที่ 14 · Conversation (Polite Refusal)",
   },
   {
@@ -1518,7 +1518,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Preposition e-Exam] The written examination will be held ______ February 14th at the provincial hall.",
     choices: ["on", "in", "at", "by"],
     correctIndex: 0,
-    explanation: "กฎ in / on / at (ใหญ่→กลาง→เล็ก): 'on' ใช้กับวันในสัปดาห์และวันที่แบบมีเลขวันที่ เช่น on February 14th ส่วน 'in' ใช้กับเดือนอย่างเดียว/ปี และ 'at' ใช้กับเวลาเป๊ะ",
+    explanation: "กฎ in / on / at (ใหญ่→กลาง→เล็ก): 'on' ใช้กับวันในสัปดาห์และวันที่แบบมีเลขวันที่ เช่น on February 14th ส่วน 'in' ใช้กับเดือนอย่างเดียว/ปี และ 'at' ใช้กับเวลาเป๊ะ | 📖 ศัพท์ข้อนี้: written examination = การสอบข้อเขียน · be held = จัดขึ้น · provincial hall = ศาลากลางจังหวัด",
     reference: "บทที่ 14 · Preposition of Time (on)",
   },
   {
@@ -1528,7 +1528,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Preposition Collocation] The district committee is directly responsible ______ verifying all low-income household claims before approval.",
     choices: ["in", "on", "for", "into"],
     correctIndex: 2,
-    explanation: "คำคุณศัพท์ 'responsible' จับคู่กับบุพบท 'for' + V-ing เสมอ (responsible for verifying = รับผิดชอบในการตรวจสอบ) ห้ามใช้ of หรือ in",
+    explanation: "คำคุณศัพท์ 'responsible' จับคู่กับบุพบท 'for' + V-ing เสมอ (responsible for verifying = รับผิดชอบในการตรวจสอบ) ห้ามใช้ of หรือ in | 📖 ศัพท์ข้อนี้: responsible for = รับผิดชอบต่อ · verifying = การตรวจสอบยืนยัน · claims = คำร้องขอรับสิทธิ · approval = การอนุมัติ",
     reference: "บทที่ 14 · Preposition Collocation (responsible for)",
   },
   {
@@ -1538,7 +1538,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Pronoun Trap] Confidential evaluation scores must remain strictly between the committee chair and ______.",
     choices: ["I", "my", "mine", "me"],
     correctIndex: 3,
-    explanation: "กับดักที่คนพลาดเยอะมาก! 'between' เป็นคำบุพบท ดังนั้นกรรมทั้งสองตัวหลัง between ต้องเป็นรูปกรรม (Object Pronoun) คือ 'between the committee chair and me' ห้ามใช้ 'and I' เด็ดขาด",
+    explanation: "กับดักที่คนพลาดเยอะมาก! 'between' เป็นคำบุพบท ดังนั้นกรรมทั้งสองตัวหลัง between ต้องเป็นรูปกรรม (Object Pronoun) คือ 'between the committee chair and me' ห้ามใช้ 'and I' เด็ดขาด | 📖 ศัพท์ข้อนี้: confidential = เป็นความลับ · evaluation scores = คะแนนประเมิน · remain strictly = เก็บไว้อย่างเคร่งครัด · chair = ประธานกรรมการ",
     reference: "บทที่ 14 · Pronoun Trap (between ... and me)",
   },
   {
@@ -1548,7 +1548,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Pronoun] The Pattani team submitted their proposal early, while the other district hasn't finished ______ yet.",
     choices: ["them", "theirs", "their", "they"],
     correctIndex: 1,
-    explanation: "ช่องว่างไม่มีคำนามตามหลัง ต้องใช้ Possessive Pronoun คือ 'theirs' (= their proposal) ส่วน 'their' ต้องมีคำนามตามหลังเสมอ และ 'them/they' ไม่ได้แสดงความเป็นเจ้าของ",
+    explanation: "ช่องว่างไม่มีคำนามตามหลัง ต้องใช้ Possessive Pronoun คือ 'theirs' (= their proposal) ส่วน 'their' ต้องมีคำนามตามหลังเสมอ และ 'them/they' ไม่ได้แสดงความเป็นเจ้าของ | 📖 ศัพท์ข้อนี้: submitted = ยื่นส่งแล้ว · proposal = ข้อเสนอโครงการ · while = ในขณะที่ · theirs = ของพวกเขา (ไม่ตามด้วยนาม)",
     reference: "บทที่ 14 · Pronoun (Possessive Form)",
   },
   {
@@ -1558,7 +1558,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Comparison e-Exam] Nadia's community center is ______ facility in the entire district.",
     choices: ["the largest", "larger than", "the most large", "as large as"],
     correctIndex: 0,
-    explanation: "มีขอบเขต 'in the entire district' และคำว่า 'large' เป็นคำพยางค์เดียว ต้องใช้ขั้นสุดรูป 'the largest' ห้ามใช้ซ้ำแบบ 'the most large'",
+    explanation: "มีขอบเขต 'in the entire district' และคำว่า 'large' เป็นคำพยางค์เดียว ต้องใช้ขั้นสุดรูป 'the largest' ห้ามใช้ซ้ำแบบ 'the most large' | 📖 ศัพท์ข้อนี้: facility = อาคารสถานที่/ศูนย์บริการ · entire district = ทั้งอำเภอ · the largest = ใหญ่ที่สุด",
     reference: "บทที่ 14 · Comparison (Superlative)",
   },
   {
@@ -1568,7 +1568,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Comparison] The earlier we identify vulnerable households, ______ we can deliver emergency relief.",
     choices: ["the fastest", "as fast as", "the faster", "more faster"],
     correctIndex: 2,
-    explanation: "โครงสร้าง Double Comparative 'The + ขั้นกว่า ..., the + ขั้นกว่า ...' เมื่อหน้าคือ 'The earlier' หลังจึงต้องเป็น 'the faster' (ห้ามใช้ more faster หรือขั้นสุด the fastest)",
+    explanation: "โครงสร้าง Double Comparative 'The + ขั้นกว่า ..., the + ขั้นกว่า ...' เมื่อหน้าคือ 'The earlier' หลังจึงต้องเป็น 'the faster' (ห้ามใช้ more faster หรือขั้นสุด the fastest) | 📖 ศัพท์ข้อนี้: identify = ระบุตัว/ชี้เป้า · vulnerable households = ครัวเรือนเปราะบาง · deliver = ส่งมอบ · emergency relief = ความช่วยเหลือฉุกเฉิน",
     reference: "บทที่ 14 · Comparison (Double Comparative)",
   },
   {
@@ -1578,7 +1578,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Gerund Trap] Severe monsoon floods prevented social workers from ______ remote villages in Yarang district.",
     choices: ["reach", "reached", "to reach", "reaching"],
     correctIndex: 3,
-    explanation: "โครงสร้าง 'prevent + กรรม + from + V-ing' (ขัดขวางไม่ให้ทำ...) หลังบุพบท from ต้องตามด้วย Gerund (V-ing) เสมอ จึงตอบ 'reaching'",
+    explanation: "โครงสร้าง 'prevent + กรรม + from + V-ing' (ขัดขวางไม่ให้ทำ...) หลังบุพบท from ต้องตามด้วย Gerund (V-ing) เสมอ จึงตอบ 'reaching' | 📖 ศัพท์ข้อนี้: severe = รุนแรง · prevented ... from = ขัดขวางไม่ให้... · reach = เข้าถึง · remote villages = หมู่บ้านห่างไกล",
     reference: "บทที่ 14 · Gerund (prevent ... from + V-ing)",
   },
   {
@@ -1588,7 +1588,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Non-finite Verb] The committee agreed ______ the application deadline by one week due to flooding.",
     choices: ["to extend", "extending", "extended", "extend"],
     correctIndex: 0,
-    explanation: "กริยา 'agree' (รวมถึง decide, plan, hope, refuse, offer, promise) ต้องตามด้วย to + V.inf เสมอ จึงตอบ 'to extend'",
+    explanation: "กริยา 'agree' (รวมถึง decide, plan, hope, refuse, offer, promise) ต้องตามด้วย to + V.inf เสมอ จึงตอบ 'to extend' | 📖 ศัพท์ข้อนี้: agreed to = ตกลงที่จะ · extend = ขยายเวลา · deadline = กำหนดปิดรับ · due to = เนื่องจาก",
     reference: "บทที่ 14 · Non-finite Verb (agree + to V.1)",
   },
   {
@@ -1598,7 +1598,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Participle Clause] ______ by the sudden change in the examination schedule, several candidates contacted the Pattani office for clarification.",
     choices: ["Confusing", "Confused", "Confuses", "Confuse"],
     correctIndex: 1,
-    explanation: "Participle Clause ต้นประโยคที่ลดรูปจาก 'Because they were confused by...' ประธาน 'several candidates' เป็นผู้รู้สึก/ถูกทำให้สับสน (Passive + by) จึงต้องใช้ V.3 คือ 'Confused'",
+    explanation: "Participle Clause ต้นประโยคที่ลดรูปจาก 'Because they were confused by...' ประธาน 'several candidates' เป็นผู้รู้สึก/ถูกทำให้สับสน (Passive + by) จึงต้องใช้ V.3 คือ 'Confused' | 📖 ศัพท์ข้อนี้: confused by = รู้สึกสับสนจาก · sudden change = การเปลี่ยนแปลงกะทันหัน · schedule = ตารางสอบ · clarification = คำชี้แจงให้ชัดเจน",
     reference: "บทที่ 14 · Participle Clause (V.3 vs V-ing)",
   },
   {
@@ -1608,7 +1608,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passive e-Exam] The official exam announcements ______ to all 660 candidates yesterday morning.",
     choices: ["are sending", "was sent", "were sent", "have sent"],
     correctIndex: 2,
-    explanation: "ประธาน 'announcements' (พหูพจน์) 'ถูกส่ง' (Passive) และมีคำใบ้อดีต 'yesterday morning' จึงต้องใช้ Past Simple Passive พหูพจน์คือ 'were sent'",
+    explanation: "ประธาน 'announcements' (พหูพจน์) 'ถูกส่ง' (Passive) และมีคำใบ้อดีต 'yesterday morning' จึงต้องใช้ Past Simple Passive พหูพจน์คือ 'were sent' | 📖 ศัพท์ข้อนี้: official announcements = ประกาศอย่างเป็นทางการ · candidates = ผู้สมัครสอบ · were sent = ถูกส่งออกไป",
     reference: "บทที่ 14 · Passive Voice (Past Simple)",
   },
   {
@@ -1618,7 +1618,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Relative e-Exam] This documentary features the coastal village ______ local volunteers built a flood shelter.",
     choices: ["which", "whose", "whom", "where"],
     correctIndex: 3,
-    explanation: "คำนามด้านหน้าคือ 'coastal village' (สถานที่) และอนุประโยคข้างหลังมีประธาน-กริยา-กรรมครบแล้ว (local volunteers built a flood shelter) จึงต้องใช้ Relative Adverb 'where' (= in which) ห้ามใช้ which เปล่า ๆ",
+    explanation: "คำนามด้านหน้าคือ 'coastal village' (สถานที่) และอนุประโยคข้างหลังมีประธาน-กริยา-กรรมครบแล้ว (local volunteers built a flood shelter) จึงต้องใช้ Relative Adverb 'where' (= in which) ห้ามใช้ which เปล่า ๆ | 📖 ศัพท์ข้อนี้: documentary = สารคดี · features = นำเสนอเรื่องราว · coastal village = หมู่บ้านชายฝั่ง · flood shelter = ศูนย์พักพิงน้ำท่วม",
     reference: "บทที่ 14 · Relative Clause (where vs which)",
   },
   {
@@ -1628,7 +1628,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "Some rural elders are ______ to use banking apps because they worry about online scams.",
     choices: ["reluctant", "eager", "confident", "cheerful"],
     correctIndex: 0,
-    explanation: "คำเชื่อมเหตุผล 'because they worry about online scams' บอกว่าผู้สูงอายุไม่เต็มใจ/ลังเลที่จะใช้แอป จึงตอบ 'reluctant' (ลังเล/ไม่เต็มใจ) ส่วน eager, confident, cheerful ความหมายตรงข้ามทั้งหมด",
+    explanation: "คำเชื่อมเหตุผล 'because they worry about online scams' บอกว่าผู้สูงอายุไม่เต็มใจ/ลังเลที่จะใช้แอป จึงตอบ 'reluctant' (ลังเล/ไม่เต็มใจ) ส่วน eager, confident, cheerful ความหมายตรงข้ามทั้งหมด | 📖 ศัพท์ข้อนี้: rural elders = ผู้สูงอายุในชนบท · reluctant = ลังเล/ไม่เต็มใจ · eager = กระตือรือร้น · confident = มั่นใจ · online scams = สแกมเมอร์ออนไลน์",
     reference: "บทที่ 14 · ก.พ. High-Frequency Vocabulary",
   },
   {
@@ -1638,7 +1638,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "The emergency fund was not ______ to repair all damaged homes after the severe monsoon.",
     choices: ["fragile", "sufficient", "optional", "sustainable"],
     correctIndex: 1,
-    explanation: "'sufficient' แปลว่า 'เพียงพอ' เข้ากับบริบทงบฉุกเฉินไม่พอซ่อมแซมบ้านทั้งหมดหลังมรสุมหนัก ส่วน fragile (เปราะบาง), optional (เลือกได้), sustainable (ยั่งยืน) ไม่ตรงบริบท",
+    explanation: "'sufficient' แปลว่า 'เพียงพอ' เข้ากับบริบทงบฉุกเฉินไม่พอซ่อมแซมบ้านทั้งหมดหลังมรสุมหนัก ส่วน fragile (เปราะบาง), optional (เลือกได้), sustainable (ยั่งยืน) ไม่ตรงบริบท | 📖 ศัพท์ข้อนี้: emergency fund = กองทุนฉุกเฉิน · sufficient = เพียงพอ · repair = ซ่อมแซม · damaged homes = บ้านเรือนเสียหาย · fragile = เปราะบาง",
     reference: "บทที่ 14 · ก.พ. High-Frequency Vocabulary",
   },
   {
@@ -1648,7 +1648,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Passage 4: 'NOTICE — The Provincial Social Development Office invites applicants for the Community Caregiver Training Grant. Trainees will receive a monthly stipend of 4,500 THB during the three-month course. Eligible candidates must be aged 20–55 and reside in Pattani. Online applications close on March 10, 2027. Call 1300 for inquiries.'] What is the deadline to apply?",
     choices: ["January 20, 2027", "February 28, 2027", "March 10, 2027", "April 15, 2027"],
     correctIndex: 2,
-    explanation: "อ่านคำถามแล้ว Scan หาคำว่า 'close on' ในประกาศ จะพบชัดเจนว่า 'Online applications close on March 10, 2027.' จึงตอบ March 10, 2027",
+    explanation: "อ่านคำถามแล้ว Scan หาคำว่า 'close on' ในประกาศ จะพบชัดเจนว่า 'Online applications close on March 10, 2027.' จึงตอบ March 10, 2027 | 📖 ศัพท์ข้อนี้: invites applicants = เปิดรับสมัคร · grant = ทุนสนับสนุน · trainees = ผู้เข้าอบรม · reside = อาศัยอยู่ · inquiries = สอบถามข้อมูล",
     reference: "บทที่ 14 · Reading 4 (Public Notice Detail)",
   },
   {
@@ -1663,7 +1663,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "A fixed cash allowance",
     ],
     correctIndex: 3,
-    explanation: "บริบท 'receive a monthly stipend of 4,500 THB during the three-month course' ชี้ว่า stipend คือเงินค่าเบี้ยเลี้ยง/เงินอุดหนุนประจำเดือนที่ผู้เข้าอบรมได้รับ (a fixed cash allowance)",
+    explanation: "บริบท 'receive a monthly stipend of 4,500 THB during the three-month course' ชี้ว่า stipend คือเงินค่าเบี้ยเลี้ยง/เงินอุดหนุนประจำเดือนที่ผู้เข้าอบรมได้รับ (a fixed cash allowance) | 📖 ศัพท์ข้อนี้: stipend = เงินเบี้ยเลี้ยง/ค่าตอบแทนประจำ · fixed cash allowance = เงินช่วยเหลือจำนวนคงที่ · fine = ค่าปรับ · loan = เงินกู้ · fee = ค่าธรรมเนียม",
     reference: "บทที่ 14 · Reading 4 (Vocabulary in Context)",
   },
   {
@@ -1673,7 +1673,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Error ID] Identify the grammatically INCORRECT part: The (A) implementation of new digital guidelines across twelve rural districts (B) have (C) significantly reduced processing (D) delays.",
     choices: ["(A) implementation", "(B) have", "(C) significantly", "(D) delays"],
     correctIndex: 1,
-    explanation: "ประธานแท้จริงของประโยคคือ 'The implementation' (เอกพจน์) ส่วน 'of new digital guidelines across twelve rural districts' เป็นเพียงส่วนขยายบุพบท กริยาหลักจึงต้องเป็น 'has' ไม่ใช่ 'have'",
+    explanation: "ประธานแท้จริงของประโยคคือ 'The implementation' (เอกพจน์) ส่วน 'of new digital guidelines across twelve rural districts' เป็นเพียงส่วนขยายบุพบท กริยาหลักจึงต้องเป็น 'has' ไม่ใช่ 'have' | 📖 ศัพท์ข้อนี้: implementation = การนำไปปฏิบัติ · guidelines = แนวทาง · significantly = อย่างมาก · reduced = ลดลง · processing delays = ความล่าช้าในการดำเนินการ",
     reference: "บทที่ 14 · Error Identification (S-V Agreement)",
   },
   {
@@ -1683,7 +1683,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Error ID] Identify the grammatically INCORRECT part: Despite (A) of the severe flooding in late November, local officers (B) managed to deliver emergency kits (C) to every (D) isolated village.",
     choices: ["(A) of", "(B) managed", "(C) to", "(D) isolated"],
     correctIndex: 0,
-    explanation: "'Despite' ห้ามมี 'of' ตามหลังเด็ดขาด! (ที่ถูกคือ 'Despite the severe flooding' หรือเปลี่ยนเป็น 'In spite of the severe flooding') ออกสอบดักหลอกแทบทุกสนาม",
+    explanation: "'Despite' ห้ามมี 'of' ตามหลังเด็ดขาด! (ที่ถูกคือ 'Despite the severe flooding' หรือเปลี่ยนเป็น 'In spite of the severe flooding') ออกสอบดักหลอกแทบทุกสนาม | 📖 ศัพท์ข้อนี้: despite = แม้ว่า (+ นาม ห้าม of!) · severe flooding = น้ำท่วมรุนแรง · managed to = สามารถทำได้สำเร็จ · isolated village = หมู่บ้านที่ถูกตัดขาด",
     reference: "บทที่ 14 · Error Identification (Despite vs In spite of)",
   },
   {
@@ -1693,7 +1693,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Error ID] Identify the grammatically INCORRECT part: The provincial committee (A) requested (B) supplemental (C) equipments to support home-based care (D) for bedridden seniors.",
     choices: ["(A) requested", "(B) supplemental", "(C) equipments", "(D) for"],
     correctIndex: 2,
-    explanation: "'equipment' เป็นคำนามนับไม่ได้เสมอ (เช่นเดียวกับ information, furniture, advice, research) ห้ามเติม -s เป็น 'equipments' เด็ดขาด ต้องใช้ 'equipment'",
+    explanation: "'equipment' เป็นคำนามนับไม่ได้เสมอ (เช่นเดียวกับ information, furniture, advice, research) ห้ามเติม -s เป็น 'equipments' เด็ดขาด ต้องใช้ 'equipment' | 📖 ศัพท์ข้อนี้: requested = ร้องขอ · supplemental = เสริม/เพิ่มเติม · equipment = อุปกรณ์ (นามนับไม่ได้ ห้ามเติม s) · home-based care = การดูแลที่บ้าน · bedridden = ติดเตียง",
     reference: "บทที่ 14 · Error Identification (Uncountable Nouns)",
   },
   {
@@ -1703,7 +1703,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Negative Inversion] Not only ______ the bilingual intake form, but the IT team also automated monthly case reports.",
     choices: ["they launched", "launched they", "they did launch", "did they launch"],
     correctIndex: 3,
-    explanation: "เมื่อประโยคขึ้นต้นด้วยคำเชิงปฏิเสธ/เน้น เช่น 'Not only', 'Rarely', 'Seldom', 'Never' ต้องสลับรูปเป็น Inversion (กริยาช่วย + ประธาน + กริยาแท้) ในอดีตจึงใช้ 'did they launch'",
+    explanation: "เมื่อประโยคขึ้นต้นด้วยคำเชิงปฏิเสธ/เน้น เช่น 'Not only', 'Rarely', 'Seldom', 'Never' ต้องสลับรูปเป็น Inversion (กริยาช่วย + ประธาน + กริยาแท้) ในอดีตจึงใช้ 'did they launch' | 📖 ศัพท์ข้อนี้: Not only = ไม่เพียงแต่... · bilingual intake form = แบบฟอร์มรับเรื่องสองภาษา · automated = ทำให้ทำงานอัตโนมัติ",
     reference: "บทที่ 14 · Negative Inversion (Not only did...)",
   },
   {
@@ -1713,7 +1713,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Subjunctive Mood] The audit panel strongly recommended that every confidential dossier ______ encrypted prior to cloud backup.",
     choices: ["is", "be", "was", "are"],
     correctIndex: 1,
-    explanation: "โครงสร้าง Subjunctive หลังกริยาแนะนำ/สั่งการ (recommend, suggest, insist, demand, require + that + ประธาน + V.inf โดยไม่ผัน!) ในรูป Passive จึงต้องใช้ 'be encrypted' แม้ประธานจะเป็นเอกพจน์หรือประโยคเป็นอดีต",
+    explanation: "โครงสร้าง Subjunctive หลังกริยาแนะนำ/สั่งการ (recommend, suggest, insist, demand, require + that + ประธาน + V.inf โดยไม่ผัน!) ในรูป Passive จึงต้องใช้ 'be encrypted' แม้ประธานจะเป็นเอกพจน์หรือประโยคเป็นอดีต | 📖 ศัพท์ข้อนี้: audit panel = คณะผู้ตรวจสอบ · strongly recommended = แนะนำอย่างยิ่ง · dossier = แฟ้มเอกสาร · encrypted = ถูกเข้ารหัส · prior to = ก่อนหน้า",
     reference: "บทที่ 14 · Subjunctive Mood (recommend that + be)",
   },
   {
@@ -1723,7 +1723,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Reduced Relative Clause] All applications ______ after the official closing time will be automatically disqualified by the system.",
     choices: ["submitted", "submitting", "submit", "submits"],
     correctIndex: 0,
-    explanation: "ลดรูปจาก 'All applications (which are) submitted after the official closing time...' เพราะใบสมัคร 'ถูกยื่นส่ง' (Passive) จึงเหลือเพียง Past Participle 'submitted'",
+    explanation: "ลดรูปจาก 'All applications (which are) submitted after the official closing time...' เพราะใบสมัคร 'ถูกยื่นส่ง' (Passive) จึงเหลือเพียง Past Participle 'submitted' | 📖 ศัพท์ข้อนี้: applications = ใบสมัคร · submitted = ที่ถูกยื่นส่ง · closing time = เวลาปิดรับ · automatically disqualified = ถูกตัดสิทธิโดยอัตโนมัติ",
     reference: "บทที่ 14 · Reduced Relative Clause (Passive)",
   },
   {
@@ -1733,7 +1733,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Mixed Conditional] If the province had digitized its beneficiary registry five years ago, officers ______ paper folders manually today.",
     choices: ["will not sort", "did not sort", "had not sorted", "would not sort"],
     correctIndex: 3,
-    explanation: "Mixed Conditional: เหตุการณ์อดีตที่ไม่จริง (If + had + V.3 = five years ago) ส่งผลถึงปัจจุบัน (today) จึงใช้ 'would + V.inf' คือ 'would not sort' (ไม่ใช่ would not have sorted)",
+    explanation: "Mixed Conditional: เหตุการณ์อดีตที่ไม่จริง (If + had + V.3 = five years ago) ส่งผลถึงปัจจุบัน (today) จึงใช้ 'would + V.inf' คือ 'would not sort' (ไม่ใช่ would not have sorted) | 📖 ศัพท์ข้อนี้: digitized = แปลงเป็นระบบดิจิทัล · beneficiary registry = ทะเบียนผู้รับสิทธิ · sort = คัดแยก · manually = ด้วยมือ",
     reference: "บทที่ 14 · Mixed Conditional (Type 3 + Type 2)",
   },
   {
@@ -1743,7 +1743,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Academic Vocab] Prolonged monsoon flooding and rising household debt can ______ economic vulnerability among low-income fishing families.",
     choices: ["alleviate", "stabilize", "exacerbate", "compensate"],
     correctIndex: 2,
-    explanation: "'exacerbate' แปลว่า 'ทำให้เลวร้ายลง/ซ้ำเติม' สอดคล้องกับน้ำท่วมยืดเยื้อและหนี้ครัวเรือนที่ซ้ำเติมความเปราะบาง ส่วน alleviate (บรรเทา), stabilize (ทำให้คงที่), compensate (ชดเชย) ความหมายตรงข้าม",
+    explanation: "'exacerbate' แปลว่า 'ทำให้เลวร้ายลง/ซ้ำเติม' สอดคล้องกับน้ำท่วมยืดเยื้อและหนี้ครัวเรือนที่ซ้ำเติมความเปราะบาง ส่วน alleviate (บรรเทา), stabilize (ทำให้คงที่), compensate (ชดเชย) ความหมายตรงข้าม | 📖 ศัพท์ข้อนี้: prolonged = ยืดเยื้อยาวนาน · household debt = หนี้ครัวเรือน · vulnerability = ความเปราะบาง · exacerbate = ซ้ำเติมให้แย่ลง · alleviate = บรรเทา",
     reference: "บทที่ 14 · Academic Policy Vocabulary",
   },
   {
@@ -1753,7 +1753,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
     question: "[Academic Vocab] Targeted vocational grants were introduced to narrow the income ______ between urban centers and remote subdistricts.",
     choices: ["consensus", "disparity", "proximity", "integrity"],
     correctIndex: 1,
-    explanation: "'disparity' แปลว่า 'ความเหลื่อมล้ำ/ความแตกต่างอย่างมาก' มักใช้คู่กับกริยา narrow/reduce (ลดความเหลื่อมล้ำ) ส่วน consensus (ฉันทามติ), proximity (ความใกล้ชิด), integrity (ความซื่อสัตย์)",
+    explanation: "'disparity' แปลว่า 'ความเหลื่อมล้ำ/ความแตกต่างอย่างมาก' มักใช้คู่กับกริยา narrow/reduce (ลดความเหลื่อมล้ำ) ส่วน consensus (ฉันทามติ), proximity (ความใกล้ชิด), integrity (ความซื่อสัตย์) | 📖 ศัพท์ข้อนี้: targeted = แบบมุ่งเป้า · vocational grants = ทุนฝึกอาชีพ · narrow = ลด/ทำให้แคบลง · disparity = ความเหลื่อมล้ำ · urban = ในเมือง · remote = ห่างไกล",
     reference: "บทที่ 14 · Academic Policy Vocabulary",
   },
   {
@@ -1768,7 +1768,7 @@ export const QUESTIONS_PART_4: QuizQuestion[] = [
       "Digital tools need human support for inclusion",
     ],
     correctIndex: 3,
-    explanation: "ข้อสอบระดับ Paraphrase Inference: บทความเตือนว่าการพึ่งระบบออนไลน์ล้วน ๆ (relying solely on self-service portals) โดยไม่มีเจ้าหน้าที่ช่วยแนะนำ (face-to-face guidance) จะยิ่งขยายช่องว่างบริการ จึงอนุมานได้ว่าเครื่องมือดิจิทัลต้องทำงานคู่กับการลงพื้นที่ช่วยเหลือโดยมนุษย์",
+    explanation: "ข้อสอบระดับ Paraphrase Inference: บทความเตือนว่าการพึ่งระบบออนไลน์ล้วน ๆ (relying solely on self-service portals) โดยไม่มีเจ้าหน้าที่ช่วยแนะนำ (face-to-face guidance) จะยิ่งขยายช่องว่างบริการ จึงอนุมานได้ว่าเครื่องมือดิจิทัลต้องทำงานคู่กับการลงพื้นที่ช่วยเหลือโดยมนุษย์ | 📖 ศัพท์ข้อนี้: streamlined = ทำให้คล่องตัวไวขึ้น · benefit renewals = การต่ออายุสิทธิ · reveal = เปิดเผย · chronic burnout = ภาวะหมดไฟเรื้อรัง · face-to-face guidance = คำแนะนำตัวต่อตัว · relying solely on = พึ่งพาเพียงอย่างเดียว · self-service portals = ระบบออนไลน์บริการตนเอง · inclusion = การโอบรับทั่วถึง",
     reference: "บทที่ 14 · Reading 5 (Paraphrased Inference)",
   },
 ];

@@ -240,6 +240,13 @@ describe("Pattani Social Dev v10 Curriculum (14 Modules / 13 Official Subjects),
         assert.ok(blob.includes(kw), `Module ${modId} quiz bank missing micro-detail: ${kw}`);
       }
     }
+
+    const m14Mod = STUDY_MODULES.find((m) => m.id === 14);
+    const m14VocabSec = m14Mod?.sections.find((s) => s.id === "m14-s6");
+    assert.ok(m14VocabSec?.table && m14VocabSec.table.rows.length === 60, "Module 14 should ship 60-word vocab survival table");
+    assert.ok((m14Mod?.visualNote?.secondaryDiagramCards?.length ?? 0) >= 4, "Module 14 visualNote should include 4-card vocab pack");
+    const m14Qs = QUIZ_QUESTIONS.filter((q) => q.moduleId === 14);
+    assert.ok(m14Qs.every((q) => q.explanation.includes("📖 ศัพท์ข้อนี้:")), "All 80 Module 14 explanations must include Thai vocab glosses");
   });
 
   it("supports getCheatSheetDrillQuestions with tiered ordering, 5 categories (incl. acronyms), and filters", () => {

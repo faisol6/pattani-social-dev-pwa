@@ -117,6 +117,49 @@ export const VISUAL_NOTES_PART_4: Record<number, VisualNotePage> = {
         ],
       },
     ],
+    secondaryDiagramTitle: "คลังศัพท์หากิน 60 คำ (กด 'ซ่อนคำสำคัญ' ฝึกทายคำแปลไทยวันละ 15 คำ!)",
+    secondaryDiagramCards: [
+      {
+        badge: "① ศัพท์ราชการ 20 คำ",
+        subtitle: "เจอซ้ำทุกสนาม ก.พ. & พนง.ราชการ",
+        bullets: [
+          "implement ==นำไปปฏิบัติ== · allocate ==จัดสรร== · eligible ==มีสิทธิ== · mandatory ==บังคับ== · comply with ==ปฏิบัติตาม==",
+          "submit ==ยื่นส่ง== · deadline ==เส้นตาย== · transparent ==โปร่งใส== · accountability ==ตรวจสอบได้== · criteria ==เกณฑ์==",
+          "amend ==แก้กฎหมาย== · suspend ==ระงับ== · prohibit ==ห้าม== · exempt ==ยกเว้น== · evaluate ==ประเมิน==",
+          "postpone ==เลื่อน== · confidential ==ความลับ== · verify ==ตรวจสอบยืนยัน== · notify ==แจ้งทางการ== · disqualify ==ตัดสิทธิ==",
+        ],
+      },
+      {
+        badge: "② ศัพท์ พม. & สังคม 16 คำ",
+        subtitle: "ศัพท์เฉพาะตำแหน่งนักพัฒนาสังคม",
+        bullets: [
+          "vulnerable ==เปราะบาง== · underprivileged ==ด้อยโอกาส== · empowerment ==เสริมพลัง== · welfare ==สวัสดิการ==",
+          "rehabilitation ==ฟื้นฟู== · accessibility ==การเข้าถึง== · discrimination ==เลือกปฏิบัติ== · subsidy/stipend ==เงินอุดหนุน/เบี้ยเลี้ยง==",
+          "beneficiary ==ผู้รับสิทธิ== · caregiver ==ผู้บริบาล== · stakeholder ==ผู้มีส่วนได้เสีย== · sustainable ==ยั่งยืน==",
+          "domestic violence ==ความรุนแรงครอบครัว== · human trafficking ==ค้ามนุษย์== · bedridden ==ติดเตียง== · digital divide ==ช่องว่างดิจิทัล==",
+        ],
+      },
+      {
+        badge: "③ ศัพท์วิชาการ & Reading 12 คำ",
+        subtitle: "ตัวตัดเชือกข้อสอบระดับกลาง–ยาก",
+        bullets: [
+          "exacerbate ==ซ้ำเติมให้แย่ลง== ↔ alleviate / mitigate ==บรรเทา/ลดความรุนแรง==",
+          "disparity ==ความเหลื่อมล้ำ== · reluctant ==ลังเล/ไม่เต็มใจ== · sufficient ==เพียงพอ==",
+          "prolonged / chronic ==ยืดเยื้อ/เรื้อรัง== · severe ==รุนแรงหนัก== · shrink ==หดตัว/ลดลง==",
+          "prioritize ==จัดลำดับก่อน== · streamline ==ปรับให้ไวขึ้น== · promptly ==ทันท่วงที== · prior to ==ก่อนหน้า==",
+        ],
+      },
+      {
+        badge: "④ Phrasal Verbs & สำนวน 12 คำ",
+        subtitle: "ออกสอบ Conversation & Cloze แทบทุกปี",
+        bullets: [
+          "carry out ==ดำเนินการ== · put off ==เลื่อน== · call off ==ยกเลิก== · look into ==ตรวจสอบ==",
+          "turn down ==ปฏิเสธ== · run out of ==หมดเกลี้ยง== · give a hand ==ยื่นมือช่วย==",
+          "under the weather ==ไม่สบาย== · call it a day ==เลิกงานวันนี้== · in writing ==เป็นลายลักษณ์อักษร==",
+          "Would you mind? → ==Not at all / Go ahead (เชิญเลย)== · ปฏิเสธสุภาพ → ==I'm afraid I can't...==",
+        ],
+      },
+    ],
     graphTitle: "4 โครงสร้าง If-Clause (เช็กฝั่ง If vs ฝั่งผลลัพธ์)",
     graphKind: "ladder",
     graphXAxisLabel: "ประเภท If-Clause",
