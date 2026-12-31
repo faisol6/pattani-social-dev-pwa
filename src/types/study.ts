@@ -6,10 +6,20 @@ export interface ComparisonTable {
   rows: string[][];
 }
 
+export interface WorkedExampleCard {
+  title: string;
+  rule: string;
+  example: string;
+  steps: string[];
+  answer: string;
+  tip?: string;
+}
+
 export interface StudySection {
   id: string;
   heading: string;
   points: string[];
+  workedCards?: WorkedExampleCard[];
   lawRef?: string;
   table?: ComparisonTable;
 }

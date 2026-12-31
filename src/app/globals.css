@@ -600,14 +600,109 @@ a:focus-visible {
 .reading-body p { margin: 0 0 0.75rem; }
 
 .reading-list {
-  margin: 0.45rem 0 0.85rem;
-  padding-left: 1.3rem;
+  margin: 0.65rem 0 1.05rem;
+  padding-left: 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.62rem;
+  gap: 0.95rem;
 }
 
-.reading-list li { line-height: 1.82; }
+.reading-list li {
+  line-height: 1.92;
+}
+
+.formula-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0.08em 0.42em;
+  margin: 0 0.08em;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.worked-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin: 0.95rem 0 1.25rem;
+}
+
+.worked-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  padding: 1.05rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.worked-card-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--primary);
+}
+
+.worked-card-rule {
+  margin: 0 0 0.85rem !important;
+  line-height: 1.88;
+  color: var(--ink);
+}
+
+.worked-card-example {
+  background: var(--box-30s);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 11px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.worked-example-head {
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.worked-steps {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.worked-steps li {
+  line-height: 1.8;
+  color: var(--ink-secondary);
+}
+
+.worked-answer {
+  margin-top: 0.15rem;
+  padding: 0.45rem 0.72rem;
+  border-radius: 8px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.worked-card-tip {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: 0.94em;
+  line-height: 1.75;
+  border: 1px solid var(--border);
+}
 
 .teach-box {
   border-radius: 16px;

@@ -469,9 +469,12 @@ export function saveProgress(state: StudyProgressState): void {
   }
 }
 
-/** Strips ==highlight== markers for clean TTS speech or plain-text search. */
+/** Strips ==highlight==, **bold**, and `formula` markers for clean TTS speech or plain-text search. */
 export function stripHighlightMarkers(text: string): string {
-  return text.replace(/==(.+?)==/g, "$1");
+  return text
+    .replace(/==(.+?)==/g, "$1")
+    .replace(/\*\*([^*]+?)\*\*/g, "$1")
+    .replace(/`([^`]+?)`/g, "$1");
 }
 
 export interface ModuleReadiness {
@@ -607,6 +610,9 @@ export function searchAllContent(query: string): SearchHit[] {
         ...mod.sections.flatMap((s) => [
           s.heading,
           ...s.points,
+          ...(s.workedCards
+            ? s.workedCards.flatMap((c) => [c.title, c.rule, c.example, ...c.steps, c.answer, c.tip ?? ""])
+            : []),
           ...(s.table ? [s.table.title, ...s.table.headers, ...s.table.rows.flat()] : []),
         ]),
         ...horrorEpisodes.flatMap((ep) => [ep.title, ...ep.paragraphs, ...ep.coverageItems]),
@@ -619,6 +625,13 @@ export function searchAllContent(query: string): SearchHit[] {
         (s) =>
           s.heading.toLowerCase().includes(q) ||
           s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)) ||
+          Boolean(
+            s.workedCards?.some((c) =>
+              [c.title, c.rule, c.example, ...c.steps, c.answer, c.tip ?? ""].some((txt) =>
+                stripHighlightMarkers(txt).toLowerCase().includes(q),
+              ),
+            ),
+          ) ||
           Boolean(
             s.table &&
               [s.table.title, ...s.table.headers, ...s.table.rows.flat()].some((cell) =>

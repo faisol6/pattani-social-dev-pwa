@@ -342,13 +342,52 @@ export function CurriculumTab({
                     อ้างอิง: {sec.lawRef}
                   </p>
                 ) : null}
-                <ul className="reading-list">
-                  {sec.points.map((pt, idx) => (
-                    <li key={idx}>
-                      <HighlightText text={pt} activeRecall={activeRecall} revealAll={revealAll} />
-                    </li>
-                  ))}
-                </ul>
+                {sec.points.length > 0 ? (
+                  <ul className="reading-list">
+                    {sec.points.map((pt, idx) => (
+                      <li key={idx}>
+                        <HighlightText text={pt} activeRecall={activeRecall} revealAll={revealAll} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {sec.workedCards && sec.workedCards.length > 0 ? (
+                  <div className="worked-cards-stack">
+                    {sec.workedCards.map((card, cIdx) => (
+                      <article key={cIdx} className="worked-card">
+                        <h3 className="worked-card-title">
+                          <HighlightText text={card.title} activeRecall={activeRecall} revealAll={revealAll} />
+                        </h3>
+                        <p className="worked-card-rule">
+                          <HighlightText text={card.rule} activeRecall={activeRecall} revealAll={revealAll} />
+                        </p>
+                        <div className="worked-card-example">
+                          <div className="worked-example-head">
+                            💡{" "}
+                            <HighlightText text={card.example} activeRecall={activeRecall} revealAll={revealAll} />
+                          </div>
+                          <ol className="worked-steps">
+                            {card.steps.map((st, sIdx) => (
+                              <li key={sIdx}>
+                                <HighlightText text={st} activeRecall={activeRecall} revealAll={revealAll} />
+                              </li>
+                            ))}
+                          </ol>
+                          <div className="worked-answer">
+                            ✅{" "}
+                            <HighlightText text={card.answer} activeRecall={activeRecall} revealAll={revealAll} />
+                          </div>
+                        </div>
+                        {card.tip ? (
+                          <div className="worked-card-tip">
+                            ⚠️{" "}
+                            <HighlightText text={card.tip} activeRecall={activeRecall} revealAll={revealAll} />
+                          </div>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
                 {sec.table ? (
                   <div style={{ marginTop: "0.85rem" }}>
                     <p style={{ margin: "0 0 0.4rem", fontWeight: 700, fontSize: "0.94rem" }}>{sec.table.title}</p>
