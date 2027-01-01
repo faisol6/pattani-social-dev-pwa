@@ -361,6 +361,15 @@ export function CurriculumTab({
                         <p className="worked-card-rule">
                           <HighlightText text={card.rule} activeRecall={activeRecall} revealAll={revealAll} />
                         </p>
+                        {card.bullets && card.bullets.length > 0 ? (
+                          <ul className="worked-card-bullets">
+                            {card.bullets.map((b, bIdx) => (
+                              <li key={bIdx}>
+                                <HighlightText text={b} activeRecall={activeRecall} revealAll={revealAll} />
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                         <div className="worked-card-example">
                           <div className="worked-example-head">
                             💡{" "}

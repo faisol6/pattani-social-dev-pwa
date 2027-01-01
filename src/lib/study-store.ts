@@ -611,7 +611,15 @@ export function searchAllContent(query: string): SearchHit[] {
           s.heading,
           ...s.points,
           ...(s.workedCards
-            ? s.workedCards.flatMap((c) => [c.title, c.rule, c.example, ...c.steps, c.answer, c.tip ?? ""])
+            ? s.workedCards.flatMap((c) => [
+                c.title,
+                c.rule,
+                ...(c.bullets ?? []),
+                c.example,
+                ...c.steps,
+                c.answer,
+                c.tip ?? "",
+              ])
             : []),
           ...(s.table ? [s.table.title, ...s.table.headers, ...s.table.rows.flat()] : []),
         ]),
@@ -627,7 +635,7 @@ export function searchAllContent(query: string): SearchHit[] {
           s.points.some((p) => stripHighlightMarkers(p).toLowerCase().includes(q)) ||
           Boolean(
             s.workedCards?.some((c) =>
-              [c.title, c.rule, c.example, ...c.steps, c.answer, c.tip ?? ""].some((txt) =>
+              [c.title, c.rule, ...(c.bullets ?? []), c.example, ...c.steps, c.answer, c.tip ?? ""].some((txt) =>
                 stripHighlightMarkers(txt).toLowerCase().includes(q),
               ),
             ),

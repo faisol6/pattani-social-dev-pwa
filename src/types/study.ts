@@ -9,6 +9,7 @@ export interface ComparisonTable {
 export interface WorkedExampleCard {
   title: string;
   rule: string;
+  bullets?: string[];
   example: string;
   steps: string[];
   answer: string;

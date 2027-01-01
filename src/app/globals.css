@@ -648,8 +648,21 @@ a:focus-visible {
 }
 
 .worked-card-rule {
-  margin: 0 0 0.85rem !important;
-  line-height: 1.88;
+  margin: 0 0 0.7rem !important;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.worked-card-bullets {
+  margin: 0 0 0.9rem;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.worked-card-bullets li {
+  line-height: 1.84;
   color: var(--ink);
 }
 
